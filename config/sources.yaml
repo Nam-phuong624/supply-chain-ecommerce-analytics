@@ -1,0 +1,45 @@
+# Nguồn dữ liệu vĩ mô THẬT (không cần API key). Claude Code xác minh endpoint ở Phase 1
+# và ghi lại mapping trường thực tế vào docs/SOURCE_NOTES.md.
+# File này KHÔNG khóa: được phép sửa URL/tham số nếu endpoint thay đổi (phải ghi lý do vào docs/DECISIONS.md).
+
+portwatch_ports:
+  description: "IMF PortWatch - Daily Port Activity Data and Trade Estimates"
+  endpoint: "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Trade_Data/FeatureServer/0/query"
+  params: {outFields: "*", f: "json", where: "portid IN (...)"}
+  page_size: 1000                 # ArcGIS trả tối đa 1000 bản ghi/lần -> phải phân trang (resultOffset)
+  entities: "config/reference/ports.csv (map sang portid qua config/reference/portwatch_id_map.csv do Phase 1 tạo)"
+  start_date: "2019-01-01"
+  publish_lag_days: "vài ngày (dữ liệu sơ bộ, có thể bị điều chỉnh) -> mỗi lần chạy kéo lại cửa sổ 30 ngày gần nhất và upsert"
+  revision_lookback_days: 30
+
+portwatch_chokepoints:
+  description: "IMF PortWatch - Daily Chokepoint Transit Calls and Trade Volume Estimates"
+  endpoint: "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query"
+  known_fields: [date, year, month, day, portid, portname, n_container, n_dry_bulk, n_general_cargo, n_roro, n_tanker, n_cargo, n_total, capacity_container, capacity_dry_bulk, capacity_general_cargo, capacity_roro, capacity_tanker, capacity_cargo, capacity]
+  page_size: 1000
+  entities: "config/reference/chokepoints.csv"
+  start_date: "2019-01-01"
+  revision_lookback_days: 30
+
+gscpi:
+  description: "NY Fed Global Supply Chain Pressure Index (tháng, cập nhật ngày làm việc thứ 4 hằng tháng)"
+  landing_page: "https://www.newyorkfed.org/research/policy/gscpi"
+  download_hint: "File Excel/CSV liên kết trên landing page (Phase 1 tự tìm link tải và ghi vào SOURCE_NOTES.md)"
+  revision_policy: "Toàn bộ chuỗi có thể bị điều chỉnh -> mỗi lần chạy tải lại toàn bộ và lưu theo vintage (_ingested_at)"
+
+weather:
+  description: "Open-Meteo Historical Weather API (archive) + Forecast API cho vài ngày gần nhất"
+  archive_endpoint: "https://archive-api.open-meteo.com/v1/archive"
+  forecast_endpoint: "https://api.open-meteo.com/v1/forecast"
+  daily_vars: [precipitation_sum, rain_sum, temperature_2m_max, temperature_2m_min, wind_speed_10m_max, weather_code]
+  timezone: "Asia/Bangkok"         # = UTC+7, cùng múi giờ với Việt Nam
+  locations: "34 tỉnh trong config/reference/provinces.csv (lat, lon)"
+  start_date: "2022-01-01"
+  revision_lookback_days: 7
+
+network_policy:
+  retries: 5
+  backoff: "exponential, base 2s, max 60s"
+  timeout_seconds: 60
+  user_agent: "LogiPulseVN-portfolio/1.0"
+  on_source_down: "KHÔNG được bịa dữ liệu. Dừng ingest nguồn đó, ghi lỗi vào reports/pipeline/last_run.json, pipeline trả exit code != 0."

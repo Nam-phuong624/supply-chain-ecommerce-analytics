@@ -1,0 +1,21 @@
+# môi trường
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+# dữ liệu & sản phẩm build (đồng bộ qua nhánh data-store, không commit vào main)
+data/
+exports/
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/
+.gates/logs/
+# Power BI cache cục bộ
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
+# IDE
+.vscode/
+.idea/
+.claude/settings.local.json

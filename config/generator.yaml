@@ -1,0 +1,249 @@
+# =====================================================================
+# LogiPulse VN - Cấu hình bộ sinh dữ liệu vận hành (FILE KHÓA - LOCKED)
+# Claude Code KHÔNG được sửa file này. Mọi tham số "ground_truth" là
+# "sự thật đã cài" mà Phase 6 phải ước lượng lại được.
+# Đặc tả chi tiết cơ chế: docs/03_GENERATOR_SPEC.md
+# =====================================================================
+
+meta:
+  company_name: "LP Commerce (công ty hư cấu)"
+  seed: 20261214
+  timezone_local: "Asia/Ho_Chi_Minh"     # mọi timestamp vận hành sinh theo giờ VN (+07:00)
+  ops_history_start: "2022-01-01"         # ngày bắt đầu mô phỏng vận hành
+  macro_history_start: "2019-01-01"       # ngày bắt đầu kéo dữ liệu vĩ mô thật
+  ops_cutoff_rule: "min(max_date(portwatch_ports), max_date(portwatch_chokepoints), max_date(weather)) cho các thực thể bắt buộc"
+
+# ---------------------------------------------------------------------
+# 1. Quy mô
+# ---------------------------------------------------------------------
+scale:
+  orders_per_day_base: 160              # mức nền ngày thường, đầu kỳ 2022-01-01
+  annual_growth_rate: 0.22              # tăng trưởng kép theo năm (áp dụng liên tục theo ngày)
+  weekly_multipliers: {mon: 1.00, tue: 0.97, wed: 0.98, thu: 1.00, fri: 1.04, sat: 1.10, sun: 1.12}
+  yearly_seasonality_amplitude: 0.08    # sin theo day_of_year, đỉnh quanh tháng 11-12
+  demand_noise: "negative_binomial, dispersion k=40"
+  n_customers_initial: 25000
+  new_customers_share_of_orders: 0.28   # mục tiêu; thực tế sinh ra từ mô hình vòng đời (mục 6b)
+  n_skus: 420
+  n_suppliers: {domestic: 18, CN: 22, KR: 6, JP: 5, US: 3, EU: 6}
+  items_per_order: "1 + poisson(0.65), cap 8"
+  qty_per_item: "1 + poisson(0.25), cap 5"
+  channel_mix: {web: 0.18, app: 0.37, marketplace_a: 0.22, marketplace_b: 0.13, social_commerce: 0.10}
+  payment_mix: {cod: 0.38, ewallet: 0.32, card: 0.12, bank_transfer: 0.10, bnpl: 0.08}
+  service_mix: {standard: 0.72, express: 0.24, same_day: 0.04}   # same_day chỉ cho intra_city
+  district_type_mix: {urban: 0.58, suburban: 0.27, rural: 0.15}
+  device_mix: {mobile: 0.74, desktop: 0.26}     # web/marketplace có cả 2; app luôn mobile
+  basket_affinity: "30% đơn có >=2 dòng chọn SKU thứ 2 từ cùng subcategory hoặc nhóm bổ trợ (phục vụ market basket ở mức mô tả)"
+
+# ---------------------------------------------------------------------
+# 2. Chiến dịch & lịch (demand multiplier là SỰ THẬT ẨN, không xuất ra dữ liệu)
+# ---------------------------------------------------------------------
+campaign_demand_multipliers:
+  DD01: 1.6
+  DD02: 1.6
+  DD03: 1.8
+  DD04: 1.8
+  DD05: 1.8
+  DD06: 2.0
+  DD07: 2.0
+  DD08: 2.2
+  DD09: 2.8
+  DD10: 2.6
+  DD11: 4.0      # 11.11 = ground_truth.campaign_1111_demand_multiplier
+  DD12: 3.5
+  BLACKFRI: 2.5
+  PRETET: 1.5    # áp dụng cho từng ngày trong cửa sổ
+  TETOFF: 0.35
+  PAYDAY: 1.25
+campaign_rules:
+  overlap: "lấy multiplier lớn nhất nếu trùng nhiều chiến dịch trong 1 ngày"
+  discount_applies_to_share_of_items: 0.7
+
+# ---------------------------------------------------------------------
+# 3. Inbound (nhập hàng): PO -> container -> cảng VN -> hải quan -> kho
+# ---------------------------------------------------------------------
+inbound:
+  reorder_policy: "(s, S) theo ngày: s = forecast_daily_demand * (lead_time_days + safety_days), S = s + order_cycle_days * forecast_daily_demand"
+  safety_days: {domestic: 4, ocean: 10}
+  order_cycle_days: {domestic: 7, ocean: 21}
+  domestic_truck_lead_days: {mean: 3.0, sd: 1.0}
+  production_lead_days: {mean: 10, sd: 3}
+  supplier_on_time_ready_rate: {mean: 0.85, sd: 0.07}
+  container_choice: "teu_needed<0.6 -> LCL; <1.2 -> 20GP; <2.2 -> 40GP; else 40HC (tách nhiều container)"
+  ocean_carrier_mix: {OC_1: 0.35, OC_2: 0.30, OC_3: 0.20, OC_4: 0.15}
+  transit:
+    formula: "transit_days = base_transit_days(lane) + diversion_extra_days*is_diverted + origin_congestion_beta*max(0, z_origin_portcalls_7d) + noise_normal(0, transit_sd_days)"
+    origin_congestion_beta_days: 0.8
+  diversion:
+    signal: "trung bình 14 ngày của n_total tại BAB_EL_MANDEB / trung bình baseline 2023-01-01..2023-10-31"
+    enter_threshold: 0.60     # tỉ lệ < 0.60 -> bắt đầu đi vòng (áp cho chuyến KHỞI HÀNH ngày đó)
+    exit_threshold: 0.75      # tỉ lệ > 0.75 -> quay lại Suez (hysteresis)
+    applies_to: "lanes có is_redsea_exposed=1"
+    note: "Cột routing KHÔNG được xuất ra dữ liệu. Analyst phải tự suy ra chế độ đi vòng từ dữ liệu chokepoint thật."
+  destination_port:
+    dwell_formula: "port_dwell_days = 1.5 + dest_congestion_beta*max(0, z_dest_portcalls_7d) + gamma(shape=2, scale=0.5)"
+    dest_congestion_beta_days: 1.2
+    customs_days: {mean: 1.8, sd: 0.8, inspection_prob: 0.07, inspection_extra_days: 3}
+    port_to_wh_days: {VN_CATLAI: 0.5, VN_CAIMEP: 1.0, VN_HAIPHONG: 1.0, VN_DANANG: 0.5}
+  freight_cost:
+    formula: "freight_cost_usd = teu * base_cost_usd_per_teu(lane) * max(0.5, 1 + gscpi_sensitivity*GSCPI_asof(booking_date)) * (diversion_cost_multiplier if is_diverted else 1) * lognormal(0, 0.08)"
+    diversion_cost_multiplier: 1.35
+    surcharge_usd_per_teu: {peak_season_aug_oct: 150, otherwise: 0}
+    lcl_cost_factor: 1.25
+  z_score_definition: "z = (x_7d_avg - mean_365d_trailing) / sd_365d_trailing, tính trên portcalls của PortWatch"
+
+# ---------------------------------------------------------------------
+# 4. Tồn kho
+# ---------------------------------------------------------------------
+inventory:
+  initial_days_of_cover: 30
+  receipts_time: "nhận hàng đầu ngày, trước khi xử lý đơn"
+  stockout_item_cancel_prob: 0.65   # khi thiếu hàng: 65% hủy dòng hàng, 35% backorder chờ hàng về
+  backorder_max_wait_days: 14       # quá hạn -> hủy
+
+# ---------------------------------------------------------------------
+# 5. Giao hàng chặng cuối (last-mile)
+# ---------------------------------------------------------------------
+last_mile:
+  zone_rule: "intra_city: cùng tỉnh với kho; intra_region: cùng region; inter_region: khác region; remote: district_type=rural VÀ không intra_city"
+  pack_hours: {mean: 6, sd: 3, campaign_backlog_hours_per_load_ratio: 10}   # load_ratio = orders_today/daily_capacity - 1 (nếu >0)
+  warehouse_cutoff_local: "16:00"   # đơn đặt TRƯỚC 16:00 vào đợt xử lý trong ngày; từ 16:00 trở đi vào đợt sáng hôm sau
+  cutoff_rule: "release_ts = order_ts nếu giờ đặt < 16:00, ngược lại 07:00 ngày hôm sau; promised_days +1 nếu đặt >= 16:00. Không có hiệu ứng nào khác thay đổi đột ngột tại 16:00 (để RDD có giá trị)"
+  warehouse_process:
+    steps: [ORDER_RELEASED, PICK_STARTED, PICKED, PACKED, HANDED_OVER]
+    pick_minutes: {mean: 25, sd: 10}
+    repick_prob: 0.02            # lấy sai hàng -> PICK_STARTED lặp lại (biến thể quy trình)
+  hub_process:
+    misroute_prob: 0.015         # MISROUTED -> quay lại hub đúng, +18..30 giờ
+    address_correction_prob: {cod: 0.02, prepaid: 0.01}   # ADDRESS_CORRECTED trước OUT_FOR_DELIVERY, +12 giờ
+  cross_warehouse_fulfillment:
+    trigger: "dòng hàng hết tồn ở kho mặc định nhưng còn ở kho khác"
+    prob_ship_from_other_wh: 0.5  # 50% chuyển kho khác giao (thay vì backorder/hủy); zone tính lại theo kho xuất
+  carrier_capacity_rule: "config/reference/carrier_capacity.csv; vượt công suất ngày -> phần dư chuyển hãng còn công suất theo carrier_mix, nếu hết thì trễ bàn giao 1 ngày"
+  base_delivery_hours:            # từ lúc bàn giao (handover) tới giao thành công, chưa tính mưa
+    standard: {intra_city: 26, intra_region: 48, inter_region: 78, remote: 102}
+    express: {intra_city: 14, intra_region: 30, inter_region: 50, remote: 72}
+    same_day: {intra_city: 6}
+  delivery_hours_noise: "lognormal sigma=0.25 (nhân)"
+  carrier_speed_multiplier: {LM_A: 1.00, LM_B: 1.05, LM_C: 1.18, LM_D: 0.90, LM_E: 1.08}
+  carrier_mix: {LM_A: 0.30, LM_B: 0.25, LM_C: 0.18, LM_D: 0.12, LM_E: 0.15}
+  rain_effect: "cộng thêm rain_lastmile_delay_hours_per_10mm * min(rain_mm,80)/10 giờ, rain_mm = precipitation_sum tại tỉnh đích vào NGÀY OUT_FOR_DELIVERY"
+  promised_days: {standard: {intra_city: 2, intra_region: 3, inter_region: 4, remote: 6}, express: {intra_city: 1, intra_region: 2, inter_region: 3, remote: 4}, same_day: {intra_city: 0}}
+  promised_date_rule: "promised_delivery_date = order_date_local + promised_days (+1 nếu đặt sau 16:00); trong TETOFF cộng thêm số ngày nghỉ"
+  failed_attempt_prob: {cod: 0.07, prepaid: 0.03, rain_gt_30mm_extra: 0.04}
+  max_attempts: 3
+  return_to_sender_after_attempts: 3
+  late_definition: "is_late = delivered_date_local > promised_delivery_date"
+
+# ---------------------------------------------------------------------
+# 6. Trải nghiệm khách hàng
+# ---------------------------------------------------------------------
+customer_experience:
+  review_prob: {on_time: 0.33, late: 0.45}
+  rating_distribution:            # xác suất cho sao 1..5
+    on_time: [0.02, 0.03, 0.08, 0.27, 0.60]   # mean 4.40
+    late:    [0.12, 0.12, 0.20, 0.28, 0.28]   # mean 3.48
+    damaged: [0.35, 0.25, 0.20, 0.12, 0.08]   # ưu tiên khi hàng hư hỏng
+  damage_prob: {base: 0.006, fragile: 0.025}
+  return_prob_extra: {late: 0.03, damaged: 0.70}
+  return_reason_mix_normal: {changed_mind: 0.45, not_as_described: 0.35, wrong_item: 0.20}
+
+# ---------------------------------------------------------------------
+# 6b. Vòng đời khách hàng (phục vụ cohort, churn, CLV, phân khúc)
+#     Mô hình kiểu BG/NBD: mỗi khách có tốc độ mua lambda_i và sau MỖI lần mua có xác suất "rời bỏ" p.
+# ---------------------------------------------------------------------
+customer_lifecycle:
+  purchase_rate_per_year: {gamma_shape: 1.4, gamma_mean: 4.0}     # lambda_i, độc lập với tỉnh/kênh
+  dropout_after_purchase: {base: 0.30}                            # xác suất rời bỏ sau mỗi lần mua
+  dropout_after_first_order_late: 0.45                            # nếu ĐƠN ĐẦU TIÊN giao trễ (thay cho 0.30 ở lần đầu)
+  dropout_after_damaged: 0.60                                     # nếu đơn bị hư hỏng (bất kỳ lần nào)
+  member_effect: "is_member=true: dropout x0.8"
+  aggregate_link: "Tổng số đơn ngày d theo mô hình nhu cầu (mục 1-2). Đơn của khách cũ = lấy mẫu trong tập khách còn 'sống' theo trọng số lambda_i; phần còn lại là khách mới."
+  churn_definition_for_analysis: "Analyst tự chọn N theo phân phối inter-purchase time; ground truth dùng cửa sổ 180 ngày"
+
+# ---------------------------------------------------------------------
+# 6c. Phễu mua hàng (sessions) - phục vụ funnel analysis
+# ---------------------------------------------------------------------
+funnel:
+  steps: [session, product_view, add_to_cart, checkout_start, purchase]
+  base_step_rates:                    # xác suất chuyển bước, theo kênh
+    web:             {view: 0.62, cart: 0.16, checkout: 0.52, purchase: 0.68}
+    app:             {view: 0.70, cart: 0.20, checkout: 0.58, purchase: 0.74}
+    marketplace_a:   {view: 0.66, cart: 0.14, checkout: 0.55, purchase: 0.72}
+    marketplace_b:   {view: 0.64, cart: 0.13, checkout: 0.53, purchase: 0.70}
+    social_commerce: {view: 0.55, cart: 0.11, checkout: 0.45, purchase: 0.60}
+  device_multiplier_cart: {mobile: 0.95, desktop: 1.10}
+  stockout_view_rule: "product_view rơi vào SKU đang hết hàng tại kho phục vụ (available<=0 đầu ngày) với xác suất = tỉ lệ hết hàng có trọng số độ phổ biến"
+  stockout_view_cart_drop: 0.55       # view SKU hết hàng: P(add_to_cart) x (1-0.55)  (ground truth)
+  shipping_fee_checkout_effect: "P(purchase|checkout) x exp(-0.25 * shipping_fee_shown_vnd/30000)"
+  promised_days_effect: "P(purchase|checkout) x (1 - 0.04 * max(0, promised_days_shown - 2))"
+  consistency_rule: "Số session được suy NGƯỢC từ số đơn đã sinh để orders_placed trong sessions_daily_agg khớp đúng số đơn (tolerance 0) theo date x channel x device x category x region"
+  sample_rate_sessions_sample: 0.02
+
+# ---------------------------------------------------------------------
+# 6d. Chi phí (cost-to-serve) - tham số chi tiết ở config/reference/cost_rates.csv
+# ---------------------------------------------------------------------
+costs:
+  reference_file: "config/reference/cost_rates.csv"
+  landed_cost_rule: "freight_cost_usd + surcharge của lô phân bổ theo số đơn vị nhận -> landed_freight_usd_per_unit theo (sku, lô); dùng bình quân gia quyền di động khi xuất kho"
+  failed_delivery_cost: "mỗi lần giao thất bại tính 30% shipping_cost; returned_to_sender tính thêm 50% shipping_cost chiều về"
+  payments_table: "1 dòng/đơn: payment_fee_vnd = rate theo payment_method; cod_fee_vnd = cod_collection_rate x cod_amount"
+
+# ---------------------------------------------------------------------
+# 7. SỰ THẬT ĐÃ CÀI (ground truth) - Phase 6 phải ước lượng lại
+# tolerance_rel: |estimate - value| / |value| <= tolerance_rel
+#   HOẶC value nằm trong [ci_low, ci_high] với CI 95% có độ rộng <= 2*tolerance_rel*|value|
+# ---------------------------------------------------------------------
+ground_truth:
+  redsea_diversion_extra_transit_days:
+    value: 12.0
+    tolerance_rel: 0.15
+    meaning: "Số ngày transit tăng thêm cho lane EU khi tàu đi vòng Mũi Hảo Vọng"
+    hint_method: "Difference-in-differences: lane EU vs lane không qua Biển Đỏ, giai đoạn gián đoạn do analyst tự xác định từ dữ liệu chokepoint"
+  gscpi_freight_cost_sensitivity:
+    value: 0.18
+    tolerance_rel: 0.20
+    meaning: "Độ nhạy cước theo GSCPI: cost/base = a*(1 + gamma*GSCPI)"
+    hint_method: "Hồi quy cost_per_teu/base_cost_per_teu theo GSCPI as-of booking, kiểm soát diversion và surcharge mùa cao điểm"
+  rain_lastmile_delay_hours_per_10mm:
+    value: 5.0
+    tolerance_rel: 0.20
+    meaning: "Giờ giao hàng tăng thêm cho mỗi 10mm mưa tại tỉnh đích"
+    hint_method: "Hồi quy last_mile_hours theo rain_mm kiểm soát zone, service_level, carrier"
+  late_delivery_rating_drop:
+    value: 0.92
+    tolerance_rel: 0.15
+    meaning: "Chênh lệch điểm rating trung bình (on-time - late) với đơn không hư hỏng"
+    hint_method: "So sánh trung bình có kiểm soát / hồi quy rating ~ is_late + is_damaged"
+  campaign_1111_demand_multiplier:
+    value: 4.0
+    tolerance_rel: 0.15
+    meaning: "Số đơn ngày 11.11 gấp bao nhiêu lần mức nền cùng thời điểm"
+    hint_method: "Poisson/NegBin GLM: log(orders) ~ trend + dow + seasonality + campaign dummies"
+  late_first_order_repurchase_ratio_180d:
+    value: 0.786
+    tolerance_rel: 0.12
+    meaning: "P(mua lần 2 trong 180 ngày | đơn đầu trễ) / P(... | đơn đầu đúng hạn) = (1-0.45)/(1-0.30), với khách không hư hỏng đơn đầu, không phải member"
+    hint_method: "Cohort khách mới có >=180 ngày quan sát; logistic/Poisson hồi quy có kiểm soát tháng cohort, vùng, kênh; báo cáo tỉ số rủi ro (risk ratio)"
+  stockout_view_cart_drop:
+    value: 0.55
+    tolerance_rel: 0.12
+    meaning: "Mức giảm tương đối P(add_to_cart) khi xem SKU đang hết hàng"
+    hint_method: "So sánh tỉ lệ add_to_cart giữa view hết hàng và còn hàng trong sessions_sample, kiểm soát kênh/thiết bị/ngành"
+
+# ---------------------------------------------------------------------
+# 8. Lỗi dữ liệu cài sẵn (để Phase 3 làm sạch). Tỉ lệ trên số bản ghi của bảng.
+# Bộ sinh PHẢI ghi manifest: data/lake/generated/_defects/ (xem DATA_SPEC)
+# ---------------------------------------------------------------------
+defects:
+  duplicate_record:        {tables: [orders, parcel_events, inbound_events], rate: 0.005}
+  legacy_province_name:    {tables: [customers, orders, parcels], column: "*province_raw", rate: 0.06}
+  province_alias_variant:  {tables: [customers, orders, parcels], column: "*province_raw", rate: 0.04}
+  timestamp_missing_tz:    {tables: [parcel_events, inbound_events], column: "event_ts_raw", rate: 0.02, note: "chuỗi không có offset, giá trị thực là UTC"}
+  out_of_order_event:      {tables: [parcel_events], column: "event_ts_raw", rate: 0.004, note: "timestamp sai lệch làm sự kiện sau xảy ra trước sự kiện trước"}
+  non_positive_qty:        {tables: [order_items], column: "qty", rate: 0.002}
+  missing_weight:          {tables: [products, parcels], column: "weight_kg", rate: 0.01}
+  sku_format:              {tables: [order_items], column: "sku", rate: 0.01, note: "chữ thường và/hoặc khoảng trắng thừa"}
+  currency_mismatch:       {tables: [inbound_shipments], column: "freight_cost", rate: 0.004, note: "ghi theo VND (x25,000) nhưng freight_currency vẫn là USD"}
+  missing_carrier:         {tables: [parcels], column: "carrier_code", rate: 0.003}
+  fx_rate_usd_vnd: 25000

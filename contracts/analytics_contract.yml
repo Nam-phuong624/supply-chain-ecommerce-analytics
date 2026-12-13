@@ -1,0 +1,101 @@
+# Hợp đồng cho bảng KẾT QUẢ PHÂN TÍCH (Phase 6-7) trong DuckDB schema "analytics".
+# Được xuất sang Power BI ở Phase 8. FILE KHÓA (LOCKED).
+schema: analytics
+tables:
+  chokepoint_events:
+    phase: 6
+    pk: [chokepoint_code, start_date, direction]
+    columns:
+      chokepoint_code: {type: string, desc: ""}
+      start_date: {type: date, desc: ""}
+      end_date: {type: date, desc: ""}
+      direction: {type: string, desc: "drop | surge"}
+      magnitude_pct: {type: float, desc: "% thay đổi so với baseline (âm = giảm)"}
+      method: {type: string, desc: "ví dụ pelt+stl_zscore"}
+  customer_scores:
+    phase: 6
+    pk: [customer_id]
+    columns:
+      customer_id: {type: string, desc: ""}
+      recency_days: {type: int, desc: ""}
+      frequency: {type: int, desc: ""}
+      monetary_vnd: {type: float, desc: ""}
+      rfm_segment: {type: string, desc: "Champions, Loyal, At Risk, Hibernating..."}
+      cluster_id: {type: int, desc: ""}
+      cluster_name: {type: string, desc: ""}
+      p_alive: {type: float, desc: "BG/NBD"}
+      expected_orders_12m: {type: float, desc: "BG/NBD"}
+      clv_12m_vnd: {type: float, desc: "BG/NBD x Gamma-Gamma (theo contribution margin)"}
+      churn_prob_180d: {type: float, desc: "Mô hình phân loại churn"}
+  process_variants:
+    phase: 7
+    pk: [variant_id]
+    columns:
+      variant_id: {type: string, desc: ""}
+      variant_path: {type: string, desc: "Chuỗi event_type nối bằng ' > '"}
+      cases: {type: int, desc: ""}
+      case_share: {type: float, desc: ""}
+      median_hours: {type: float, desc: "order -> kết thúc"}
+      p90_hours: {type: float, desc: ""}
+      is_happy_path: {type: bool, desc: ""}
+  forecast:
+    phase: 7
+    pk: [series_id, model, forecast_origin, target_date]
+    columns:
+      series_id: {type: string, desc: "national | <warehouse_id> | <warehouse_id>|<category> | port:<port_code>"}
+      level: {type: string, desc: "national | warehouse | warehouse_category | port"}
+      model: {type: string, desc: "Tên mô hình; 'reconciled' cho dự báo đã hòa hợp"}
+      forecast_origin: {type: date, desc: ""}
+      target_date: {type: date, desc: ""}
+      horizon: {type: int, desc: "ngày (hoặc tuần cho port)"}
+      yhat: {type: float, desc: ""}
+      yhat_p10: {type: float, desc: ""}
+      yhat_p50: {type: float, desc: ""}
+      yhat_p90: {type: float, desc: ""}
+      actual: {type: float, desc: "null nếu tương lai"}
+  safety_stock:
+    phase: 7
+    pk: [warehouse_id, sku]
+    columns:
+      warehouse_id: {type: string, desc: ""}
+      sku: {type: string, desc: ""}
+      abc_class: {type: string, desc: "A | B | C"}
+      xyz_class: {type: string, desc: "X | Y | Z"}
+      service_level_target: {type: float, desc: ""}
+      demand_mean_daily: {type: float, desc: ""}
+      demand_sd_daily: {type: float, desc: ""}
+      lead_time_mean_days: {type: float, desc: ""}
+      lead_time_sd_days: {type: float, desc: ""}
+      safety_stock_units: {type: float, desc: ""}
+      reorder_point_units: {type: float, desc: ""}
+      current_reorder_point_units: {type: float, desc: "Ước tính từ hành vi đặt PO thực tế"}
+  lp_allocation:
+    phase: 7
+    pk: [scenario, province_code, warehouse_id, carrier_code]
+    columns:
+      scenario: {type: string, desc: "current | optimized"}
+      province_code: {type: string, desc: ""}
+      warehouse_id: {type: string, desc: ""}
+      carrier_code: {type: string, desc: ""}
+      parcels_per_day: {type: float, desc: ""}
+      cost_per_parcel_vnd: {type: float, desc: ""}
+      expected_otd: {type: float, desc: ""}
+  scenario_results:
+    phase: 7
+    pk: [scenario_id, metric]
+    columns:
+      scenario_id: {type: string, desc: ""}
+      scenario_name: {type: string, desc: ""}
+      metric: {type: string, desc: "revenue_at_risk_vnd | stockout_days | extra_freight_usd | otd_drop_pp ..."}
+      p05: {type: float, desc: ""}
+      p50: {type: float, desc: ""}
+      p95: {type: float, desc: ""}
+      n_sims: {type: int, desc: ""}
+  shap_importance:
+    phase: 7
+    pk: [model, feature]
+    columns:
+      model: {type: string, desc: ""}
+      feature: {type: string, desc: ""}
+      mean_abs_shap: {type: float, desc: ""}
+      rank: {type: int, desc: ""}

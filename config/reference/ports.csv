@@ -1,0 +1,13 @@
+port_code,port_name,country_iso3,role,lat,lon,portwatch_name_hint
+VN_CATLAI,Cát Lái (TP.HCM),VNM,destination,10.76,106.79,Ho Chi Minh City|Cat Lai|Saigon
+VN_CAIMEP,Cái Mép - Thị Vải,VNM,destination,10.53,107.03,Cai Mep|Vung Tau|Phu My
+VN_HAIPHONG,Hải Phòng,VNM,destination,20.86,106.7,Haiphong|Hai Phong|Lach Huyen
+VN_DANANG,Đà Nẵng (Tiên Sa),VNM,destination,16.12,108.22,Da Nang|Danang
+CN_SHANGHAI,Shanghai,CHN,origin,31.23,121.8,Shanghai|Yangshan
+CN_NINGBO,Ningbo-Zhoushan,CHN,origin,29.87,121.88,Ningbo|Zhoushan
+CN_SHENZHEN,Shenzhen (Yantian/Shekou),CHN,origin,22.57,114.27,Yantian|Shekou|Shenzhen|Chiwan
+KR_BUSAN,Busan,KOR,origin,35.1,129.04,Busan|Pusan
+JP_YOKOHAMA,Yokohama,JPN,origin,35.45,139.65,Yokohama|Tokyo
+US_LOSANGELES,Los Angeles / Long Beach,USA,origin,33.74,-118.26,Los Angeles|Long Beach
+NL_ROTTERDAM,Rotterdam,NLD,origin,51.95,4.14,Rotterdam
+DE_HAMBURG,Hamburg,DEU,origin,53.54,9.97,Hamburg

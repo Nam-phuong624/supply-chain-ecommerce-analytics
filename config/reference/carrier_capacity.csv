@@ -1,0 +1,16 @@
+warehouse_id,carrier_code,base_parcels_per_day,annual_growth_rate,campaign_surge_multiplier
+FC_HCM,LM_A,520,0.2,1.8
+FC_HCM,LM_B,430,0.2,1.8
+FC_HCM,LM_C,330,0.2,1.8
+FC_HCM,LM_D,220,0.2,1.8
+FC_HCM,LM_E,260,0.2,1.8
+FC_HN,LM_A,380,0.2,1.8
+FC_HN,LM_B,320,0.2,1.8
+FC_HN,LM_C,240,0.2,1.8
+FC_HN,LM_D,160,0.2,1.8
+FC_HN,LM_E,190,0.2,1.8
+FC_DN,LM_A,140,0.2,1.8
+FC_DN,LM_B,110,0.2,1.8
+FC_DN,LM_C,90,0.2,1.8
+FC_DN,LM_D,50,0.2,1.8
+FC_DN,LM_E,70,0.2,1.8

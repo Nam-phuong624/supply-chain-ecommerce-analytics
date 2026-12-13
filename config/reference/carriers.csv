@@ -1,0 +1,10 @@
+carrier_code,carrier_name,carrier_type,service_levels
+LM_A,Carrier A Express,last_mile,standard;express;same_day
+LM_B,Carrier B Logistics,last_mile,standard;express
+LM_C,Carrier C Post,last_mile,standard
+LM_D,Carrier D Fast,last_mile,express;same_day
+LM_E,Carrier E Regional,last_mile,standard;express
+OC_1,Ocean Line 1,ocean,
+OC_2,Ocean Line 2,ocean,
+OC_3,Ocean Line 3,ocean,
+OC_4,Ocean Line 4,ocean,

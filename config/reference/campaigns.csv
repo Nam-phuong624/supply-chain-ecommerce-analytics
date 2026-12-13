@@ -1,0 +1,17 @@
+campaign_code,campaign_name,campaign_type,rule,discount_pct,active_days
+DD01,Ngày đôi 1.1,double_day,month=1;day=1,15,1
+DD02,Ngày đôi 2.2,double_day,month=2;day=2,15,1
+DD03,Ngày đôi 3.3,double_day,month=3;day=3,15,1
+DD04,Ngày đôi 4.4,double_day,month=4;day=4,15,1
+DD05,Ngày đôi 5.5,double_day,month=5;day=5,15,1
+DD06,Ngày đôi 6.6,double_day,month=6;day=6,15,1
+DD07,Ngày đôi 7.7,double_day,month=7;day=7,15,1
+DD08,Ngày đôi 8.8,double_day,month=8;day=8,15,1
+DD09,Ngày đôi 9.9,double_day,month=9;day=9,25,1
+DD10,Ngày đôi 10.10,double_day,month=10;day=10,25,1
+DD11,Ngày đôi 11.11,double_day,month=11;day=11,25,1
+DD12,Ngày đôi 12.12,double_day,month=12;day=12,25,1
+BLACKFRI,Black Friday,black_friday,day_after_4th_thursday_nov,30,1
+PRETET,Mua sắm trước Tết,tet_pre_peak,tet_minus_21_to_tet_minus_8,10,14
+TETOFF,Nghỉ Tết (vận hành giới hạn),tet_holiday,tet_minus_2_to_tet_plus_4,0,7
+PAYDAY,Ngày lương,payday,"day in (15,25)",8,1

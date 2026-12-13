@@ -1,0 +1,35 @@
+province_code,province_name,province_name_ascii,region,serving_warehouse_id,lat,lon,demand_weight
+HNI,Thành phố Hà Nội,Ha Noi,north,FC_HN,21.028,105.854,0.2139
+HUE,Thành phố Huế,Hue,central,FC_DN,16.463,107.585,0.0128
+HPG,Thành phố Hải Phòng,Hai Phong,north,FC_HN,20.845,106.688,0.0481
+DNG,Thành phố Đà Nẵng,Da Nang,central,FC_DN,16.054,108.202,0.0374
+HCM,Thành phố Hồ Chí Minh,Ho Chi Minh,south,FC_HCM,10.776,106.7,0.2888
+CTO,Thành phố Cần Thơ,Can Tho,south,FC_HCM,10.045,105.747,0.0267
+LCU,Tỉnh Lai Châu,Lai Chau,north,FC_HN,22.396,103.458,0.0021
+DBN,Tỉnh Điện Biên,Dien Bien,north,FC_HN,21.386,103.017,0.0032
+SLA,Tỉnh Sơn La,Son La,north,FC_HN,21.327,103.914,0.0053
+LSN,Tỉnh Lạng Sơn,Lang Son,north,FC_HN,21.853,106.761,0.0053
+QNH,Tỉnh Quảng Ninh,Quang Ninh,north,FC_HN,20.951,107.08,0.016
+THA,Tỉnh Thanh Hóa,Thanh Hoa,north,FC_HN,19.807,105.776,0.0214
+NAN,Tỉnh Nghệ An,Nghe An,north,FC_HN,18.679,105.681,0.0193
+HTH,Tỉnh Hà Tĩnh,Ha Tinh,central,FC_DN,18.355,105.888,0.0086
+CBG,Tỉnh Cao Bằng,Cao Bang,north,FC_HN,22.666,106.258,0.0032
+TQG,Tỉnh Tuyên Quang,Tuyen Quang,north,FC_HN,21.823,105.214,0.0064
+LCI,Tỉnh Lào Cai,Lao Cai,north,FC_HN,21.722,104.911,0.0064
+TNN,Tỉnh Thái Nguyên,Thai Nguyen,north,FC_HN,21.594,105.848,0.0107
+PTO,Tỉnh Phú Thọ,Phu Tho,north,FC_HN,21.322,105.402,0.0193
+BNH,Tỉnh Bắc Ninh,Bac Ninh,north,FC_HN,21.273,106.194,0.0267
+HYN,Tỉnh Hưng Yên,Hung Yen,north,FC_HN,20.646,106.051,0.016
+NBH,Tỉnh Ninh Bình,Ninh Binh,north,FC_HN,20.251,105.975,0.0193
+QTR,Tỉnh Quảng Trị,Quang Tri,central,FC_DN,17.468,106.622,0.0075
+QNG,Tỉnh Quảng Ngãi,Quang Ngai,central,FC_DN,15.12,108.792,0.0096
+GLI,Tỉnh Gia Lai,Gia Lai,central,FC_DN,13.776,109.224,0.0128
+KHA,Tỉnh Khánh Hòa,Khanh Hoa,central,FC_DN,12.238,109.197,0.0128
+LDG,Tỉnh Lâm Đồng,Lam Dong,south,FC_HCM,11.94,108.458,0.0139
+DLK,Tỉnh Đắk Lắk,Dak Lak,south,FC_HCM,12.667,108.038,0.0118
+DNI,Tỉnh Đồng Nai,Dong Nai,south,FC_HCM,10.957,106.843,0.0428
+TNH,Tỉnh Tây Ninh,Tay Ninh,south,FC_HCM,10.535,106.413,0.0193
+VLG,Tỉnh Vĩnh Long,Vinh Long,south,FC_HCM,10.254,105.972,0.0139
+DTP,Tỉnh Đồng Tháp,Dong Thap,south,FC_HCM,10.36,106.36,0.0139
+CMU,Tỉnh Cà Mau,Ca Mau,south,FC_HCM,9.177,105.15,0.0086
+AGG,Tỉnh An Giang,An Giang,south,FC_HCM,10.012,105.081,0.016

@@ -1,0 +1,9 @@
+category,subcategories,sku_share,price_vnd_median,price_log_sd,weight_kg_median,fragile_share,bulky_share,base_return_rate,src_domestic,src_CN,src_KR,src_JP,src_US,src_EU
+fashion,ao;quan;giay;tui_xach;phu_kien,0.24,250000,0.6,0.4,0.0,0.0,0.08,0.35,0.55,0.08,0.0,0.0,0.02
+electronics_accessories,tai_nghe;sac_cap;loa;dong_ho_thong_minh;phu_kien_dt,0.16,450000,0.8,0.3,0.4,0.0,0.04,0.1,0.7,0.1,0.05,0.03,0.02
+beauty,cham_soc_da;trang_diem;cham_soc_toc;nuoc_hoa,0.15,320000,0.6,0.25,0.3,0.0,0.03,0.2,0.1,0.35,0.2,0.05,0.1
+home_living,nha_bep;trang_tri;luu_tru;chan_ga,0.14,380000,0.8,1.8,0.25,0.2,0.04,0.4,0.5,0.03,0.04,0.0,0.03
+mother_baby,sua_bot;ta_bim;do_choi_so_sinh;xe_day,0.09,550000,0.7,1.5,0.05,0.15,0.03,0.3,0.2,0.1,0.2,0.05,0.15
+health_supplements,vitamin;thuc_pham_chuc_nang;thiet_bi_y_te_gia_dinh,0.08,600000,0.6,0.4,0.1,0.0,0.02,0.25,0.05,0.1,0.15,0.3,0.15
+toys,do_choi_giao_duc;lego_tuong_tu;mo_hinh,0.07,300000,0.7,0.8,0.1,0.1,0.03,0.2,0.75,0.02,0.03,0.0,0.0
+sports,dung_cu_tap;quan_ao_the_thao;da_ngoai,0.07,420000,0.8,1.2,0.05,0.25,0.05,0.3,0.6,0.03,0.02,0.02,0.03

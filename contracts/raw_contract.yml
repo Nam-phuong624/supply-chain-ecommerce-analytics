@@ -1,0 +1,55 @@
+# Hợp đồng cho dữ liệu vĩ mô THẬT sau ingest. Vị trí: data/lake/raw/<source>/**/*.parquet
+# Giữ nguyên cột gốc của nguồn + các cột chuẩn hóa bắt buộc dưới đây.
+# Khóa (entity_id, date) là duy nhất sau khi upsert (giữ vintage mới nhất).
+# FILE KHÓA (LOCKED).
+
+sources:
+  portwatch_ports:
+    required_columns:
+      date: {type: date, desc: "Ngày (UTC) của số liệu"}
+      entity_id: {type: string, desc: "port_code nội bộ (VN_CATLAI...) - map từ portid qua portwatch_id_map.csv"}
+      portwatch_id: {type: string, desc: "portid gốc của PortWatch"}
+      portcalls: {type: number, desc: "Tổng lượt tàu ghé"}
+      _ingested_at: {type: timestamp, desc: "Thời điểm ingest (vintage)"}
+      _source: {type: string, desc: "URL/endpoint nguồn"}
+    unique_key: [entity_id, date]
+    min_date_max: "2019-01-31"
+    max_date_min_lag_days: 30
+    required_entities_from: "config/reference/ports.csv:port_code"
+
+  portwatch_chokepoints:
+    required_columns:
+      date: {type: date, desc: ""}
+      entity_id: {type: string, desc: "chokepoint_code nội bộ"}
+      portwatch_id: {type: string, desc: ""}
+      n_total: {type: number, desc: "Tổng lượt tàu đi qua"}
+      _ingested_at: {type: timestamp, desc: ""}
+      _source: {type: string, desc: ""}
+    unique_key: [entity_id, date]
+    min_date_max: "2019-01-31"
+    max_date_min_lag_days: 30
+    required_entities_from: "config/reference/chokepoints.csv:chokepoint_code where is_critical=1"
+
+  gscpi:
+    required_columns:
+      date: {type: date, desc: "Ngày đầu tháng"}
+      entity_id: {type: string, desc: "luôn = 'GSCPI'"}
+      gscpi: {type: number, desc: "Giá trị chỉ số"}
+      _ingested_at: {type: timestamp, desc: ""}
+      _source: {type: string, desc: ""}
+    unique_key: [entity_id, date]
+    min_date_max: "2019-01-31"
+    max_date_min_lag_days: 80
+
+  weather:
+    required_columns:
+      date: {type: date, desc: "Ngày theo giờ địa phương"}
+      entity_id: {type: string, desc: "province_code"}
+      precipitation_sum: {type: number, desc: "mm"}
+      temperature_2m_max: {type: number, desc: "°C"}
+      _ingested_at: {type: timestamp, desc: ""}
+      _source: {type: string, desc: ""}
+    unique_key: [entity_id, date]
+    min_date_max: "2022-01-01"
+    max_date_min_lag_days: 10
+    required_entities_from: "config/reference/provinces.csv:province_code"

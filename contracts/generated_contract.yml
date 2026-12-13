@@ -1,0 +1,292 @@
+# Hợp đồng dữ liệu cho output của BỘ SINH (giả lập hệ thống nguồn: OMS, WMS, TMS, đối tác vận chuyển).
+# Vị trí: data/lake/generated/<table>/**/*.parquet  (phân vùng tùy chọn, ví dụ year_month=YYYY-MM)
+# Dữ liệu ở lớp này CỐ Ý BẨN (xem config/generator.yaml > defects) -> không kiểm tra not_null/unique ngặt.
+# type: string | int | float | bool | date | timestamp
+# FILE KHÓA (LOCKED).
+
+tables:
+  customers:
+    grain: "1 dòng / khách hàng (bản mới nhất, upsert theo updated_at)"
+    key: [customer_id]
+    columns:
+      customer_id: {type: string, desc: "Mã khách 'C' + 7 chữ số"}
+      customer_since: {type: date, desc: "Ngày đăng ký tài khoản"}
+      province_raw: {type: string, desc: "Tỉnh/thành theo địa chỉ mặc định, CÓ THỂ là tên cũ (63 tỉnh) hoặc biến thể viết"}
+      district_type: {type: string, desc: "urban | suburban | rural"}
+      acquisition_channel: {type: string, desc: "organic | paid_search | social | marketplace | referral"}
+      is_member: {type: bool, desc: "Thành viên chương trình loyalty"}
+      updated_at: {type: timestamp, desc: "Thời điểm cập nhật bản ghi"}
+
+  suppliers:
+    grain: "1 dòng / nhà cung cấp"
+    key: [supplier_id]
+    columns:
+      supplier_id: {type: string, desc: "Mã NCC 'S' + 3 chữ số"}
+      supplier_name: {type: string, desc: "Tên hư cấu"}
+      country_code: {type: string, desc: "VN | CN | KR | JP | US | EU"}
+      supply_mode: {type: string, desc: "domestic_truck | ocean_import"}
+      origin_port_code: {type: string, desc: "Cảng xuất (null nếu domestic)"}
+      default_lane_id: {type: string, desc: "Lane mặc định (null nếu domestic)"}
+      production_lead_days: {type: int, desc: "Thời gian sản xuất/chuẩn bị hàng trung bình"}
+      on_time_ready_rate: {type: float, desc: "Tỉ lệ sẵn hàng đúng hạn (thuộc tính ẩn có công bố)"}
+      payment_terms: {type: string, desc: "NET30 | NET45 | NET60 | TT_ADVANCE"}
+      incoterm: {type: string, desc: "FOB | EXW | CIF | DAP"}
+
+  products:
+    grain: "1 dòng / SKU"
+    key: [sku]
+    columns:
+      sku: {type: string, desc: "Mã SKU 'SKU-' + 5 chữ số, chữ hoa"}
+      product_name: {type: string, desc: "Tên hư cấu"}
+      category: {type: string, desc: "Theo config/reference/categories.csv"}
+      subcategory: {type: string, desc: "Theo categories.csv"}
+      brand: {type: string, desc: "Thương hiệu hư cấu"}
+      supplier_id: {type: string, desc: "FK suppliers"}
+      origin_country: {type: string, desc: "VN | CN | KR | JP | US | EU"}
+      unit_cost_usd: {type: float, desc: "Giá vốn / đơn vị (USD)"}
+      list_price_vnd: {type: int, desc: "Giá niêm yết (VND)"}
+      weight_kg: {type: float, desc: "Khối lượng; có lỗi missing_weight"}
+      length_cm: {type: float, desc: ""}
+      width_cm: {type: float, desc: ""}
+      height_cm: {type: float, desc: ""}
+      is_fragile: {type: bool, desc: "Hàng dễ vỡ"}
+      is_bulky: {type: bool, desc: "Hàng cồng kềnh"}
+      launch_date: {type: date, desc: "Ngày mở bán"}
+      updated_at: {type: timestamp, desc: ""}
+
+  purchase_orders:
+    grain: "1 dòng / PO (upsert theo updated_at)"
+    key: [po_id]
+    columns:
+      po_id: {type: string, desc: "'PO' + 8 chữ số"}
+      supplier_id: {type: string, desc: "FK suppliers"}
+      warehouse_id: {type: string, desc: "Kho nhận"}
+      po_date: {type: date, desc: "Ngày đặt hàng NCC"}
+      requested_ready_date: {type: date, desc: "Ngày yêu cầu sẵn hàng"}
+      actual_ready_date: {type: date, desc: "Ngày sẵn hàng thực tế (null nếu chưa)"}
+      po_status: {type: string, desc: "open | shipped | received | cancelled"}
+      currency: {type: string, desc: "USD (import) | VND (domestic)"}
+      total_cost: {type: float, desc: "Tổng giá trị theo currency"}
+      updated_at: {type: timestamp, desc: ""}
+
+  po_lines:
+    grain: "1 dòng / dòng hàng PO"
+    key: [po_id, line_no]
+    columns:
+      po_id: {type: string, desc: "FK purchase_orders"}
+      line_no: {type: int, desc: "Số thứ tự dòng"}
+      sku: {type: string, desc: "FK products"}
+      qty_ordered: {type: int, desc: ""}
+      qty_shipped: {type: int, desc: ""}
+      qty_received: {type: int, desc: ""}
+      unit_cost: {type: float, desc: "Theo currency của PO"}
+
+  inbound_shipments:
+    grain: "1 dòng / lô vận chuyển inbound (container/LCL/xe tải) - upsert theo updated_at"
+    key: [shipment_id]
+    columns:
+      shipment_id: {type: string, desc: "'IB' + 8 chữ số"}
+      po_id: {type: string, desc: "FK purchase_orders"}
+      supplier_id: {type: string, desc: "FK suppliers"}
+      mode: {type: string, desc: "ocean_fcl | ocean_lcl | truck"}
+      lane_id: {type: string, desc: "FK lanes (null nếu truck)"}
+      ocean_carrier_code: {type: string, desc: "OC_1..OC_4 (null nếu truck)"}
+      container_type: {type: string, desc: "20GP | 40GP | 40HC | LCL | TRUCK"}
+      teu: {type: float, desc: "TEU quy đổi (LCL < 1)"}
+      origin_port_code: {type: string, desc: "null nếu truck"}
+      dest_port_code: {type: string, desc: "null nếu truck"}
+      dest_warehouse_id: {type: string, desc: "Kho đích"}
+      booking_date: {type: date, desc: "Ngày booking"}
+      etd_planned: {type: date, desc: "Ngày dự kiến khởi hành"}
+      atd: {type: date, desc: "Ngày khởi hành thực tế"}
+      eta_planned: {type: date, desc: "ETA tại cảng VN theo lịch (= atd + base_transit_days)"}
+      ata_port: {type: date, desc: "Ngày cập cảng VN thực tế"}
+      discharge_date: {type: date, desc: ""}
+      customs_release_date: {type: date, desc: ""}
+      wh_arrival_date: {type: date, desc: "Ngày về kho"}
+      freight_cost: {type: float, desc: "Cước; có lỗi currency_mismatch"}
+      freight_currency: {type: string, desc: "USD | VND"}
+      surcharge_usd: {type: float, desc: "Phụ phí mùa cao điểm"}
+      shipment_status: {type: string, desc: "booked | in_transit | at_port | customs | delivered"}
+      updated_at: {type: timestamp, desc: ""}
+
+  inbound_events:
+    grain: "1 dòng / mốc sự kiện của lô inbound (append-only)"
+    key: [event_id]
+    columns:
+      event_id: {type: string, desc: "Mã sự kiện duy nhất"}
+      shipment_id: {type: string, desc: "FK inbound_shipments"}
+      event_type: {type: string, desc: "BOOKED | GATE_IN_ORIGIN | DEPARTED | ARRIVED_DEST_PORT | DISCHARGED | CUSTOMS_RELEASED | DELIVERED_WH"}
+      event_ts_raw: {type: string, desc: "ISO-8601 có offset; lỗi timestamp_missing_tz = không offset (thực chất UTC)"}
+      location_code: {type: string, desc: "Mã cảng/kho"}
+      published_date: {type: date, desc: "Ngày bản ghi xuất hiện trong hệ thống (late-arriving)"}
+
+  inventory_daily:
+    grain: "1 dòng / kho / SKU / ngày (chốt cuối ngày)"
+    key: [snapshot_date, warehouse_id, sku]
+    columns:
+      snapshot_date: {type: date, desc: ""}
+      warehouse_id: {type: string, desc: ""}
+      sku: {type: string, desc: ""}
+      on_hand_qty: {type: int, desc: "Tồn vật lý cuối ngày"}
+      reserved_qty: {type: int, desc: "Đã giữ cho đơn chưa xuất"}
+      inbound_open_qty: {type: int, desc: "Đang trên đường về"}
+      received_qty: {type: int, desc: "Nhận trong ngày"}
+      shipped_qty: {type: int, desc: "Xuất trong ngày"}
+      backorder_qty: {type: int, desc: "Đang nợ khách"}
+
+  orders:
+    grain: "1 dòng / đơn hàng (upsert theo updated_at; có lỗi duplicate_record)"
+    key: [order_id]
+    columns:
+      order_id: {type: string, desc: "'OD' + 10 chữ số"}
+      customer_id: {type: string, desc: "FK customers"}
+      order_ts_raw: {type: string, desc: "ISO-8601 +07:00"}
+      channel: {type: string, desc: "web | app | marketplace_a | marketplace_b | social_commerce"}
+      device: {type: string, desc: "mobile | desktop (app luôn mobile)"}
+      campaign_code: {type: string, desc: "Mã chiến dịch áp dụng (null nếu không)"}
+      payment_method: {type: string, desc: "cod | ewallet | card | bank_transfer | bnpl"}
+      ship_to_province_raw: {type: string, desc: "Có lỗi tên tỉnh cũ/biến thể"}
+      ship_to_district_type: {type: string, desc: "urban | suburban | rural"}
+      warehouse_id: {type: string, desc: "Kho mặc định phục vụ tỉnh nhận (kho xuất thực tế ở parcels.warehouse_id)"}
+      service_level: {type: string, desc: "standard | express | same_day"}
+      promised_delivery_date: {type: date, desc: "Ngày cam kết giao"}
+      subtotal_vnd: {type: int, desc: "Tổng tiền hàng trước giảm giá"}
+      discount_vnd: {type: int, desc: ""}
+      shipping_fee_vnd: {type: int, desc: "Phí ship khách trả"}
+      total_vnd: {type: int, desc: "subtotal - discount + shipping_fee"}
+      order_status: {type: string, desc: "placed | packed | shipped | delivered | cancelled | returned | failed_delivery"}
+      cancel_reason: {type: string, desc: "stockout | customer_request | payment_failed | fraud_check | address_issue | null"}
+      updated_at: {type: timestamp, desc: ""}
+
+  order_items:
+    grain: "1 dòng / dòng hàng trong đơn"
+    key: [order_id, item_no]
+    columns:
+      order_id: {type: string, desc: "FK orders"}
+      item_no: {type: int, desc: ""}
+      sku: {type: string, desc: "Có lỗi sku_format"}
+      qty: {type: int, desc: "Có lỗi non_positive_qty"}
+      unit_price_vnd: {type: int, desc: ""}
+      discount_vnd: {type: int, desc: "Giảm giá cho dòng"}
+      item_status: {type: string, desc: "fulfilled | backordered | cancelled_stockout | cancelled_other | returned | pending"}
+
+  parcels:
+    grain: "1 dòng / kiện giao (1 đơn = 1 kiện) - upsert theo updated_at"
+    key: [parcel_id]
+    columns:
+      parcel_id: {type: string, desc: "'PC' + 10 chữ số"}
+      order_id: {type: string, desc: "FK orders"}
+      carrier_code: {type: string, desc: "LM_A..LM_E; có lỗi missing_carrier"}
+      service_level: {type: string, desc: ""}
+      warehouse_id: {type: string, desc: "Kho THỰC TẾ xuất hàng (có thể khác kho mặc định của đơn)"}
+      is_cross_warehouse: {type: bool, desc: "Xuất từ kho khác kho mặc định do hết hàng"}
+      dest_province_raw: {type: string, desc: "Có lỗi tên tỉnh"}
+      zone: {type: string, desc: "intra_city | intra_region | inter_region | remote"}
+      distance_km: {type: float, desc: "Haversine kho -> tâm tỉnh đích x 1.25"}
+      weight_kg: {type: float, desc: "Có lỗi missing_weight"}
+      cod_amount_vnd: {type: int, desc: "0 nếu trả trước"}
+      shipping_cost_vnd: {type: int, desc: "Chi phí trả hãng vận chuyển theo rate card"}
+      packed_ts_raw: {type: string, desc: "ISO-8601 +07:00"}
+      handover_ts_raw: {type: string, desc: ""}
+      first_attempt_ts_raw: {type: string, desc: ""}
+      delivered_ts_raw: {type: string, desc: "null nếu chưa giao/giao thất bại"}
+      attempts: {type: int, desc: "Số lần giao"}
+      parcel_status: {type: string, desc: "created | in_transit | delivered | failed | returned_to_sender"}
+      fail_reason: {type: string, desc: "customer_unreachable | refused | wrong_address | weather | null"}
+      is_damaged: {type: bool, desc: "Khách báo hư hỏng khi nhận"}
+      updated_at: {type: timestamp, desc: ""}
+
+  parcel_events:
+    grain: "1 dòng / sự kiện tracking (append-only)"
+    key: [event_id]
+    columns:
+      event_id: {type: string, desc: ""}
+      parcel_id: {type: string, desc: "FK parcels"}
+      event_type: {type: string, desc: "ORDER_RELEASED | PICK_STARTED | PICKED | PACKED | HANDED_OVER | ARRIVED_HUB | MISROUTED | ADDRESS_CORRECTED | OUT_FOR_DELIVERY | DELIVERY_ATTEMPT_FAILED | DELIVERED | RETURN_TO_SENDER"}
+      event_ts_raw: {type: string, desc: "Có lỗi timestamp_missing_tz, out_of_order_event"}
+      hub_code: {type: string, desc: "Mã hub (province_code của hub) hoặc warehouse_id cho bước trong kho"}
+      resource: {type: string, desc: "Tài nguyên thực hiện: wave/ca kho (WH_WAVE_AM/PM) hoặc carrier_code (process mining)"}
+      published_date: {type: date, desc: ""}
+
+  returns:
+    grain: "1 dòng / yêu cầu trả hàng"
+    key: [return_id]
+    columns:
+      return_id: {type: string, desc: "'RT' + 8 chữ số"}
+      order_id: {type: string, desc: "FK orders"}
+      sku: {type: string, desc: ""}
+      qty: {type: int, desc: ""}
+      return_reason: {type: string, desc: "damaged | late_delivery | wrong_item | not_as_described | changed_mind"}
+      requested_date: {type: date, desc: ""}
+      received_date: {type: date, desc: "null nếu chưa nhận lại"}
+      refund_vnd: {type: int, desc: ""}
+      return_status: {type: string, desc: "requested | received | refunded | rejected"}
+
+  reviews:
+    grain: "1 dòng / đánh giá"
+    key: [review_id]
+    columns:
+      review_id: {type: string, desc: ""}
+      order_id: {type: string, desc: "FK orders"}
+      customer_id: {type: string, desc: ""}
+      rating: {type: int, desc: "1..5"}
+      review_date: {type: date, desc: ""}
+      review_tags: {type: string, desc: "Danh sách tag phân tách ';' (late, damaged, fast, good_packaging...)"}
+
+  payments:
+    grain: "1 dòng / đơn hàng (upsert theo updated_at)"
+    key: [order_id]
+    columns:
+      order_id: {type: string, desc: "FK orders"}
+      payment_method: {type: string, desc: ""}
+      amount_vnd: {type: int, desc: "= total_vnd"}
+      payment_fee_vnd: {type: int, desc: "Phí cổng thanh toán (cost_rates.csv)"}
+      cod_fee_vnd: {type: int, desc: "Phí thu hộ COD"}
+      payment_status: {type: string, desc: "pending | captured | refunded | failed | cod_collected | cod_failed"}
+      updated_at: {type: timestamp, desc: ""}
+
+  sessions_daily_agg:
+    grain: "1 dòng / ngày x kênh x thiết bị x ngành x vùng (append, khóa duy nhất)"
+    key: [session_date, channel, device, category, region]
+    columns:
+      session_date: {type: date, desc: ""}
+      channel: {type: string, desc: "web | app | marketplace_a | marketplace_b | social_commerce"}
+      device: {type: string, desc: "mobile | desktop"}
+      category: {type: string, desc: "Ngành của sản phẩm xem đầu tiên"}
+      region: {type: string, desc: "north | central | south"}
+      sessions: {type: int, desc: ""}
+      product_views: {type: int, desc: "Số session có xem sản phẩm"}
+      stockout_views: {type: int, desc: "Số session mà sản phẩm xem đang hết hàng"}
+      add_to_cart: {type: int, desc: ""}
+      checkout_start: {type: int, desc: ""}
+      orders_placed: {type: int, desc: "Khớp đúng số đơn của orders theo cùng chiều"}
+      avg_shipping_fee_shown_vnd: {type: float, desc: ""}
+      avg_promised_days_shown: {type: float, desc: ""}
+
+  sessions_sample:
+    grain: "Mẫu 2% session ở mức chi tiết"
+    key: [session_id]
+    columns:
+      session_id: {type: string, desc: "'SS' + 12 chữ số"}
+      session_ts_raw: {type: string, desc: "ISO-8601 +07:00"}
+      customer_id: {type: string, desc: "null nếu khách vãng lai/chưa đăng nhập"}
+      channel: {type: string, desc: ""}
+      device: {type: string, desc: ""}
+      region: {type: string, desc: ""}
+      category: {type: string, desc: ""}
+      viewed_sku: {type: string, desc: "null nếu không xem sản phẩm"}
+      saw_stockout: {type: bool, desc: "SKU xem đang hết hàng"}
+      shipping_fee_shown_vnd: {type: int, desc: "Phí ship hiển thị ở checkout (null nếu chưa tới checkout)"}
+      promised_days_shown: {type: int, desc: ""}
+      reached_step: {type: string, desc: "session | product_view | add_to_cart | checkout_start | purchase"}
+      order_id: {type: string, desc: "Đơn tạo ra (null nếu không mua)"}
+
+defect_manifest:
+  location: "data/lake/generated/_defects/**/*.parquet"
+  columns:
+    source_table: {type: string, desc: "Tên bảng generated"}
+    record_key: {type: string, desc: "Khóa chính của bản ghi lỗi; khóa ghép nối bằng '|' theo thứ tự trong 'key'"}
+    defect_type: {type: string, desc: "Một trong các khóa của config/generator.yaml > defects (trừ fx_rate_usd_vnd)"}
+    column_name: {type: string, desc: "Cột bị lỗi (null với duplicate_record)"}
+    injected_date: {type: date, desc: "Ngày mô phỏng phát sinh lỗi"}

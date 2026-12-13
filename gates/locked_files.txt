@@ -1,0 +1,10 @@
+# Các file/glob bị khóa. Fingerprint = sha256 nội dung (chuẩn hóa LF). KHÔNG sửa.
+gates/gates.yaml
+gates/gate_runner.py
+gates/locked_files.txt
+gates/pytest_acceptance.ini
+tests/acceptance/*.py
+config/generator.yaml
+config/reference/*.csv
+contracts/*.yml
+.claude/settings.json

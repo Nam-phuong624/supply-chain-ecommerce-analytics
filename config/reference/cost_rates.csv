@@ -1,0 +1,20 @@
+cost_type,applies_to,rate,unit,note
+pick_pack,FC_HCM,9500,vnd_per_order,chi phí lấy hàng + đóng gói + vật tư
+pick_pack,FC_HN,9000,vnd_per_order,
+pick_pack,FC_DN,10500,vnd_per_order,"kho nhỏ, kém hiệu quả theo quy mô"
+pick_pack_extra_item,ALL,1500,vnd_per_extra_item,mỗi dòng hàng thêm
+storage,ALL,120,vnd_per_unit_day,tính trên on_hand cuối ngày
+payment_fee,card,0.022,pct_of_total,
+payment_fee,ewallet,0.015,pct_of_total,
+payment_fee,bnpl,0.03,pct_of_total,
+payment_fee,bank_transfer,0.003,pct_of_total,
+payment_fee,cod,0.0,pct_of_total,phí thu hộ tính riêng
+cod_collection,ALL,0.008,pct_of_cod_amount,phí thu hộ của hãng giao
+failed_attempt,ALL,0.3,pct_of_shipping_cost,mỗi lần giao thất bại
+return_to_sender,ALL,0.5,pct_of_shipping_cost,chiều hoàn về kho
+customer_return_handling,ALL,25000,vnd_per_return,kiểm hàng + nhập lại
+customs_brokerage,ocean,95,usd_per_shipment,phí khai báo hải quan
+port_storage,ocean,18,usd_per_teu_day_after_3_free_days,lưu bãi khi dwell > 3 ngày
+inland_haulage,ocean,120,usd_per_teu,cảng -> kho
+domestic_truck,truck,0.06,pct_of_po_value,vận tải nội địa từ NCC VN
+fx_rate,USD_VND,25000,vnd_per_usd,cố định

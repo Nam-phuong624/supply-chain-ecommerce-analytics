@@ -1,0 +1,543 @@
+# Hợp đồng cho mô hình dữ liệu đích (star schema) trong DuckDB: data/warehouse/logipulse.duckdb, schema "marts".
+# Đây cũng là nguồn cho Power BI (xuất Parquet ở Phase 7).
+# Quy ước: mọi cột ghi trong 'columns' PHẢI tồn tại với đúng họ kiểu (type family).
+#   pk: khóa chính (duy nhất, not null) | not_null: danh sách cột không null
+#   fk: {cột: "bảng.cột"} | accepted: {cột: [giá trị]} | range: {cột: [min, max]}
+# FILE KHÓA (LOCKED).
+
+schema: marts
+
+tables:
+  # ============================ DIMENSIONS ============================
+  dim_date:
+    grain: "1 dòng / ngày từ 2019-01-01 tới ops_cutoff_date + 60 ngày"
+    pk: [date_key]
+    not_null: [date, year, month, day_of_week, is_weekend, is_vn_holiday, is_tet_period]
+    columns:
+      date_key: {type: int, desc: "YYYYMMDD"}
+      date: {type: date, desc: ""}
+      year: {type: int, desc: ""}
+      quarter: {type: int, desc: ""}
+      month: {type: int, desc: ""}
+      month_name: {type: string, desc: "Tháng 1..Tháng 12"}
+      iso_week: {type: int, desc: ""}
+      day_of_week: {type: int, desc: "1=Thứ 2 ... 7=Chủ nhật"}
+      is_weekend: {type: bool, desc: ""}
+      is_vn_holiday: {type: bool, desc: "Ngày lễ cố định + các ngày Tết (tet-1..tet+3)"}
+      is_tet_period: {type: bool, desc: "Thuộc cửa sổ TETOFF"}
+      campaign_code: {type: string, desc: "Chiến dịch có multiplier cao nhất trong ngày (null nếu không)"}
+    range: {month: [1, 12], day_of_week: [1, 7]}
+
+  dim_province:
+    grain: "34 tỉnh/thành sau 01/07/2025"
+    pk: [province_code]
+    not_null: [province_name, region, lat, lon, serving_warehouse_id]
+    columns:
+      province_code: {type: string, desc: ""}
+      province_name: {type: string, desc: ""}
+      region: {type: string, desc: "north | central | south"}
+      serving_warehouse_id: {type: string, desc: ""}
+      lat: {type: float, desc: ""}
+      lon: {type: float, desc: ""}
+    accepted: {region: [north, central, south]}
+    expected_row_count: 34
+
+  dim_warehouse:
+    pk: [warehouse_id]
+    not_null: [warehouse_name, province_code, region, daily_capacity_orders]
+    fk: {province_code: dim_province.province_code}
+    columns:
+      warehouse_id: {type: string, desc: ""}
+      warehouse_name: {type: string, desc: ""}
+      province_code: {type: string, desc: ""}
+      region: {type: string, desc: ""}
+      lat: {type: float, desc: ""}
+      lon: {type: float, desc: ""}
+      daily_capacity_orders: {type: int, desc: ""}
+    expected_row_count: 3
+
+  dim_customer:
+    pk: [customer_id]
+    not_null: [province_code, district_type, customer_since]
+    fk: {province_code: dim_province.province_code}
+    columns:
+      customer_id: {type: string, desc: ""}
+      customer_since: {type: date, desc: ""}
+      province_code: {type: string, desc: "Đã chuẩn hóa về 34 tỉnh"}
+      district_type: {type: string, desc: ""}
+      acquisition_channel: {type: string, desc: ""}
+      is_member: {type: bool, desc: ""}
+      first_order_date: {type: date, desc: ""}
+      lifetime_orders: {type: int, desc: "Số đơn không hủy"}
+      lifetime_gmv_vnd: {type: float, desc: ""}
+      cohort_month: {type: date, desc: "Ngày đầu tháng của đơn đầu tiên (null nếu chưa mua)"}
+      first_order_is_late: {type: bool, desc: "Đơn đầu tiên giao trễ (null nếu chưa giao xong)"}
+      first_order_is_damaged: {type: bool, desc: ""}
+      last_order_date: {type: date, desc: ""}
+      days_since_last_order: {type: int, desc: "Tính tới ops_cutoff_date"}
+    accepted: {district_type: [urban, suburban, rural]}
+
+  dim_supplier:
+    pk: [supplier_id]
+    not_null: [country_code, supply_mode]
+    columns:
+      supplier_id: {type: string, desc: ""}
+      supplier_name: {type: string, desc: ""}
+      country_code: {type: string, desc: ""}
+      supply_mode: {type: string, desc: ""}
+      origin_port_code: {type: string, desc: ""}
+      default_lane_id: {type: string, desc: ""}
+    accepted: {supply_mode: [domestic_truck, ocean_import]}
+
+  dim_product:
+    pk: [sku]
+    not_null: [category, supplier_id, unit_cost_usd, list_price_vnd, weight_kg]
+    fk: {supplier_id: dim_supplier.supplier_id}
+    columns:
+      sku: {type: string, desc: "Đã chuẩn hóa chữ hoa, không khoảng trắng"}
+      product_name: {type: string, desc: ""}
+      category: {type: string, desc: ""}
+      subcategory: {type: string, desc: ""}
+      brand: {type: string, desc: ""}
+      supplier_id: {type: string, desc: ""}
+      origin_country: {type: string, desc: ""}
+      unit_cost_usd: {type: float, desc: ""}
+      list_price_vnd: {type: float, desc: ""}
+      weight_kg: {type: float, desc: "Đã điền khuyết (impute) nếu thiếu"}
+      volume_cm3: {type: float, desc: ""}
+      is_fragile: {type: bool, desc: ""}
+      is_bulky: {type: bool, desc: ""}
+    range: {weight_kg: [0.01, 200]}
+
+  dim_carrier:
+    pk: [carrier_code]
+    not_null: [carrier_name, carrier_type]
+    columns:
+      carrier_code: {type: string, desc: "Gồm cả 'UNKNOWN' cho kiện thiếu hãng"}
+      carrier_name: {type: string, desc: ""}
+      carrier_type: {type: string, desc: "last_mile | ocean | unknown"}
+
+  dim_port:
+    pk: [port_code]
+    not_null: [port_name, country_iso3, role]
+    columns:
+      port_code: {type: string, desc: ""}
+      port_name: {type: string, desc: ""}
+      country_iso3: {type: string, desc: ""}
+      role: {type: string, desc: "origin | destination"}
+      portwatch_id: {type: string, desc: ""}
+      lat: {type: float, desc: ""}
+      lon: {type: float, desc: ""}
+
+  dim_chokepoint:
+    pk: [chokepoint_code]
+    not_null: [chokepoint_name]
+    columns:
+      chokepoint_code: {type: string, desc: ""}
+      chokepoint_name: {type: string, desc: ""}
+      portwatch_id: {type: string, desc: ""}
+
+  dim_lane:
+    pk: [lane_id]
+    not_null: [origin_port_code, dest_port_code, origin_region, base_transit_days, base_cost_usd_per_teu, is_redsea_exposed]
+    fk: {origin_port_code: dim_port.port_code, dest_port_code: dim_port.port_code}
+    columns:
+      lane_id: {type: string, desc: ""}
+      origin_port_code: {type: string, desc: ""}
+      dest_port_code: {type: string, desc: ""}
+      origin_region: {type: string, desc: ""}
+      base_transit_days: {type: float, desc: ""}
+      base_cost_usd_per_teu: {type: float, desc: ""}
+      is_redsea_exposed: {type: bool, desc: ""}
+      lane_label: {type: string, desc: "Ví dụ 'Rotterdam → Cái Mép'"}
+
+  dim_campaign:
+    pk: [campaign_code]
+    not_null: [campaign_name, campaign_type]
+    columns:
+      campaign_code: {type: string, desc: ""}
+      campaign_name: {type: string, desc: ""}
+      campaign_type: {type: string, desc: ""}
+      discount_pct: {type: float, desc: ""}
+
+  # ============================ FACTS: VẬN HÀNH ============================
+  fct_order:
+    grain: "1 dòng / đơn hàng (đã khử trùng lặp)"
+    pk: [order_id]
+    not_null: [order_date_key, order_ts_local, customer_id, ship_to_province_code, warehouse_id, service_level, order_status, promised_delivery_date, gmv_vnd]
+    fk:
+      order_date_key: dim_date.date_key
+      customer_id: dim_customer.customer_id
+      ship_to_province_code: dim_province.province_code
+      warehouse_id: dim_warehouse.warehouse_id
+      campaign_code: dim_campaign.campaign_code
+    columns:
+      order_id: {type: string, desc: ""}
+      order_date_key: {type: int, desc: "Theo ngày giờ VN"}
+      order_ts_local: {type: timestamp, desc: "Giờ VN (naive, đã chuẩn hóa)"}
+      customer_id: {type: string, desc: ""}
+      channel: {type: string, desc: ""}
+      campaign_code: {type: string, desc: ""}
+      payment_method: {type: string, desc: ""}
+      ship_to_province_code: {type: string, desc: ""}
+      ship_to_district_type: {type: string, desc: ""}
+      warehouse_id: {type: string, desc: ""}
+      service_level: {type: string, desc: ""}
+      promised_delivery_date: {type: date, desc: ""}
+      order_status: {type: string, desc: ""}
+      cancel_reason: {type: string, desc: ""}
+      items_count: {type: int, desc: ""}
+      units: {type: int, desc: ""}
+      subtotal_vnd: {type: float, desc: ""}
+      discount_vnd: {type: float, desc: ""}
+      shipping_fee_vnd: {type: float, desc: ""}
+      gmv_vnd: {type: float, desc: "= subtotal_vnd - discount_vnd (giá trị hàng hóa)"}
+      is_cancelled: {type: bool, desc: "order_status = 'cancelled'"}
+      is_returned: {type: bool, desc: "Có ít nhất 1 return"}
+      is_first_order: {type: bool, desc: "Đơn đầu tiên của khách"}
+      device: {type: string, desc: ""}
+      order_hour_local: {type: int, desc: "0..23"}
+      minutes_from_cutoff: {type: float, desc: "Phút so với 16:00 cùng ngày (âm = trước cutoff) - biến chạy cho RDD"}
+      is_after_cutoff: {type: bool, desc: "Đặt từ 16:00 trở đi"}
+      cogs_vnd: {type: float, desc: "Σ qty*unit_cost_usd*fx (dòng không hủy)"}
+      landed_freight_vnd: {type: float, desc: "Cước inbound phân bổ cho các đơn vị bán"}
+      pick_pack_vnd: {type: float, desc: ""}
+      last_mile_cost_vnd: {type: float, desc: "shipping_cost_vnd + chi phí giao thất bại + hoàn"}
+      payment_fee_vnd: {type: float, desc: ""}
+      cod_fee_vnd: {type: float, desc: ""}
+      return_cost_vnd: {type: float, desc: "Hoàn tiền + xử lý trả hàng"}
+      cost_to_serve_vnd: {type: float, desc: "pick_pack + last_mile + payment + cod + return_handling (không gồm COGS/freight)"}
+      net_revenue_vnd: {type: float, desc: "0 nếu hủy; ngược lại gmv_vnd + shipping_fee_vnd - refund_vnd"}
+      contribution_margin_vnd: {type: float, desc: "net_revenue_vnd - cogs_vnd - landed_freight_vnd - cost_to_serve_vnd"}
+    accepted:
+      device: [mobile, desktop]
+      service_level: [standard, express, same_day]
+      order_status: [placed, packed, shipped, delivered, cancelled, returned, failed_delivery]
+      payment_method: [cod, ewallet, card, bank_transfer, bnpl]
+      channel: [web, app, marketplace_a, marketplace_b, social_commerce]
+    range: {gmv_vnd: [0, 1000000000]}
+
+  fct_order_item:
+    grain: "1 dòng / dòng hàng"
+    pk: [order_id, item_no]
+    not_null: [sku, qty, unit_price_vnd, line_amount_vnd, item_status, order_date_key]
+    fk: {order_id: fct_order.order_id, sku: dim_product.sku, order_date_key: dim_date.date_key}
+    columns:
+      order_id: {type: string, desc: ""}
+      item_no: {type: int, desc: ""}
+      order_date_key: {type: int, desc: ""}
+      sku: {type: string, desc: ""}
+      qty: {type: int, desc: "> 0 sau làm sạch (dòng lỗi bị loại vào quarantine)"}
+      unit_price_vnd: {type: float, desc: ""}
+      discount_vnd: {type: float, desc: ""}
+      line_amount_vnd: {type: float, desc: "= qty*unit_price_vnd - discount_vnd"}
+      cogs_usd: {type: float, desc: "= qty*unit_cost_usd"}
+      item_status: {type: string, desc: ""}
+    accepted: {item_status: [fulfilled, backordered, cancelled_stockout, cancelled_other, returned, pending]}
+    range: {qty: [1, 100]}
+
+  fct_parcel:
+    grain: "1 dòng / kiện giao"
+    pk: [parcel_id]
+    not_null: [order_id, carrier_code, service_level, warehouse_id, dest_province_code, zone, parcel_status, promised_delivery_date, weight_kg]
+    fk:
+      order_id: fct_order.order_id
+      carrier_code: dim_carrier.carrier_code
+      warehouse_id: dim_warehouse.warehouse_id
+      dest_province_code: dim_province.province_code
+    columns:
+      parcel_id: {type: string, desc: ""}
+      order_id: {type: string, desc: ""}
+      carrier_code: {type: string, desc: "'UNKNOWN' nếu thiếu"}
+      service_level: {type: string, desc: ""}
+      warehouse_id: {type: string, desc: "Kho xuất thực tế"}
+      is_cross_warehouse: {type: bool, desc: ""}
+      dest_province_code: {type: string, desc: ""}
+      zone: {type: string, desc: ""}
+      distance_km: {type: float, desc: ""}
+      weight_kg: {type: float, desc: ""}
+      shipping_cost_vnd: {type: float, desc: ""}
+      cod_amount_vnd: {type: float, desc: ""}
+      order_ts_local: {type: timestamp, desc: ""}
+      handover_ts_local: {type: timestamp, desc: ""}
+      out_for_delivery_date: {type: date, desc: "Ngày OUT_FOR_DELIVERY cuối cùng"}
+      delivered_ts_local: {type: timestamp, desc: ""}
+      delivered_date: {type: date, desc: ""}
+      promised_delivery_date: {type: date, desc: ""}
+      attempts: {type: int, desc: ""}
+      parcel_status: {type: string, desc: ""}
+      fail_reason: {type: string, desc: ""}
+      is_damaged: {type: bool, desc: ""}
+      order_to_delivery_hours: {type: float, desc: "delivered - order_ts"}
+      last_mile_hours: {type: float, desc: "delivered - handover"}
+      is_on_time: {type: bool, desc: "delivered_date <= promised_delivery_date; null nếu chưa giao"}
+      days_late: {type: int, desc: "max(0, delivered_date - promised); null nếu chưa giao"}
+      rain_mm_delivery_day: {type: float, desc: "precipitation_sum tại tỉnh đích ngày out_for_delivery"}
+    accepted:
+      zone: [intra_city, intra_region, inter_region, remote]
+      parcel_status: [created, in_transit, delivered, failed, returned_to_sender]
+    range: {last_mile_hours: [0, 2000], attempts: [0, 3]}
+
+  fct_parcel_event:
+    grain: "1 dòng / sự kiện tracking (khử trùng, timestamp đã chuẩn hóa giờ VN)"
+    pk: [event_id]
+    not_null: [parcel_id, event_type, event_ts_local]
+    fk: {parcel_id: fct_parcel.parcel_id}
+    columns:
+      event_id: {type: string, desc: ""}
+      parcel_id: {type: string, desc: ""}
+      event_type: {type: string, desc: ""}
+      event_ts_local: {type: timestamp, desc: ""}
+      hub_code: {type: string, desc: ""}
+      resource: {type: string, desc: ""}
+      event_seq: {type: int, desc: "Thứ tự sự kiện sau khi sửa out-of-order"}
+      is_ts_corrected: {type: bool, desc: "Timestamp đã bị sửa (thiếu tz hoặc sai thứ tự)"}
+
+  fct_inbound_shipment:
+    grain: "1 dòng / lô inbound"
+    pk: [shipment_id]
+    not_null: [po_id, supplier_id, mode, dest_warehouse_id, booking_date, shipment_status]
+    fk:
+      supplier_id: dim_supplier.supplier_id
+      lane_id: dim_lane.lane_id
+      dest_warehouse_id: dim_warehouse.warehouse_id
+    columns:
+      shipment_id: {type: string, desc: ""}
+      po_id: {type: string, desc: ""}
+      supplier_id: {type: string, desc: ""}
+      mode: {type: string, desc: ""}
+      lane_id: {type: string, desc: ""}
+      ocean_carrier_code: {type: string, desc: ""}
+      container_type: {type: string, desc: ""}
+      teu: {type: float, desc: ""}
+      origin_port_code: {type: string, desc: ""}
+      dest_port_code: {type: string, desc: ""}
+      dest_warehouse_id: {type: string, desc: ""}
+      booking_date: {type: date, desc: ""}
+      atd: {type: date, desc: ""}
+      eta_planned: {type: date, desc: ""}
+      ata_port: {type: date, desc: ""}
+      customs_release_date: {type: date, desc: ""}
+      wh_arrival_date: {type: date, desc: ""}
+      ocean_transit_days: {type: float, desc: "ata_port - atd"}
+      eta_delay_days: {type: float, desc: "ata_port - eta_planned"}
+      port_dwell_days: {type: float, desc: "customs_release_date - ata_port"}
+      booking_to_wh_days: {type: float, desc: "wh_arrival_date - booking_date"}
+      freight_cost_usd: {type: float, desc: "Đã chuẩn hóa về USD"}
+      freight_cost_per_teu_usd: {type: float, desc: ""}
+      surcharge_usd: {type: float, desc: ""}
+      gscpi_at_booking: {type: float, desc: "GSCPI as-of booking_date"}
+      shipment_status: {type: string, desc: ""}
+    accepted: {mode: [ocean_fcl, ocean_lcl, truck]}
+    range: {freight_cost_per_teu_usd: [0, 20000], ocean_transit_days: [0, 120]}
+
+  fct_po_line:
+    grain: "1 dòng / dòng PO"
+    pk: [po_id, line_no]
+    not_null: [sku, supplier_id, warehouse_id, po_date, qty_ordered]
+    fk: {sku: dim_product.sku, supplier_id: dim_supplier.supplier_id, warehouse_id: dim_warehouse.warehouse_id}
+    columns:
+      po_id: {type: string, desc: ""}
+      line_no: {type: int, desc: ""}
+      sku: {type: string, desc: ""}
+      supplier_id: {type: string, desc: ""}
+      warehouse_id: {type: string, desc: ""}
+      po_date: {type: date, desc: ""}
+      po_status: {type: string, desc: ""}
+      qty_ordered: {type: int, desc: ""}
+      qty_received: {type: int, desc: ""}
+      unit_cost_usd: {type: float, desc: ""}
+      fill_rate: {type: float, desc: "qty_received/qty_ordered (null nếu chưa nhận)"}
+
+  fct_inventory_daily:
+    grain: "1 dòng / ngày / kho / SKU"
+    pk: [snapshot_date, warehouse_id, sku]
+    not_null: [on_hand_qty, available_qty, is_stockout]
+    fk: {warehouse_id: dim_warehouse.warehouse_id, sku: dim_product.sku}
+    columns:
+      snapshot_date: {type: date, desc: ""}
+      date_key: {type: int, desc: ""}
+      warehouse_id: {type: string, desc: ""}
+      sku: {type: string, desc: ""}
+      on_hand_qty: {type: int, desc: ""}
+      reserved_qty: {type: int, desc: ""}
+      available_qty: {type: int, desc: "on_hand - reserved"}
+      inbound_open_qty: {type: int, desc: ""}
+      backorder_qty: {type: int, desc: ""}
+      avg_daily_demand_28d: {type: float, desc: ""}
+      days_of_cover: {type: float, desc: "available / avg_daily_demand_28d"}
+      is_stockout: {type: bool, desc: "available_qty <= 0"}
+
+  fct_return:
+    pk: [return_id]
+    not_null: [order_id, return_reason, requested_date]
+    fk: {order_id: fct_order.order_id}
+    columns:
+      return_id: {type: string, desc: ""}
+      order_id: {type: string, desc: ""}
+      sku: {type: string, desc: ""}
+      qty: {type: int, desc: ""}
+      return_reason: {type: string, desc: ""}
+      requested_date: {type: date, desc: ""}
+      received_date: {type: date, desc: ""}
+      refund_vnd: {type: float, desc: ""}
+      return_status: {type: string, desc: ""}
+    accepted: {return_reason: [damaged, late_delivery, wrong_item, not_as_described, changed_mind]}
+
+  fct_review:
+    pk: [review_id]
+    not_null: [order_id, rating, review_date]
+    fk: {order_id: fct_order.order_id}
+    columns:
+      review_id: {type: string, desc: ""}
+      order_id: {type: string, desc: ""}
+      customer_id: {type: string, desc: ""}
+      rating: {type: int, desc: ""}
+      review_date: {type: date, desc: ""}
+      is_late_order: {type: bool, desc: "Join từ fct_parcel.is_on_time = false"}
+      is_damaged_order: {type: bool, desc: ""}
+      review_tags: {type: string, desc: ""}
+    range: {rating: [1, 5]}
+
+  fct_funnel_daily:
+    grain: "1 dòng / ngày x kênh x thiết bị x ngành x vùng"
+    pk: [session_date, channel, device, category, region]
+    not_null: [sessions, product_views, add_to_cart, checkout_start, orders_placed]
+    columns:
+      session_date: {type: date, desc: ""}
+      date_key: {type: int, desc: ""}
+      channel: {type: string, desc: ""}
+      device: {type: string, desc: ""}
+      category: {type: string, desc: ""}
+      region: {type: string, desc: ""}
+      sessions: {type: int, desc: ""}
+      product_views: {type: int, desc: ""}
+      stockout_views: {type: int, desc: ""}
+      add_to_cart: {type: int, desc: ""}
+      checkout_start: {type: int, desc: ""}
+      orders_placed: {type: int, desc: ""}
+      avg_shipping_fee_shown_vnd: {type: float, desc: ""}
+      avg_promised_days_shown: {type: float, desc: ""}
+
+  fct_session_sample:
+    grain: "Mẫu 2% session"
+    pk: [session_id]
+    not_null: [session_ts_local, channel, device, reached_step]
+    columns:
+      session_id: {type: string, desc: ""}
+      session_ts_local: {type: timestamp, desc: ""}
+      customer_id: {type: string, desc: ""}
+      channel: {type: string, desc: ""}
+      device: {type: string, desc: ""}
+      region: {type: string, desc: ""}
+      category: {type: string, desc: ""}
+      viewed_sku: {type: string, desc: ""}
+      saw_stockout: {type: bool, desc: ""}
+      shipping_fee_shown_vnd: {type: float, desc: ""}
+      promised_days_shown: {type: int, desc: ""}
+      reached_step: {type: string, desc: ""}
+      order_id: {type: string, desc: ""}
+    accepted: {reached_step: [session, product_view, add_to_cart, checkout_start, purchase]}
+
+  agg_cohort_retention:
+    grain: "1 dòng / tháng cohort x nhóm cohort x số tháng kể từ đơn đầu"
+    pk: [cohort_month, cohort_group, months_since_first]
+    not_null: [cohort_size, active_customers, retention_rate]
+    columns:
+      cohort_month: {type: date, desc: ""}
+      cohort_group: {type: string, desc: "all | first_late | first_on_time"}
+      months_since_first: {type: int, desc: "0..n"}
+      cohort_size: {type: int, desc: ""}
+      active_customers: {type: int, desc: "Khách có >=1 đơn không hủy trong tháng đó"}
+      retention_rate: {type: float, desc: "active_customers / cohort_size"}
+      gmv_vnd: {type: float, desc: ""}
+    accepted: {cohort_group: [all, first_late, first_on_time]}
+    range: {retention_rate: [0, 1]}
+
+  # ============================ FACTS: VĨ MÔ THẬT ============================
+  fct_port_daily:
+    grain: "1 dòng / cảng / ngày"
+    pk: [port_code, date]
+    not_null: [portcalls]
+    fk: {port_code: dim_port.port_code}
+    columns:
+      port_code: {type: string, desc: ""}
+      date: {type: date, desc: ""}
+      date_key: {type: int, desc: ""}
+      portcalls: {type: float, desc: ""}
+      portcalls_container: {type: float, desc: ""}
+      import_volume: {type: float, desc: "Theo đơn vị nguồn (metric tons)"}
+      export_volume: {type: float, desc: ""}
+      portcalls_7d_avg: {type: float, desc: ""}
+      portcalls_z: {type: float, desc: "z-score 7d avg so với 365 ngày trước (theo generator.yaml)"}
+
+  fct_chokepoint_daily:
+    grain: "1 dòng / chokepoint / ngày"
+    pk: [chokepoint_code, date]
+    not_null: [n_total]
+    fk: {chokepoint_code: dim_chokepoint.chokepoint_code}
+    columns:
+      chokepoint_code: {type: string, desc: ""}
+      date: {type: date, desc: ""}
+      date_key: {type: int, desc: ""}
+      n_total: {type: float, desc: ""}
+      n_container: {type: float, desc: ""}
+      capacity: {type: float, desc: ""}
+      n_total_7d_avg: {type: float, desc: ""}
+      pct_vs_2023_baseline: {type: float, desc: "n_total_14d_avg / mean(2023-01-01..2023-10-31) - 1"}
+
+  fct_weather_daily:
+    pk: [province_code, date]
+    not_null: [precipitation_mm]
+    fk: {province_code: dim_province.province_code}
+    columns:
+      province_code: {type: string, desc: ""}
+      date: {type: date, desc: ""}
+      date_key: {type: int, desc: ""}
+      precipitation_mm: {type: float, desc: ""}
+      rain_mm: {type: float, desc: ""}
+      temp_max_c: {type: float, desc: ""}
+      temp_min_c: {type: float, desc: ""}
+      wind_max_kmh: {type: float, desc: ""}
+      weather_code: {type: int, desc: ""}
+      is_heavy_rain: {type: bool, desc: "precipitation_mm >= 30"}
+
+  fct_gscpi_monthly:
+    pk: [month_start]
+    not_null: [gscpi]
+    columns:
+      month_start: {type: date, desc: ""}
+      gscpi: {type: float, desc: ""}
+      gscpi_mom_change: {type: float, desc: ""}
+
+  # ============================ DATA QUALITY & VẬN HÀNH PIPELINE ============================
+  dq_issue_log:
+    grain: "1 dòng / (bảng nguồn, khóa bản ghi, loại lỗi) được phát hiện"
+    pk: [issue_id]
+    not_null: [source_table, record_key, defect_type, action, detected_at]
+    columns:
+      issue_id: {type: string, desc: ""}
+      source_table: {type: string, desc: "Tên bảng generated"}
+      record_key: {type: string, desc: "Cùng định dạng với manifest"}
+      defect_type: {type: string, desc: ""}
+      column_name: {type: string, desc: ""}
+      action: {type: string, desc: "fixed | quarantined | dropped | imputed"}
+      detected_at: {type: timestamp, desc: ""}
+    accepted:
+      defect_type: [duplicate_record, legacy_province_name, province_alias_variant, timestamp_missing_tz, out_of_order_event, non_positive_qty, missing_weight, sku_format, currency_mismatch, missing_carrier]
+      action: [fixed, quarantined, dropped, imputed]
+
+  pipeline_run_log:
+    grain: "1 dòng / lần chạy pipeline"
+    pk: [run_id]
+    not_null: [started_at, status, ops_cutoff_date]
+    columns:
+      run_id: {type: string, desc: ""}
+      started_at: {type: timestamp, desc: ""}
+      finished_at: {type: timestamp, desc: ""}
+      status: {type: string, desc: "success | failed"}
+      trigger: {type: string, desc: "local | github_actions | backfill"}
+      ops_cutoff_date: {type: date, desc: ""}
+      rows_ingested: {type: int, desc: ""}
+      rows_generated: {type: int, desc: ""}
+    accepted: {status: [success, failed]}

@@ -1,0 +1,72 @@
+# Định nghĩa cổng kiểm thử theo phase. FILE KHÓA (LOCKED).
+# Mỗi phase: kiểm tra git (cây sạch, commit theo tác vụ, email tác giả) -> chạy 'commands' (exit 0)
+# -> pytest 'acceptance' (cấu hình khóa) + tests/unit -> PASS thì gate tự commit + tag gate-N + push.
+# '{py}' = python interpreter đang chạy. heavy: true -> bỏ qua khi 'gate all' (trừ --full).
+
+git:
+  author_email: "tranphuongnam932004@gmail.com"
+  remote_name: "origin"
+  remote_url: "https://github.com/Nam-phuong624/logipulse-vn.git"
+  branch: "main"
+  task_commit_regex: "^(feat|fix|test|docs|refactor|perf|chore|data)\\(p{phase}\\): .+"
+  min_task_commits_per_phase: 3     # số commit tác vụ tối thiểu kể từ tag gate-(N-1) (phase 0: kể từ kit-v1)
+  push_on_pass: true                # push nhánh + tag sau khi PASS (lỗi push = cảnh báo, không chặn)
+
+phases:
+  0:
+    name: "Khởi tạo môi trường & khung dự án"
+    commands:
+      - {cmd: "{py} -m ruff check src tests/unit run.py", heavy: false}
+    acceptance: [tests/acceptance/test_phase0_setup.py]
+  1:
+    name: "Ingest dữ liệu vĩ mô thật (PortWatch, GSCPI, Open-Meteo)"
+    commands:
+      - {cmd: "{py} run.py ingest --source all", heavy: true}
+    acceptance: [tests/acceptance/test_phase1_ingest.py]
+  2:
+    name: "Bộ sinh dữ liệu vận hành + phễu + vòng đời KH + lỗi cài sẵn"
+    commands:
+      - {cmd: "{py} run.py generate", heavy: true}
+    acceptance: [tests/acceptance/test_phase2_generator.py]
+  3:
+    name: "Staging & làm sạch (dbt) + nhật ký lỗi dữ liệu"
+    commands:
+      - {cmd: "{py} run.py build --stage staging", heavy: true}
+    acceptance: [tests/acceptance/test_phase3_cleaning.py]
+  4:
+    name: "Mô hình sao (marts) + chi phí + dbt tests + data contract"
+    commands:
+      - {cmd: "{py} run.py build --stage all", heavy: true}
+      - {cmd: "{py} run.py dq", heavy: false}
+    acceptance: [tests/acceptance/test_phase4_marts.py]
+  5:
+    name: "EDA & KPI"
+    commands:
+      - {cmd: "{py} run.py analyze --phase 5", heavy: true}
+    acceptance: [tests/acceptance/test_phase5_eda.py]
+  6:
+    name: "Nhân quả (DiD, RDD) + vòng đời khách hàng (cohort, churn, CLV, phễu, phân khúc)"
+    commands:
+      - {cmd: "{py} run.py analyze --phase 6", heavy: true}
+    acceptance: [tests/acceptance/test_phase6_causal_customer.py]
+  7:
+    name: "Dự báo phân cấp/xác suất, tồn kho, tối ưu LP, Monte Carlo, process mining, cost-to-serve, ML"
+    commands:
+      - {cmd: "{py} run.py analyze --phase 7", heavy: true}
+    acceptance: [tests/acceptance/test_phase7_advanced.py]
+  8:
+    name: "Power BI (PBIP: TMDL + PBIR) + xuất dữ liệu"
+    commands:
+      - {cmd: "{py} run.py export", heavy: true}
+    acceptance: [tests/acceptance/test_phase8_powerbi.py]
+    manual_check: "Mở powerbi/LogiPulse.pbip, Refresh, đối chiếu trang 'Data Quality & Freshness' với reports/kpis/expected_kpis.csv, rồi: python run.py gate 8 --confirm-manual"
+  9:
+    name: "Tự động hóa end-to-end + GitHub Actions"
+    commands:
+      - {cmd: "{py} run.py pipeline", heavy: true}
+    acceptance: [tests/acceptance/test_phase9_automation.py]
+  10:
+    name: "Tài liệu, insight, đóng gói portfolio"
+    commands:
+      - {cmd: "{py} run.py docs", heavy: true}
+    acceptance: [tests/acceptance/test_phase10_docs.py]

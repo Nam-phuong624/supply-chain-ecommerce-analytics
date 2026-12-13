@@ -1,0 +1,10 @@
+chokepoint_code,chokepoint_name,portwatch_name_hint,is_critical
+BAB_EL_MANDEB,Bab el-Mandeb Strait,Bab el-Mandeb,1
+SUEZ,Suez Canal,Suez Canal,1
+CAPE_GOOD_HOPE,Cape of Good Hope,Cape of Good Hope,1
+MALACCA,Malacca Strait,Malacca,1
+TAIWAN_STRAIT,Taiwan Strait,Taiwan Strait,1
+GIBRALTAR,Gibraltar Strait,Gibraltar,0
+DOVER,Dover Strait,Dover,0
+LUZON_STRAIT,Luzon Strait,Luzon,0
+KOREA_STRAIT,Korea Strait,Korea Strait,0
