@@ -1,2 +1,3 @@
-"""LogiPulse VN package. Claude Code triển khai các module ở Phase 0+."""
+"""LogiPulse VN - supply chain disruption & e-commerce logistics analytics."""
+
 __version__ = "0.1.0"
