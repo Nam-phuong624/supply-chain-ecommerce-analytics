@@ -1,0 +1,10 @@
+# dbt profile: DuckDB warehouse data/warehouse/logipulse.duckdb
+# run.py build đặt LOGIPULSE_DB_PATH = đường dẫn tuyệt đối (chạy được dù path có khoảng trắng).
+logipulse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('LOGIPULSE_DB_PATH', '../data/warehouse/logipulse.duckdb') }}"
+      threads: 4
+      extensions: []

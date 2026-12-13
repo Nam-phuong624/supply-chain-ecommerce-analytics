@@ -1,0 +1,30 @@
+name: logipulse
+version: "0.1.0"
+config-version: 2
+profile: logipulse
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Thư mục gốc của lake (raw + generated) - python run.py build truyền giá trị tuyệt đối
+  lake_root: "../data/lake"
+  ref_root: "../config/reference"
+  fx_rate_usd_vnd: 25000
+  warehouse_cutoff_hour: 16
+
+models:
+  logipulse:
+    staging:
+      +schema: staging
+      +materialized: table
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
