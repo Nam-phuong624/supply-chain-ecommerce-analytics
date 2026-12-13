@@ -17,3 +17,10 @@ Claude Code cập nhật file này sau mỗi phase. Trạng thái: `TODO` / `IN 
 | Phase 10 — Đóng gói | TODO |  |
 
 ## Nhật ký
+
+### Phase 0 — kế hoạch
+- [x] venv Python 3.12 + `pip install -e ".[dev]"` (DuckDB 2.0.1, dbt-core 1.12, dbt-duckdb 1.11)
+- [x] `src/logipulse/config.py` (đường dẫn, YAML/CSV, logging) + unit test
+- [x] `src/logipulse/commands.py` điều phối subcommand (import lười) + unit test CLI
+- [x] Khung dbt (`dbt/dbt_project.yml`, `dbt/profiles.yml`, macro schema)
+- [x] Git: repo-local identity + credential helper `gh auth git-credential` (không lưu token)
