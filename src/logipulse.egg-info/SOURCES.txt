@@ -1,8 +1,0 @@
-README.md
-pyproject.toml
-src/logipulse/__init__.py
-src/logipulse.egg-info/PKG-INFO
-src/logipulse.egg-info/SOURCES.txt
-src/logipulse.egg-info/dependency_links.txt
-src/logipulse.egg-info/requires.txt
-src/logipulse.egg-info/top_level.txt

@@ -19,3 +19,9 @@ powerbi/**/.pbi/cache.abf
 .vscode/
 .idea/
 .claude/settings.local.json
+
+# build artefacts
+*.egg-info/
+build/
+.ruff_cache/
+.pytest_cache/
