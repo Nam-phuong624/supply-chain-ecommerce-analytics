@@ -242,3 +242,13 @@ def test_interrupted_write_keeps_previous_state_and_output(tmp_path, monkeypatch
 
     assert W.load_state(tmp_path) == {"seed": 7, "v": 1}
     assert _q(tmp_path, "reviews", "select count(*) from t")[0][0] == 2
+
+
+def test_snapshot_retention_keeps_recent_and_month_ends(tmp_path):
+    days = [dt.date(2024, 1, 29) + dt.timedelta(days=i) for i in range(6)]  # 29/01 .. 03/02
+    for d in days:
+        W.save_state(tmp_path, {"seed": 7}, d, keep=2)
+    assert W.snapshot_dates(tmp_path) == [dt.date(2024, 1, 31), dt.date(2024, 2, 2), dt.date(2024, 2, 3)]
+    assert W.current_last_date(tmp_path) == dt.date(2024, 2, 3)
+    W.reset_state_after(tmp_path, dt.date(2024, 2, 2))
+    assert W.snapshot_dates(tmp_path) == [dt.date(2024, 1, 31)]
