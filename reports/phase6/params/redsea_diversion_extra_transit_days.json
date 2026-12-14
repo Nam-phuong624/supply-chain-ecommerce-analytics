@@ -1,7 +1,7 @@
 {
-  "estimate": 12.13861643189856,
-  "ci_low": 11.814000865038954,
-  "ci_high": 12.463231998758166,
+  "estimate": 12.138616431898493,
+  "ci_low": 11.814000865038889,
+  "ci_high": 12.463231998758097,
   "method": "DiD lane EU (L08-L10) vs châu Á/Mỹ, FE lane+tháng, SE cụm lane-tuần",
   "notebook": "06_redsea_disruption"
 }

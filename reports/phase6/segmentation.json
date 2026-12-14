@@ -9,105 +9,105 @@
     "remote_share"
   ],
   "k": 6,
-  "silhouette": 0.30342873551780913,
+  "silhouette": 0.3050606799322826,
   "silhouette_by_k": {
-    "3": 0.23356498986213622,
-    "4": 0.2754176348647074,
-    "5": 0.2995963998023754,
-    "6": 0.30342873551780913,
-    "7": 0.2779640900977638,
-    "8": 0.289374704870653
+    "3": 0.236810759853634,
+    "4": 0.2765523444717836,
+    "5": 0.3012461898350499,
+    "6": 0.3050606799322826,
+    "7": 0.2776294958399977,
+    "8": 0.28870161239328956
   },
   "segments": [
     {
       "cluster_id": 0,
-      "name": "Trung thành giá trị cao",
-      "size": 54735,
-      "share": 0.2809934750578825,
+      "name": "Vùng xa",
+      "size": 19126,
+      "share": 0.09818728791371265,
       "profile": {
-        "recency_days": 714.62652781584,
-        "frequency": 4.594519046314058,
-        "monetary": 5252584.627751895,
-        "late_share": 0.1711958867127847,
-        "cod_share": 0.37433338293386464,
-        "remote_share": 0.008428383408563299
+        "recency_days": 647.502091393914,
+        "frequency": 2.5102478301788143,
+        "monetary": 2652579.906932971,
+        "late_share": 0.19415899628229077,
+        "cod_share": 0.3820809652059658,
+        "remote_share": 0.9708624385072675
       },
-      "action": "Membership, early access ngày đôi"
+      "action": "Gom chuyến, hãng giao vùng xa, cam kết ngày thực tế"
     },
     {
       "cluster_id": 1,
-      "name": "Ngủ đông",
-      "size": 33878,
-      "share": 0.1739197396183602,
+      "name": "Ngủ đông 2",
+      "size": 42467,
+      "share": 0.21801315255838308,
       "profile": {
-        "recency_days": 731.8617982171321,
-        "frequency": 1.4394592360824134,
-        "monetary": 1246113.9264419386,
-        "late_share": 0.0233685574483695,
-        "cod_share": 0.8878943070232402,
-        "remote_share": 0.0018104177735797076
+        "recency_days": 741.1486095085596,
+        "frequency": 1.2489933360020722,
+        "monetary": 1137145.7649468998,
+        "late_share": 0.001252838302129929,
+        "cod_share": 0.0017582279573943687,
+        "remote_share": 0.0015423740786963997
       },
       "action": "Win-back email/app push có điều kiện"
     },
     {
       "cluster_id": 2,
-      "name": "Bị giao trễ - cần cứu vãn",
-      "size": 19256,
-      "share": 0.09885466987694504,
+      "name": "Trung thành giá trị cao",
+      "size": 53256,
+      "share": 0.2734007217992618,
       "profile": {
-        "recency_days": 720.4944952222684,
-        "frequency": 1.2377960116327378,
-        "monetary": 1246746.956792688,
-        "late_share": 0.9311859506993492,
-        "cod_share": 0.42163914277800857,
-        "remote_share": 0.002129206481096801
+        "recency_days": 702.8590769115217,
+        "frequency": 4.696053026888989,
+        "monetary": 5366789.216238546,
+        "late_share": 0.16166332804863565,
+        "cod_share": 0.3721241389257036,
+        "remote_share": 0.008680647088340989
       },
-      "action": "Voucher xin lỗi + ưu tiên express cho đơn kế tiếp"
+      "action": "Membership, early access ngày đôi"
     },
     {
       "cluster_id": 3,
       "name": "Mới/thỉnh thoảng",
-      "size": 23027,
-      "share": 0.11821388051809376,
+      "size": 22593,
+      "share": 0.11598585150237947,
       "profile": {
-        "recency_days": 45.61367090806445,
-        "frequency": 3.1019238285490944,
-        "monetary": 3275862.7784774397,
-        "late_share": 0.13955505030225326,
-        "cod_share": 0.3541359485276177,
-        "remote_share": 0.011469426291891734
+        "recency_days": 44.164254415084315,
+        "frequency": 3.0194750586464836,
+        "monetary": 3184946.47457177,
+        "late_share": 0.1340879069833752,
+        "cod_share": 0.3552151035229954,
+        "remote_share": 0.011420350165400038
       },
       "action": "Nurture đơn thứ 2 trong 60 ngày"
     },
     {
       "cluster_id": 4,
-      "name": "Ngủ đông 2",
-      "size": 44773,
-      "share": 0.22985148184464374,
+      "name": "Bị giao trễ - cần cứu vãn",
+      "size": 23058,
+      "share": 0.11837302544778763,
       "profile": {
-        "recency_days": 740.6202398767114,
-        "frequency": 1.2862216067719385,
-        "monetary": 1151813.5260089787,
-        "late_share": 0.024852127044793774,
-        "cod_share": 0.0016527818104661292,
-        "remote_share": 0.001585777142474259
+        "recency_days": 729.3567091681846,
+        "frequency": 1.384898950472721,
+        "monetary": 1356880.9393702836,
+        "late_share": 0.8633915922167288,
+        "cod_share": 0.3783928932836037,
+        "remote_share": 0.0020600225518258306
       },
-      "action": "Win-back email/app push có điều kiện"
+      "action": "Voucher xin lỗi + ưu tiên express cho đơn kế tiếp"
     },
     {
       "cluster_id": 5,
-      "name": "Vùng xa",
-      "size": 19122,
-      "share": 0.09816675308407473,
+      "name": "Ngủ đông",
+      "size": 34291,
+      "share": 0.1760399607784754,
       "profile": {
-        "recency_days": 647.5029285639578,
-        "frequency": 2.512289509465537,
-        "monetary": 2654088.1759230206,
-        "late_share": 0.1940017209528835,
-        "cod_share": 0.38217179071685725,
-        "remote_share": 0.9709635045020989
+        "recency_days": 736.9096847569333,
+        "frequency": 1.4534717564375492,
+        "monetary": 1265514.1144906827,
+        "late_share": 0.02377241810492146,
+        "cod_share": 0.8828652804914797,
+        "remote_share": 0.0018517978478317927
       },
-      "action": "Gom chuyến, hãng giao vùng xa, cam kết ngày thực tế"
+      "action": "Win-back email/app push có điều kiện"
     }
   ]
 }

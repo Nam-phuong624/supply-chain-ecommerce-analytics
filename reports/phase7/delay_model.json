@@ -10,10 +10,10 @@
   "n_train": 216853,
   "n_test": 133309,
   "late_rate_test": 0.16502261662753454,
-  "auc_model": 0.8322759974768578,
+  "auc_model": 0.8319486941503035,
   "auc_baseline": 0.6664759871865362,
-  "calibration_brier": 0.08616744148084673,
-  "calibration_brier_baseline": 0.11709956028834761,
+  "calibration_brier": 0.08617477943507325,
+  "calibration_brier_baseline": 0.11709956028834764,
   "features": [
     "zone",
     "service_level",

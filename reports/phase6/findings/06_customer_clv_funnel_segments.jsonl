@@ -1,5 +1,5 @@
 {"text": "BG/NBD trên holdout 180 ngày: MAE 0.290 đơn/khách so với 1.235 của baseline tốc độ lịch sử, tương quan dự báo-thực tế 0.44; CLV 12 tháng TB 131,343 VND lợi nhuận góp/khách.", "source": "reports/phase6/clv.json", "data": "giả lập"}
 {"text": "Xem SKU đang hết hàng làm xác suất thêm giỏ giảm 55.5% (CI95 53.1-57.8%; 6.6% vs 14.9%); bước view→giỏ chỉ giữ 14.3% lượt xem.", "source": "reports/phase6/funnel.json", "data": "giả lập"}
 {"text": "Mỗi +30.000 VND phí ship hiển thị làm odds hoàn tất thanh toán nhân 0.54; thêm 1 ngày cam kết giao: hệ số logit -0.082.", "source": "fct_session_sample", "data": "giả lập"}
-{"text": "K-means chọn k=6 (silhouette 0.30); phân khúc lớn nhất 'Trung thành giá trị cao' chiếm 28.1% khách.", "source": "reports/phase6/segmentation.json", "data": "giả lập"}
-{"text": "57,540 khách thuộc nhóm RFM At Risk/Can't Lose nắm 4.5% CLV 12 tháng dự kiến - ưu tiên win-back.", "source": "analytics.customer_scores", "data": "giả lập"}
+{"text": "K-means chọn k=6 (silhouette 0.31); phân khúc lớn nhất 'Trung thành giá trị cao' chiếm 27.3% khách.", "source": "reports/phase6/segmentation.json", "data": "giả lập"}
+{"text": "51,827 khách thuộc nhóm RFM At Risk/Can't Lose nắm 3.5% CLV 12 tháng dự kiến - ưu tiên win-back.", "source": "analytics.customer_scores", "data": "giả lập"}

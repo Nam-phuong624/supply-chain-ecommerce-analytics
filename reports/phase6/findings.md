@@ -14,8 +14,8 @@
 - BG/NBD trên holdout 180 ngày: MAE 0.290 đơn/khách so với 1.235 của baseline tốc độ lịch sử, tương quan dự báo-thực tế 0.44; CLV 12 tháng TB 131,343 VND lợi nhuận góp/khách. _(nguồn: reports/phase6/clv.json; dữ liệu giả lập)_
 - Xem SKU đang hết hàng làm xác suất thêm giỏ giảm 55.5% (CI95 53.1-57.8%; 6.6% vs 14.9%); bước view→giỏ chỉ giữ 14.3% lượt xem. _(nguồn: reports/phase6/funnel.json; dữ liệu giả lập)_
 - Mỗi +30.000 VND phí ship hiển thị làm odds hoàn tất thanh toán nhân 0.54; thêm 1 ngày cam kết giao: hệ số logit -0.082. _(nguồn: fct_session_sample; dữ liệu giả lập)_
-- K-means chọn k=6 (silhouette 0.30); phân khúc lớn nhất 'Trung thành giá trị cao' chiếm 28.1% khách. _(nguồn: reports/phase6/segmentation.json; dữ liệu giả lập)_
-- 57,540 khách thuộc nhóm RFM At Risk/Can't Lose nắm 4.5% CLV 12 tháng dự kiến - ưu tiên win-back. _(nguồn: analytics.customer_scores; dữ liệu giả lập)_
+- K-means chọn k=6 (silhouette 0.31); phân khúc lớn nhất 'Trung thành giá trị cao' chiếm 27.3% khách. _(nguồn: reports/phase6/segmentation.json; dữ liệu giả lập)_
+- 51,827 khách thuộc nhóm RFM At Risk/Can't Lose nắm 3.5% CLV 12 tháng dự kiến - ưu tiên win-back. _(nguồn: analytics.customer_scores; dữ liệu giả lập)_
 
 ## 06_demand_campaigns
 
@@ -32,4 +32,4 @@
 
 - PELT phát hiện điểm gãy Bab el-Mandeb tuần 01/01/2024: lượt tàu -55% so với trung vị 52 tuần trước; Mũi Hảo Vọng tăng +81% từ 01/01/2024. _(nguồn: analytics.chokepoint_events; dữ liệu thật)_
 - DiD: gián đoạn Biển Đỏ làm transit lane EU tăng 12.1 ngày (CI95 11.8-12.5); placebo sớm 1 năm +0.23 ngày; kiểm định xu hướng song song p=0.07. _(nguồn: reports/phase6/redsea_did.json; dữ liệu giả lập + thật)_
-- Mỗi +1 điểm GSCPI làm cước/TEU tăng 17.9% so với mức nền (CI95 17.8-18.1%); đi vòng Mũi Hảo Vọng nhân cước ×1.35. _(nguồn: fct_inbound_shipment + fct_gscpi_monthly; dữ liệu giả lập + thật)_
+- Mỗi +1 điểm GSCPI làm cước/TEU tăng 17.9% so với mức nền (CI95 17.8-18.0%); đi vòng Mũi Hảo Vọng nhân cước ×1.35. _(nguồn: fct_inbound_shipment + fct_gscpi_monthly; dữ liệu giả lập + thật)_
