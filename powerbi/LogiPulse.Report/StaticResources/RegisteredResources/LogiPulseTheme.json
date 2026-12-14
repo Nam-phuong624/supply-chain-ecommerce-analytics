@@ -1,0 +1,19 @@
+{
+  "name": "LogiPulse",
+  "dataColors": [
+    "#2563eb",
+    "#dc2626",
+    "#16a34a",
+    "#ca8a04",
+    "#7c3aed",
+    "#0891b2",
+    "#ea580c",
+    "#64748b"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1f2937",
+  "tableAccent": "#2563eb",
+  "good": "#16a34a",
+  "bad": "#dc2626",
+  "neutral": "#ca8a04"
+}

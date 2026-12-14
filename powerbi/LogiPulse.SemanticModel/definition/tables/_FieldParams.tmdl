@@ -1,0 +1,47 @@
+table _FieldParams
+	lineageTag: d1848212-8c38-5f67-85df-dc0eb6815782
+
+	column 'KPI'
+		dataType: string
+		lineageTag: 8228d2f1-ac0e-5227-8954-d2c9608750e8
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'KPI Order'
+
+		relatedColumnDetails
+			groupByColumn: 'KPI Fields'
+
+	column 'KPI Fields'
+		dataType: string
+		isHidden
+		lineageTag: e9ac9545-5ac1-5d07-bded-cb99608b080e
+		summarizeBy: none
+		sourceColumn: [Value2]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+	column 'KPI Order'
+		dataType: int64
+		isHidden
+		lineageTag: 1108a71d-af50-54e1-88e0-9cd3482f9250
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+	partition _FieldParams = calculated
+		mode: import
+		source =
+				{
+				    ("GMV", NAMEOF('_Measures'[GMV]), 0),
+				    ("Orders", NAMEOF('_Measures'[Orders]), 1),
+				    ("OTD %", NAMEOF('_Measures'[OTD %]), 2),
+				    ("Avg Rating", NAMEOF('_Measures'[Avg Rating]), 3),
+				    ("Contribution Margin", NAMEOF('_Measures'[Contribution Margin]), 4),
+				    ("Cost to Serve per Order", NAMEOF('_Measures'[Cost to Serve per Order]), 5),
+				    ("Stockout Rate %", NAMEOF('_Measures'[Stockout Rate %]), 6),
+				    ("Inbound Ocean Transit Days", NAMEOF('_Measures'[Inbound Ocean Transit Days]), 7)
+				}
+

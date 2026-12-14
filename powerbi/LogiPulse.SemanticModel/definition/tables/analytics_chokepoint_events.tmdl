@@ -1,0 +1,63 @@
+table analytics_chokepoint_events
+	lineageTag: 7ef5ab0b-ee58-5ac6-bdd3-5a4996dde180
+
+	column chokepoint_code
+		dataType: string
+		lineageTag: 29e88cfc-2182-53e0-9ca2-3075cd865f89
+		summarizeBy: none
+		sourceColumn: chokepoint_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 465e8b84-ba39-5b34-a99c-371c3b245d9a
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 392d4210-7681-506f-b61f-032a4fc2592b
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column direction
+		dataType: string
+		lineageTag: 448b2355-8992-5585-9fc9-c1fc1fa46e3d
+		summarizeBy: none
+		sourceColumn: direction
+
+		annotation SummarizationSetBy = Automatic
+
+	column magnitude_pct
+		dataType: double
+		formatString: 0.0%
+		lineageTag: f3dd40d6-01ea-5bff-af52-1b8993f1ab29
+		summarizeBy: sum
+		sourceColumn: magnitude_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column method
+		dataType: string
+		lineageTag: e25c539b-067e-5898-9dc1-74a9038ba135
+		summarizeBy: none
+		sourceColumn: method
+
+		annotation SummarizationSetBy = Automatic
+
+	partition analytics_chokepoint_events = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("analytics_chokepoint_events"),
+				    Selected = Table.SelectColumns(Source, {"chokepoint_code", "start_date", "end_date", "direction", "magnitude_pct", "method"})
+				in
+				    Selected
+

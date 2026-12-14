@@ -1,0 +1,60 @@
+table dim_supplier
+	lineageTag: ea879c12-3624-58c4-9090-7e8e32584dbe
+
+	column supplier_id
+		dataType: string
+		lineageTag: cd0ca22d-610e-5571-99f7-b0e78669e765
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_name
+		dataType: string
+		lineageTag: cb43903c-e4c3-5700-959f-a140d96ff959
+		summarizeBy: none
+		sourceColumn: supplier_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column country_code
+		dataType: string
+		lineageTag: 6516e154-f56a-5014-8a7b-6c21cec4a1ae
+		summarizeBy: none
+		sourceColumn: country_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column supply_mode
+		dataType: string
+		lineageTag: 2e9cc8ad-2105-5cc4-a1fe-06ed72cf9d85
+		summarizeBy: none
+		sourceColumn: supply_mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_port_code
+		dataType: string
+		lineageTag: ca2a0b2f-281c-5c0d-b3b3-408471b50edf
+		summarizeBy: none
+		sourceColumn: origin_port_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column default_lane_id
+		dataType: string
+		lineageTag: 1c33d1fc-a86b-5d3d-895e-20e27639c9a5
+		summarizeBy: none
+		sourceColumn: default_lane_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_supplier = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_supplier"),
+				    Selected = Table.SelectColumns(Source, {"supplier_id", "supplier_name", "country_code", "supply_mode", "origin_port_code", "default_lane_id"})
+				in
+				    Selected
+

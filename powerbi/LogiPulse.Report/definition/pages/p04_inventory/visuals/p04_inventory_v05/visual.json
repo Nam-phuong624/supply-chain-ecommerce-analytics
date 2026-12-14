@@ -1,0 +1,95 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p04_inventory_v05",
+  "position": {
+    "x": 10,
+    "y": 120,
+    "z": 0,
+    "width": 600,
+    "height": 280
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_safety_stock"
+                    }
+                  },
+                  "Property": "abc_class"
+                }
+              },
+              "queryRef": "analytics_safety_stock.abc_class",
+              "nativeQueryRef": "abc_class"
+            }
+          ]
+        },
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_safety_stock"
+                    }
+                  },
+                  "Property": "xyz_class"
+                }
+              },
+              "queryRef": "analytics_safety_stock.xyz_class",
+              "nativeQueryRef": "xyz_class"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Safety Stock Units"
+                }
+              },
+              "queryRef": "_Measures.Safety Stock Units",
+              "nativeQueryRef": "Safety Stock Units"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ma trận ABC-XYZ'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

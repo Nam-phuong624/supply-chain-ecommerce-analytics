@@ -1,0 +1,77 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p06_customer_v08",
+  "position": {
+    "x": 10,
+    "y": 430,
+    "z": 0,
+    "width": 400,
+    "height": 250
+  },
+  "visual": {
+    "visualType": "funnel",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_funnel_daily"
+                    }
+                  },
+                  "Property": "channel"
+                }
+              },
+              "queryRef": "fct_funnel_daily.channel",
+              "nativeQueryRef": "channel"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Session Conversion %"
+                }
+              },
+              "queryRef": "_Measures.Session Conversion %",
+              "nativeQueryRef": "Session Conversion %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Phễu theo kênh'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

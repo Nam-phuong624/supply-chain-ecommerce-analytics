@@ -1,0 +1,113 @@
+table fct_inventory_daily
+	lineageTag: 180e04ae-d35f-58d9-9397-ac600c91ae98
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 9ce30a4c-3e03-52f9-bae8-0ed6f41ea45c
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: fd75e3d0-9e7b-5d57-83c5-e97b5ebd86ca
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 56f8da7d-fbaa-5b0c-a30d-fbfc565dfed2
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku
+		dataType: string
+		isHidden
+		lineageTag: 2151f22d-70d2-5f21-a19a-6f11e9948555
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column on_hand_qty
+		dataType: int64
+		lineageTag: 9da7b563-f265-5cdb-bcc4-baa413ea890d
+		summarizeBy: sum
+		sourceColumn: on_hand_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column reserved_qty
+		dataType: int64
+		lineageTag: 6902bd2c-142b-5b89-bbc3-5be08d3a7aa2
+		summarizeBy: sum
+		sourceColumn: reserved_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column available_qty
+		dataType: int64
+		lineageTag: 1aafae9b-8507-5c74-928c-ca34cd2c6729
+		summarizeBy: sum
+		sourceColumn: available_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column inbound_open_qty
+		dataType: int64
+		lineageTag: 382787f3-a5d0-543f-8df4-66f7760dae40
+		summarizeBy: sum
+		sourceColumn: inbound_open_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column backorder_qty
+		dataType: int64
+		lineageTag: f22de9cc-5fa1-5604-95de-0c2e65756877
+		summarizeBy: sum
+		sourceColumn: backorder_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_daily_demand_28d
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c66add34-766a-5f57-b5b1-2b24f154bec8
+		summarizeBy: sum
+		sourceColumn: avg_daily_demand_28d
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_of_cover
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 426a4707-f576-5d04-b29b-4f7495270ba6
+		summarizeBy: sum
+		sourceColumn: days_of_cover
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_stockout
+		dataType: boolean
+		lineageTag: ce640f53-5ada-5022-8ab9-bd5f69a34d22
+		summarizeBy: none
+		sourceColumn: is_stockout
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_inventory_daily = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fct_inventory_daily"),
+				    Selected = Table.SelectColumns(Source, {"snapshot_date", "date_key", "warehouse_id", "sku", "on_hand_qty", "reserved_qty", "available_qty", "inbound_open_qty", "backorder_qty", "avg_daily_demand_28d", "days_of_cover", "is_stockout"})
+				in
+				    Selected
+

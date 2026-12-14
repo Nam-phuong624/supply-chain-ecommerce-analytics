@@ -1,0 +1,65 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p09_forecast_v05",
+  "position": {
+    "x": 10,
+    "y": 480,
+    "z": 0,
+    "width": 1250,
+    "height": 200
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_forecast"
+                    }
+                  },
+                  "Property": "series_id"
+                }
+              },
+              "queryRef": "analytics_forecast.series_id",
+              "nativeQueryRef": "series_id"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_forecast"
+                    }
+                  },
+                  "Property": "forecast_origin"
+                }
+              },
+              "queryRef": "analytics_forecast.forecast_origin",
+              "nativeQueryRef": "forecast_origin"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_forecast"
+                    }
+                  },
+                  "Property": "horizon"
+                }
+              },
+              "queryRef": "analytics_forecast.horizon",
+              "nativeQueryRef": "horizon"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

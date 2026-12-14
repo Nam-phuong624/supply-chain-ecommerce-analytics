@@ -1,0 +1,128 @@
+table fct_funnel_daily
+	lineageTag: f9184ee5-04d5-5b76-8b2e-a0b30a1addb3
+
+	column session_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: b0e2b5a6-cc80-566c-bf88-6d9792bc1b35
+		summarizeBy: none
+		sourceColumn: session_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: ba2c941d-d15e-50e7-abcb-69aaf816a8ce
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel
+		dataType: string
+		lineageTag: 0ac172d2-03d8-508f-af53-0a1ca9b57403
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column device
+		dataType: string
+		lineageTag: 44793d88-d86a-57de-b762-73fef3145c39
+		summarizeBy: none
+		sourceColumn: device
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 6ce2de03-d529-568e-be56-73d4adc96c6b
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: acbc35dc-c7e7-5eae-9703-bf3d99969f05
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column sessions
+		dataType: int64
+		lineageTag: 71f24ede-52f1-51d1-adde-79c2d309d219
+		summarizeBy: sum
+		sourceColumn: sessions
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_views
+		dataType: int64
+		lineageTag: 357a9446-a410-5a34-8a9f-ff48fe0044cd
+		summarizeBy: sum
+		sourceColumn: product_views
+
+		annotation SummarizationSetBy = Automatic
+
+	column stockout_views
+		dataType: int64
+		lineageTag: a41b9dfd-5012-507f-97a6-57191b15f999
+		summarizeBy: sum
+		sourceColumn: stockout_views
+
+		annotation SummarizationSetBy = Automatic
+
+	column add_to_cart
+		dataType: int64
+		lineageTag: 11873962-d094-5a1d-94e6-dac0699fad1a
+		summarizeBy: sum
+		sourceColumn: add_to_cart
+
+		annotation SummarizationSetBy = Automatic
+
+	column checkout_start
+		dataType: int64
+		lineageTag: 7d31ead9-2965-5813-8d13-960b1f80069f
+		summarizeBy: sum
+		sourceColumn: checkout_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column orders_placed
+		dataType: int64
+		lineageTag: d2366805-22ad-5e05-8f03-5e986a034696
+		summarizeBy: sum
+		sourceColumn: orders_placed
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_shipping_fee_shown_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: cc25c56a-ee62-52e9-841e-31871087c8c6
+		summarizeBy: sum
+		sourceColumn: avg_shipping_fee_shown_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_promised_days_shown
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4013c928-3b61-5452-8e89-f3f465769083
+		summarizeBy: sum
+		sourceColumn: avg_promised_days_shown
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_funnel_daily = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fct_funnel_daily"),
+				    Selected = Table.SelectColumns(Source, {"session_date", "date_key", "channel", "device", "category", "region", "sessions", "product_views", "stockout_views", "add_to_cart", "checkout_start", "orders_placed", "avg_shipping_fee_shown_vnd", "avg_promised_days_shown"})
+				in
+				    Selected
+

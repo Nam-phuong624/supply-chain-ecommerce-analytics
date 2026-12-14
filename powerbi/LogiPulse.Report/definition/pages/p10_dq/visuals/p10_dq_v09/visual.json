@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p10_dq_v09",
+  "position": {
+    "x": 10,
+    "y": 430,
+    "z": 0,
+    "width": 1250,
+    "height": 120
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Đối chiếu GMV, Orders, OTD %, Avg Rating với reports/kpis/expected_kpis.csv (cùng định nghĩa, cùng mốc cutoff). Lệch > 0.1% -> kiểm tra refresh/DataRoot trước khi chạy gate 8 --confirm-manual."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

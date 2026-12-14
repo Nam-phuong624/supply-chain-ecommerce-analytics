@@ -1,0 +1,92 @@
+table fct_port_daily
+	lineageTag: de11fa8e-aa1c-5053-bcd6-d981f32d955e
+
+	column port_code
+		dataType: string
+		lineageTag: 8317f5a6-1550-5a1f-a3e2-1baedb09072b
+		summarizeBy: none
+		sourceColumn: port_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: b424696e-0a28-5da1-9bb6-661b5c0d4cc5
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 6d7b09f7-f1d2-53c2-b8d7-4897e3ef02e8
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column portcalls
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8c99c13f-21fe-5758-86f1-ad426bcabf04
+		summarizeBy: sum
+		sourceColumn: portcalls
+
+		annotation SummarizationSetBy = Automatic
+
+	column portcalls_container
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 06147ae5-a8c6-59cd-936d-7617041284c8
+		summarizeBy: sum
+		sourceColumn: portcalls_container
+
+		annotation SummarizationSetBy = Automatic
+
+	column import_volume
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4d0e293b-d9c2-5709-af55-6d298b2c6b5c
+		summarizeBy: sum
+		sourceColumn: import_volume
+
+		annotation SummarizationSetBy = Automatic
+
+	column export_volume
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 52adaf53-b5a3-5200-9b1f-b3b20f4e73ed
+		summarizeBy: sum
+		sourceColumn: export_volume
+
+		annotation SummarizationSetBy = Automatic
+
+	column portcalls_7d_avg
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0e60c7ae-a921-5e92-b7c6-7ce2ad825174
+		summarizeBy: sum
+		sourceColumn: portcalls_7d_avg
+
+		annotation SummarizationSetBy = Automatic
+
+	column portcalls_z
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 085cff70-06d6-506e-b995-11b9b108e5b0
+		summarizeBy: sum
+		sourceColumn: portcalls_z
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_port_daily = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fct_port_daily"),
+				    Selected = Table.SelectColumns(Source, {"port_code", "date", "date_key", "portcalls", "portcalls_container", "import_volume", "export_volume", "portcalls_7d_avg", "portcalls_z"})
+				in
+				    Selected
+

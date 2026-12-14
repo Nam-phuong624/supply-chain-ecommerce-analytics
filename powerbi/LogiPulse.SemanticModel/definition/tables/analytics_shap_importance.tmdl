@@ -1,0 +1,45 @@
+table analytics_shap_importance
+	lineageTag: 4e697bf2-cc45-5e2f-a778-c67872d22b7f
+
+	column model
+		dataType: string
+		lineageTag: 45ce0726-d6df-54e4-9d92-bc7427df6ed4
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column feature
+		dataType: string
+		lineageTag: c91266de-ba84-54dc-850d-ab23894ed13d
+		summarizeBy: none
+		sourceColumn: feature
+
+		annotation SummarizationSetBy = Automatic
+
+	column mean_abs_shap
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c52f1756-9525-5fc0-a9f0-dfad8446c1f0
+		summarizeBy: sum
+		sourceColumn: mean_abs_shap
+
+		annotation SummarizationSetBy = Automatic
+
+	column rank
+		dataType: int64
+		lineageTag: 36b69637-dfcf-56ae-81dd-61f3555d64c7
+		summarizeBy: sum
+		sourceColumn: rank
+
+		annotation SummarizationSetBy = Automatic
+
+	partition analytics_shap_importance = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("analytics_shap_importance"),
+				    Selected = Table.SelectColumns(Source, {"model", "feature", "mean_abs_shap", "rank"})
+				in
+				    Selected
+

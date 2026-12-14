@@ -1,0 +1,99 @@
+table fct_order_item
+	lineageTag: cb7969b3-0577-5f70-85fa-3e9947f57c4b
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 872d1b9d-de0d-587e-89fe-2442bd880e0d
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_no
+		dataType: int64
+		lineageTag: 0e8db8d5-616c-55f3-b89f-479f58bef3f1
+		summarizeBy: sum
+		sourceColumn: item_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date_key
+		dataType: int64
+		isHidden
+		lineageTag: d42f2b18-99ff-501a-9e21-1d1781d97a25
+		summarizeBy: none
+		sourceColumn: order_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku
+		dataType: string
+		isHidden
+		lineageTag: 9971b106-59b7-508e-a023-ece199b534c7
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column qty
+		dataType: int64
+		lineageTag: b47f3788-72ab-5ed1-88ab-237439eacc5e
+		summarizeBy: sum
+		sourceColumn: qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 525f0120-a932-502d-944a-74224a0238ab
+		summarizeBy: sum
+		sourceColumn: unit_price_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: a865376e-9cb9-5cce-b54a-2e16cab069df
+		summarizeBy: sum
+		sourceColumn: discount_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column line_amount_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 4b646171-b120-5872-bee7-2f25244e0349
+		summarizeBy: sum
+		sourceColumn: line_amount_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column cogs_usd
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: b5f4b1fb-2ab3-59fe-b4ef-c5359e66f4bb
+		summarizeBy: sum
+		sourceColumn: cogs_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_status
+		dataType: string
+		lineageTag: c61c1c76-94d7-51ef-90a2-5d4cfea32a5e
+		summarizeBy: none
+		sourceColumn: item_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_order_item = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fct_order_item"),
+				    Selected = Table.SelectColumns(Source, {"order_id", "item_no", "order_date_key", "sku", "qty", "unit_price_vnd", "discount_vnd", "line_amount_vnd", "cogs_usd", "item_status"})
+				in
+				    Selected
+

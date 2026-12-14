@@ -1,0 +1,70 @@
+table dim_port
+	lineageTag: 70ffbc1b-be10-51b6-870c-14da01744396
+
+	column port_code
+		dataType: string
+		lineageTag: 908cf903-9a2e-54fd-aa18-e914e9c6ff68
+		summarizeBy: none
+		sourceColumn: port_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_name
+		dataType: string
+		lineageTag: 4e53f19c-34f2-57dc-b143-57512e9df8c2
+		summarizeBy: none
+		sourceColumn: port_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column country_iso3
+		dataType: string
+		lineageTag: 21a2a304-503c-56a9-9ed2-29403bb32d36
+		summarizeBy: none
+		sourceColumn: country_iso3
+
+		annotation SummarizationSetBy = Automatic
+
+	column role
+		dataType: string
+		lineageTag: 15f03ddb-4209-563d-8e8f-7c5a1af7e228
+		summarizeBy: none
+		sourceColumn: role
+
+		annotation SummarizationSetBy = Automatic
+
+	column portwatch_id
+		dataType: string
+		lineageTag: 95093fee-9245-57bf-80e4-95c9e44ee8cc
+		summarizeBy: none
+		sourceColumn: portwatch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column lat
+		dataType: double
+		formatString: #,0.00
+		lineageTag: fdf49792-5ef0-5c70-84d7-e07ae86c0150
+		summarizeBy: sum
+		sourceColumn: lat
+
+		annotation SummarizationSetBy = Automatic
+
+	column lon
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a72b18c4-45cf-5b86-908a-1259998bd9af
+		summarizeBy: sum
+		sourceColumn: lon
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_port = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_port"),
+				    Selected = Table.SelectColumns(Source, {"port_code", "port_name", "country_iso3", "role", "portwatch_id", "lat", "lon"})
+				in
+				    Selected
+

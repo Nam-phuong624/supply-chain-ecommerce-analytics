@@ -1,0 +1,115 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p07_rootcause_v07",
+  "position": {
+    "x": 10,
+    "y": 460,
+    "z": 0,
+    "width": 1250,
+    "height": 220
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_scenario_results"
+                    }
+                  },
+                  "Property": "scenario_name"
+                }
+              },
+              "queryRef": "analytics_scenario_results.scenario_name",
+              "nativeQueryRef": "scenario_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_scenario_results"
+                    }
+                  },
+                  "Property": "metric"
+                }
+              },
+              "queryRef": "analytics_scenario_results.metric",
+              "nativeQueryRef": "metric"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_scenario_results"
+                    }
+                  },
+                  "Property": "p05"
+                }
+              },
+              "queryRef": "analytics_scenario_results.p05",
+              "nativeQueryRef": "p05"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_scenario_results"
+                    }
+                  },
+                  "Property": "p50"
+                }
+              },
+              "queryRef": "analytics_scenario_results.p50",
+              "nativeQueryRef": "p50"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_scenario_results"
+                    }
+                  },
+                  "Property": "p95"
+                }
+              },
+              "queryRef": "analytics_scenario_results.p95",
+              "nativeQueryRef": "p95"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Monte Carlo P05/P50/P95'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

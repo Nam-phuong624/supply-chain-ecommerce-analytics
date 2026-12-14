@@ -1,0 +1,36 @@
+table dim_chokepoint
+	lineageTag: fc33cc80-b9c4-5aad-a4c6-5fa22b194af1
+
+	column chokepoint_code
+		dataType: string
+		lineageTag: d26a65e3-29cc-54d4-8abd-bf875ef8d054
+		summarizeBy: none
+		sourceColumn: chokepoint_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column chokepoint_name
+		dataType: string
+		lineageTag: 8e6be89c-44d8-5890-9bf8-0ceacf86c6e9
+		summarizeBy: none
+		sourceColumn: chokepoint_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column portwatch_id
+		dataType: string
+		lineageTag: abcc005b-4b97-5f99-9324-d4374e2336fd
+		summarizeBy: none
+		sourceColumn: portwatch_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_chokepoint = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_chokepoint"),
+				    Selected = Table.SelectColumns(Source, {"chokepoint_code", "chokepoint_name", "portwatch_id"})
+				in
+				    Selected
+

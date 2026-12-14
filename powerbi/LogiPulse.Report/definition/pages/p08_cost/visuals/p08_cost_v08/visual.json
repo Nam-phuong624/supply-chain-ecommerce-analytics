@@ -1,0 +1,91 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p08_cost_v08",
+  "position": {
+    "x": 10,
+    "y": 430,
+    "z": 0,
+    "width": 1250,
+    "height": 250
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_lp_allocation"
+                    }
+                  },
+                  "Property": "carrier_code"
+                }
+              },
+              "queryRef": "analytics_lp_allocation.carrier_code",
+              "nativeQueryRef": "carrier_code"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "LP Cost Current"
+                }
+              },
+              "queryRef": "_Measures.LP Cost Current",
+              "nativeQueryRef": "LP Cost Current"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "LP Cost Optimized"
+                }
+              },
+              "queryRef": "_Measures.LP Cost Optimized",
+              "nativeQueryRef": "LP Cost Optimized"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Phân bổ LP: hiện tại vs tối ưu'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

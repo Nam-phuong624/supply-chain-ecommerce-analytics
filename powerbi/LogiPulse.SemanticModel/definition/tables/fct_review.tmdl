@@ -1,0 +1,80 @@
+table fct_review
+	lineageTag: c94e0675-4f9b-5665-9acd-b600113d82c5
+
+	column review_id
+		dataType: string
+		isHidden
+		lineageTag: 5a84cc14-0bd6-54c9-b7cb-c0222b6aaee6
+		summarizeBy: none
+		sourceColumn: review_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 1759f028-e317-542a-90aa-f87e4be53e25
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: e33990f3-315d-5c3d-9e9e-9df7f2f18688
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column rating
+		dataType: int64
+		lineageTag: 1c29a13e-6f88-586b-a864-995af2c1c583
+		summarizeBy: sum
+		sourceColumn: rating
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 80ff6cdf-c17c-5cd1-8fc4-b9c6c6e5149d
+		summarizeBy: none
+		sourceColumn: review_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_late_order
+		dataType: boolean
+		lineageTag: d30f8dbb-dead-5b03-b5bd-6b8da589f216
+		summarizeBy: none
+		sourceColumn: is_late_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_damaged_order
+		dataType: boolean
+		lineageTag: a800cb2f-c5dd-51ba-81a5-d3edd5589961
+		summarizeBy: none
+		sourceColumn: is_damaged_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_tags
+		dataType: string
+		lineageTag: f14eb13e-7c69-507b-9153-034beb970452
+		summarizeBy: none
+		sourceColumn: review_tags
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_review = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fct_review"),
+				    Selected = Table.SelectColumns(Source, {"review_id", "order_id", "customer_id", "rating", "review_date", "is_late_order", "is_damaged_order", "review_tags"})
+				in
+				    Selected
+

@@ -1,0 +1,55 @@
+model Model
+	culture: vi-VN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: vi-VN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+	annotation PBI_QueryOrder = ["DataRoot","fnLoad"]
+
+queryGroup Parameters
+
+queryGroup Functions
+
+ref table dim_date
+ref table dim_province
+ref table dim_warehouse
+ref table dim_customer
+ref table dim_supplier
+ref table dim_product
+ref table dim_carrier
+ref table dim_port
+ref table dim_chokepoint
+ref table dim_lane
+ref table dim_campaign
+ref table fct_order
+ref table fct_order_item
+ref table fct_parcel
+ref table fct_inbound_shipment
+ref table fct_po_line
+ref table fct_inventory_daily
+ref table fct_return
+ref table fct_review
+ref table fct_funnel_daily
+ref table agg_cohort_retention
+ref table fct_port_daily
+ref table fct_chokepoint_daily
+ref table fct_weather_daily
+ref table fct_gscpi_monthly
+ref table dq_issue_log
+ref table analytics_chokepoint_events
+ref table analytics_customer_scores
+ref table analytics_process_variants
+ref table analytics_forecast
+ref table analytics_safety_stock
+ref table analytics_lp_allocation
+ref table analytics_scenario_results
+ref table analytics_shap_importance
+ref table _Measures
+ref table _TimeCalc
+ref table _FieldParams
+ref table _WhatIf_DiversionMonths
+ref table _WhatIf_FreightIncrease
+ref table _WhatIf_StockoutSensitivity

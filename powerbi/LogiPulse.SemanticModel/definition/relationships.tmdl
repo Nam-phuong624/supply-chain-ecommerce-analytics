@@ -1,0 +1,151 @@
+relationship c00d31d5-b984-50e7-b78a-c3205eff0fdf
+	fromColumn: fct_order.order_date_key
+	toColumn: dim_date.date_key
+
+relationship 0e9a4f6c-ff87-5db3-9b72-5f4711f123ae
+	fromColumn: fct_order.customer_id
+	toColumn: dim_customer.customer_id
+
+relationship 2e1f5d89-89e6-55bc-a36c-739d9e197576
+	fromColumn: fct_order.ship_to_province_code
+	toColumn: dim_province.province_code
+
+relationship 758bc13b-b6d6-5238-802d-2754fbc6a7d9
+	fromColumn: fct_order.warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+
+relationship 4b3c47c7-0b41-5be0-8774-52260c301f29
+	fromColumn: fct_order.campaign_code
+	toColumn: dim_campaign.campaign_code
+
+relationship 59fa2221-f730-5e56-b657-9d5d0b89b098
+	fromColumn: fct_order_item.order_id
+	toColumn: fct_order.order_id
+
+relationship e782f086-ff3b-56cf-b0b8-2a530bab9cb5
+	fromColumn: fct_order_item.sku
+	toColumn: dim_product.sku
+
+relationship 772ea831-a115-5f93-8b4b-b0e92f3b1ad9
+	fromColumn: fct_parcel.order_id
+	toColumn: fct_order.order_id
+
+relationship f6be1d91-ed9b-52ce-85b3-bccc17a95777
+	fromColumn: fct_parcel.carrier_code
+	toColumn: dim_carrier.carrier_code
+
+relationship d6e689d9-59b6-524d-9187-1f64abae0420
+	isActive: false
+	fromColumn: fct_parcel.dest_province_code
+	toColumn: dim_province.province_code
+
+relationship 92b5bb40-1680-5c3a-b6ac-1b1fd72f5efd
+	isActive: false
+	fromColumn: fct_parcel.delivered_date
+	toColumn: dim_date.date
+
+relationship 36cb7de0-932a-589b-9c7d-0b181d11c469
+	fromColumn: fct_inbound_shipment.lane_id
+	toColumn: dim_lane.lane_id
+
+relationship 5615c964-7851-50f6-a91f-0c13e1a54cf6
+	fromColumn: fct_inbound_shipment.supplier_id
+	toColumn: dim_supplier.supplier_id
+
+relationship 4e86db24-a97a-544f-b195-13f2e1c52e64
+	fromColumn: fct_inbound_shipment.dest_warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+
+relationship e11df8ef-c0bf-5148-a244-0f19bd5af888
+	fromColumn: fct_inbound_shipment.booking_date
+	toColumn: dim_date.date
+
+relationship e4548e4a-29ee-5c2a-bee5-10e3d0dd495a
+	isActive: false
+	fromColumn: fct_inbound_shipment.ata_port
+	toColumn: dim_date.date
+
+relationship bacc50df-7c31-5896-9298-264dd18fc88e
+	fromColumn: fct_po_line.sku
+	toColumn: dim_product.sku
+
+relationship d38e418b-a0b0-5679-a5ad-9c26ba4c696e
+	fromColumn: fct_inventory_daily.date_key
+	toColumn: dim_date.date_key
+
+relationship 4186a208-6354-52f9-9225-8ead4cb7b128
+	fromColumn: fct_inventory_daily.sku
+	toColumn: dim_product.sku
+
+relationship bfbea6a6-6d6b-5b66-a6bd-edb70617d7de
+	fromColumn: fct_inventory_daily.warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+
+relationship ee221509-bc34-5766-917b-ab24a05d3afb
+	fromColumn: fct_port_daily.port_code
+	toColumn: dim_port.port_code
+
+relationship 12950960-e81b-5631-9bc4-3d02a2748b6b
+	fromColumn: fct_port_daily.date_key
+	toColumn: dim_date.date_key
+
+relationship 311f1c73-cf55-5b1d-a815-28cc0f28954d
+	fromColumn: fct_chokepoint_daily.chokepoint_code
+	toColumn: dim_chokepoint.chokepoint_code
+
+relationship bfd74cd1-bffb-5104-a3e0-afc800e3b68a
+	fromColumn: fct_chokepoint_daily.date_key
+	toColumn: dim_date.date_key
+
+relationship 5ceda8a9-d06f-5189-bd1d-64012d03bb48
+	fromColumn: fct_weather_daily.province_code
+	toColumn: dim_province.province_code
+
+relationship 970c25c6-15a2-5a8a-88cc-4c24349c1b64
+	fromColumn: fct_weather_daily.date_key
+	toColumn: dim_date.date_key
+
+relationship abc1e7a4-7271-564d-826f-8e5c3d56308c
+	fromColumn: fct_review.order_id
+	toColumn: fct_order.order_id
+
+relationship 7a93158f-7be3-5d4b-8543-0e6b3561b73a
+	fromColumn: fct_return.order_id
+	toColumn: fct_order.order_id
+
+relationship 0b04b116-9dce-5375-a21d-d654446053e8
+	fromColumn: fct_funnel_daily.date_key
+	toColumn: dim_date.date_key
+
+relationship 57024bf7-a7a8-59e7-a260-5fd04e8b5308
+	fromColumn: fct_gscpi_monthly.month_start
+	toColumn: dim_date.date
+
+relationship 0129d82f-b244-54c8-9c03-fb6799150f52
+	fromColumn: dim_product.supplier_id
+	toColumn: dim_supplier.supplier_id
+
+relationship a711d5be-c915-586c-87b6-6fa24b470db1
+	fromColumn: analytics_customer_scores.customer_id
+	toColumn: dim_customer.customer_id
+
+relationship dfc804a4-13b9-51e6-91a3-3d95037d2c19
+	fromColumn: analytics_safety_stock.sku
+	toColumn: dim_product.sku
+
+relationship 93c9a0e6-3113-59d7-a2ee-84125e81eec8
+	fromColumn: analytics_safety_stock.warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+
+relationship 0b6a84f0-1fc7-5d18-9de7-acd25f61009c
+	fromColumn: analytics_chokepoint_events.chokepoint_code
+	toColumn: dim_chokepoint.chokepoint_code
+
+relationship 6afc7b99-b34d-5f46-8402-229d790da11f
+	fromColumn: analytics_lp_allocation.province_code
+	toColumn: dim_province.province_code
+
+relationship ef42467e-cf00-5d94-ad8d-5bfba0ff4621
+	fromColumn: analytics_lp_allocation.carrier_code
+	toColumn: dim_carrier.carrier_code
+

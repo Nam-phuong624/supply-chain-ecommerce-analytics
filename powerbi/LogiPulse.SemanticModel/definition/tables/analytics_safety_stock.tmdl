@@ -1,0 +1,117 @@
+table analytics_safety_stock
+	lineageTag: b6c1914b-e517-5c22-a160-1b6206eeff1c
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 42660465-6019-54bf-8159-7d76e9fdf211
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku
+		dataType: string
+		isHidden
+		lineageTag: 19acbe7c-e8ba-5886-8130-ed223f4da6e5
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column abc_class
+		dataType: string
+		lineageTag: 0b80ed36-b7e4-5562-87c6-97d55d669c8c
+		summarizeBy: none
+		sourceColumn: abc_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column xyz_class
+		dataType: string
+		lineageTag: a5d5f2ce-c96d-5f06-9ea3-4cea23d1b0d4
+		summarizeBy: none
+		sourceColumn: xyz_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_level_target
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 006b7c13-15c3-5800-88b5-df2dcabd79ef
+		summarizeBy: sum
+		sourceColumn: service_level_target
+
+		annotation SummarizationSetBy = Automatic
+
+	column demand_mean_daily
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 92901dd2-3479-5f99-9740-9128ce550bb2
+		summarizeBy: sum
+		sourceColumn: demand_mean_daily
+
+		annotation SummarizationSetBy = Automatic
+
+	column demand_sd_daily
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f3f79b40-b42c-5ed1-bfd3-238f39f06c6a
+		summarizeBy: sum
+		sourceColumn: demand_sd_daily
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_time_mean_days
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d30e2a2f-4237-5976-a8eb-162f8c81abb7
+		summarizeBy: sum
+		sourceColumn: lead_time_mean_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_time_sd_days
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7da08751-561a-54c4-9722-7c0a3ca4faef
+		summarizeBy: sum
+		sourceColumn: lead_time_sd_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column safety_stock_units
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9aa8e7d2-1efd-5f54-bd9a-dd4471c987a0
+		summarizeBy: sum
+		sourceColumn: safety_stock_units
+
+		annotation SummarizationSetBy = Automatic
+
+	column reorder_point_units
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5eb15bc4-a9ee-5842-8eef-8e611c2b2f85
+		summarizeBy: sum
+		sourceColumn: reorder_point_units
+
+		annotation SummarizationSetBy = Automatic
+
+	column current_reorder_point_units
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 52565f41-b4df-5539-88b9-35b8a7732a42
+		summarizeBy: sum
+		sourceColumn: current_reorder_point_units
+
+		annotation SummarizationSetBy = Automatic
+
+	partition analytics_safety_stock = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("analytics_safety_stock"),
+				    Selected = Table.SelectColumns(Source, {"warehouse_id", "sku", "abc_class", "xyz_class", "service_level_target", "demand_mean_daily", "demand_sd_daily", "lead_time_mean_days", "lead_time_sd_days", "safety_stock_units", "reorder_point_units", "current_reorder_point_units"})
+				in
+				    Selected
+

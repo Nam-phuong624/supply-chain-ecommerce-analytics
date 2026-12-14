@@ -1,0 +1,328 @@
+table fct_order
+	lineageTag: 5d395296-8acd-5a2b-9e54-cddf3a4f8424
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 6f27433b-b955-5dc8-96ee-9e135a0f8d7d
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date_key
+		dataType: int64
+		isHidden
+		lineageTag: 97a16d44-5f4b-59e8-984e-30db0f745887
+		summarizeBy: none
+		sourceColumn: order_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_ts_local
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: de2a5d25-9a5e-5862-a650-67afd19a8fe8
+		summarizeBy: none
+		sourceColumn: order_ts_local
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 68c36c9f-42b9-59d5-8781-50d71491f62d
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel
+		dataType: string
+		lineageTag: c9074280-d5c0-5ea7-94b0-1ef76c35c3bc
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_code
+		dataType: string
+		lineageTag: 0fb76974-23bf-5071-a9f7-3005f24e029c
+		summarizeBy: none
+		sourceColumn: campaign_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method
+		dataType: string
+		lineageTag: 1ef89ecf-6722-59f0-aed4-b74cb87faa05
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column ship_to_province_code
+		dataType: string
+		lineageTag: 7abfc934-567a-54b6-8de7-baeccf85e6e6
+		summarizeBy: none
+		sourceColumn: ship_to_province_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column ship_to_district_type
+		dataType: string
+		lineageTag: 2e1c6777-4882-51c1-bd25-c74748f70626
+		summarizeBy: none
+		sourceColumn: ship_to_district_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 6aa12244-4de8-5e6b-b29a-0e378d30a694
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_level
+		dataType: string
+		lineageTag: c15083c8-bc84-5cfa-af71-93f15ac76eee
+		summarizeBy: none
+		sourceColumn: service_level
+
+		annotation SummarizationSetBy = Automatic
+
+	column promised_delivery_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: b24a500a-d09c-5074-94ed-37923af54df8
+		summarizeBy: none
+		sourceColumn: promised_delivery_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		lineageTag: 74ed3a2f-2d6c-5130-bdbf-184bb5c14ff8
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancel_reason
+		dataType: string
+		lineageTag: 38e381ee-16ff-53ee-a185-b9314bd9f239
+		summarizeBy: none
+		sourceColumn: cancel_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column items_count
+		dataType: int64
+		lineageTag: 44f850fc-4e52-50ca-82de-624b00662114
+		summarizeBy: sum
+		sourceColumn: items_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column units
+		dataType: int64
+		lineageTag: 87ca4260-33e7-5510-83c0-11384501dbd1
+		summarizeBy: sum
+		sourceColumn: units
+
+		annotation SummarizationSetBy = Automatic
+
+	column subtotal_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 3d3efd6a-aaa5-5a99-9bb5-8f07c539a829
+		summarizeBy: sum
+		sourceColumn: subtotal_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 7bdc5fc0-15fe-52bc-9e49-a159ddc4b7ed
+		summarizeBy: sum
+		sourceColumn: discount_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipping_fee_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 70fee764-db31-5776-a7bf-b6a8a9e86129
+		summarizeBy: sum
+		sourceColumn: shipping_fee_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column gmv_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 9386a9dc-d445-589b-86e4-4b8e9a612ac1
+		summarizeBy: sum
+		sourceColumn: gmv_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_cancelled
+		dataType: boolean
+		lineageTag: 2cb0f638-b8c4-539c-bb56-bf066ab9dbf3
+		summarizeBy: none
+		sourceColumn: is_cancelled
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_returned
+		dataType: boolean
+		lineageTag: 9c2371a7-6fef-573d-8ea5-99fe5eb1cd31
+		summarizeBy: none
+		sourceColumn: is_returned
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_first_order
+		dataType: boolean
+		lineageTag: 4bd1e3f2-096f-5255-8b4d-6fb6ceacdda8
+		summarizeBy: none
+		sourceColumn: is_first_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column device
+		dataType: string
+		lineageTag: 416be0d9-af1d-508d-9cfe-9db8e8c3ca81
+		summarizeBy: none
+		sourceColumn: device
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_hour_local
+		dataType: int64
+		lineageTag: 365d01c2-3fa7-5eb2-a959-6a2fd1ff5fba
+		summarizeBy: sum
+		sourceColumn: order_hour_local
+
+		annotation SummarizationSetBy = Automatic
+
+	column minutes_from_cutoff
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 59326969-ecef-5df9-af0d-8433d6fa4c26
+		summarizeBy: sum
+		sourceColumn: minutes_from_cutoff
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_after_cutoff
+		dataType: boolean
+		lineageTag: cfe49ca1-e7e5-5b58-aa0f-c8ce7a5724f1
+		summarizeBy: none
+		sourceColumn: is_after_cutoff
+
+		annotation SummarizationSetBy = Automatic
+
+	column cogs_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 66d50c76-8f81-54a0-807d-099a061852f1
+		summarizeBy: sum
+		sourceColumn: cogs_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column landed_freight_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 2a2730ed-5d6e-5589-92d9-46890e4a9abe
+		summarizeBy: sum
+		sourceColumn: landed_freight_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column pick_pack_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: f3163986-a9e1-5363-aab1-8d0df9a4f6fb
+		summarizeBy: sum
+		sourceColumn: pick_pack_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_mile_cost_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: c9bb78d9-61d4-56a3-8139-bf3e8331fc3e
+		summarizeBy: sum
+		sourceColumn: last_mile_cost_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_fee_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 15397342-fcf5-55e8-8239-83686ccb2cf2
+		summarizeBy: sum
+		sourceColumn: payment_fee_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column cod_fee_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 25841593-0bcc-5d41-ab3b-f5500d848b6e
+		summarizeBy: sum
+		sourceColumn: cod_fee_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column return_cost_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: b1e8dbbd-001b-5a26-8e80-0560095cf39d
+		summarizeBy: sum
+		sourceColumn: return_cost_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_to_serve_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 7086e333-5ad0-5ebd-b757-d44a65cb5387
+		summarizeBy: sum
+		sourceColumn: cost_to_serve_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_revenue_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: fa440e95-c372-5f50-9fcd-1e9298258881
+		summarizeBy: sum
+		sourceColumn: net_revenue_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column contribution_margin_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 52dce952-67ea-52ea-a17b-db62846c6a82
+		summarizeBy: sum
+		sourceColumn: contribution_margin_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_order = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fct_order"),
+				    Selected = Table.SelectColumns(Source, {"order_id", "order_date_key", "order_ts_local", "customer_id", "channel", "campaign_code", "payment_method", "ship_to_province_code", "ship_to_district_type", "warehouse_id", "service_level", "promised_delivery_date", "order_status", "cancel_reason", "items_count", "units", "subtotal_vnd", "discount_vnd", "shipping_fee_vnd", "gmv_vnd", "is_cancelled", "is_returned", "is_first_order", "device", "order_hour_local", "minutes_from_cutoff", "is_after_cutoff", "cogs_vnd", "landed_freight_vnd", "pick_pack_vnd", "last_mile_cost_vnd", "payment_fee_vnd", "cod_fee_vnd", "return_cost_vnd", "cost_to_serve_vnd", "net_revenue_vnd", "contribution_margin_vnd"})
+				in
+				    Selected
+

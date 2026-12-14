@@ -1,0 +1,71 @@
+table analytics_scenario_results
+	lineageTag: 71bf928a-28c9-5d8d-9b52-216211a04e59
+
+	column scenario_id
+		dataType: string
+		lineageTag: 1035cee2-0d6f-5f91-a6c8-243126721e13
+		summarizeBy: none
+		sourceColumn: scenario_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_name
+		dataType: string
+		lineageTag: 6079aea9-67d3-51d0-a9b6-1118d3ac14cf
+		summarizeBy: none
+		sourceColumn: scenario_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric
+		dataType: string
+		lineageTag: 8cbe66a0-7948-5546-8437-22b3f2cbca7f
+		summarizeBy: none
+		sourceColumn: metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column p05
+		dataType: double
+		formatString: #,0.00
+		lineageTag: fd5286ec-fc51-51ae-886a-1671b9e79169
+		summarizeBy: sum
+		sourceColumn: p05
+
+		annotation SummarizationSetBy = Automatic
+
+	column p50
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ff9550d1-42cd-5856-8b8d-802f96875d7c
+		summarizeBy: sum
+		sourceColumn: p50
+
+		annotation SummarizationSetBy = Automatic
+
+	column p95
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0fbbea4c-1cb1-598e-866b-ca6300709450
+		summarizeBy: sum
+		sourceColumn: p95
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_sims
+		dataType: int64
+		lineageTag: 6359ea28-a12b-591e-beec-c7f53914f5fb
+		summarizeBy: sum
+		sourceColumn: n_sims
+
+		annotation SummarizationSetBy = Automatic
+
+	partition analytics_scenario_results = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("analytics_scenario_results"),
+				    Selected = Table.SelectColumns(Source, {"scenario_id", "scenario_name", "metric", "p05", "p50", "p95", "n_sims"})
+				in
+				    Selected
+

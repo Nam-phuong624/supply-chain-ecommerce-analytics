@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.0.0/schema.json",
+  "displayName": "5. Khách không quay lại",
+  "name": "bm5_customer",
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "p06_customer",
+    "sections": {
+      "p06_customer": {}
+    }
+  },
+  "options": {
+    "targetVisualNames": []
+  }
+}

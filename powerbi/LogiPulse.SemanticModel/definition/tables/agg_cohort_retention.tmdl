@@ -1,0 +1,71 @@
+table agg_cohort_retention
+	lineageTag: 351f4c1f-b82c-546f-9f3d-528701717ff0
+
+	column cohort_month
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 739494e3-b207-5a04-96fa-7b291af7ccd1
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_group
+		dataType: string
+		lineageTag: 126283b9-c4d7-5f04-b2e8-29cbef7fd1ad
+		summarizeBy: none
+		sourceColumn: cohort_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column months_since_first
+		dataType: int64
+		lineageTag: 9e3999ac-1075-52c3-adf7-30a1163fa05d
+		summarizeBy: sum
+		sourceColumn: months_since_first
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_size
+		dataType: int64
+		lineageTag: d343db60-c961-5af3-9a6f-d0d4be0b09f3
+		summarizeBy: sum
+		sourceColumn: cohort_size
+
+		annotation SummarizationSetBy = Automatic
+
+	column active_customers
+		dataType: int64
+		lineageTag: d64e4775-9bb9-5e3d-aaea-3ff73af95ff3
+		summarizeBy: sum
+		sourceColumn: active_customers
+
+		annotation SummarizationSetBy = Automatic
+
+	column retention_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: d4d808fd-c8d2-5002-af36-9c4bfee24cce
+		summarizeBy: sum
+		sourceColumn: retention_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column gmv_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: b7291ec7-fb77-579d-b1fb-b0b0f95be6ba
+		summarizeBy: sum
+		sourceColumn: gmv_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	partition agg_cohort_retention = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("agg_cohort_retention"),
+				    Selected = Table.SelectColumns(Source, {"cohort_month", "cohort_group", "months_since_first", "cohort_size", "active_customers", "retention_rate", "gmv_vnd"})
+				in
+				    Selected
+

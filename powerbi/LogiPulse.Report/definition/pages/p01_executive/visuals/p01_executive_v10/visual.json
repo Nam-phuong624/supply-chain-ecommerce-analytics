@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p01_executive_v10",
+  "position": {
+    "x": 10,
+    "y": 430,
+    "z": 0,
+    "width": 1250,
+    "height": 120
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Câu chuyện 'từ eo biển tới giỏ hàng': Biển Đỏ gián đoạn (dữ liệu thật PortWatch) làm hàng EU về chậm ~12 ngày (DiD), giao trễ làm khách mới ít mua lại hơn (RR ~0.77). Dùng bookmark để đi qua từng bước."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p09_forecast_v03",
+  "position": {
+    "x": 320,
+    "y": 350,
+    "z": 0,
+    "width": 300,
+    "height": 120
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_forecast"
+                    }
+                  },
+                  "Property": "model"
+                }
+              },
+              "queryRef": "analytics_forecast.model",
+              "nativeQueryRef": "model"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Mô hình'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

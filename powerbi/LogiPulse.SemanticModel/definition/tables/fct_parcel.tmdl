@@ -1,0 +1,243 @@
+table fct_parcel
+	lineageTag: 52405f08-19b4-5eaf-807f-8afc9143c452
+
+	column parcel_id
+		dataType: string
+		isHidden
+		lineageTag: 2cc2f502-bac7-5c20-97ee-8bfd1221e761
+		summarizeBy: none
+		sourceColumn: parcel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: f8ab49e1-48ff-59f0-b65b-812f5700309e
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column carrier_code
+		dataType: string
+		lineageTag: 62fa2326-2fa2-5dca-89e6-f46f3a59b346
+		summarizeBy: none
+		sourceColumn: carrier_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_level
+		dataType: string
+		lineageTag: 83114cdb-88bd-53c6-9f2c-eb428966e8bb
+		summarizeBy: none
+		sourceColumn: service_level
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_id
+		dataType: string
+		lineageTag: cb3e7884-3157-5a5f-a79d-f17d3ccc51ea
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_cross_warehouse
+		dataType: boolean
+		lineageTag: cb65cee0-4b81-5210-a588-cd092092fcef
+		summarizeBy: none
+		sourceColumn: is_cross_warehouse
+
+		annotation SummarizationSetBy = Automatic
+
+	column dest_province_code
+		dataType: string
+		lineageTag: 57137095-84d6-5413-9f57-e2a757065cec
+		summarizeBy: none
+		sourceColumn: dest_province_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone
+		dataType: string
+		lineageTag: 82461841-8720-52ec-9d73-c86a8f48fd11
+		summarizeBy: none
+		sourceColumn: zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_km
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 06b1c0a4-7504-54ff-837e-6a3f882082c6
+		summarizeBy: sum
+		sourceColumn: distance_km
+
+		annotation SummarizationSetBy = Automatic
+
+	column weight_kg
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 390b5563-8fac-55d9-9538-9f7248add2c6
+		summarizeBy: sum
+		sourceColumn: weight_kg
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipping_cost_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: a077c2ed-cb54-5663-97d5-3830576f347a
+		summarizeBy: sum
+		sourceColumn: shipping_cost_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column cod_amount_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 21f4dfb3-317a-58fa-8660-a6911c622284
+		summarizeBy: sum
+		sourceColumn: cod_amount_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_ts_local
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 8f9a89ab-ca93-5ffe-ac06-4f7865aa2718
+		summarizeBy: none
+		sourceColumn: order_ts_local
+
+		annotation SummarizationSetBy = Automatic
+
+	column handover_ts_local
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: bc1df704-c68d-5588-a3ba-7fcf10f18a1b
+		summarizeBy: none
+		sourceColumn: handover_ts_local
+
+		annotation SummarizationSetBy = Automatic
+
+	column out_for_delivery_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 3c69a38e-1207-5710-9c8c-20d9a3ec1869
+		summarizeBy: none
+		sourceColumn: out_for_delivery_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivered_ts_local
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 48b12dd9-e09b-56bd-b1b9-998ae3755b62
+		summarizeBy: none
+		sourceColumn: delivered_ts_local
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivered_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 54794221-9d6c-50a2-b79d-8d17ba92f9c3
+		summarizeBy: none
+		sourceColumn: delivered_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column promised_delivery_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 06af1868-7e3f-535e-8456-0869009f6aaf
+		summarizeBy: none
+		sourceColumn: promised_delivery_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column attempts
+		dataType: int64
+		lineageTag: 82ad6920-9d69-5cf7-a7b9-c7e2e250866a
+		summarizeBy: sum
+		sourceColumn: attempts
+
+		annotation SummarizationSetBy = Automatic
+
+	column parcel_status
+		dataType: string
+		lineageTag: 00849ace-0c0c-5d5c-8a6c-c852bbc724ba
+		summarizeBy: none
+		sourceColumn: parcel_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column fail_reason
+		dataType: string
+		lineageTag: c49bfa42-f676-5ff3-bf0d-a0929ff4dc84
+		summarizeBy: none
+		sourceColumn: fail_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_damaged
+		dataType: boolean
+		lineageTag: db9874ee-dac2-50b4-96c1-8d0543fa236f
+		summarizeBy: none
+		sourceColumn: is_damaged
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_to_delivery_hours
+		dataType: double
+		formatString: #,0.00
+		lineageTag: af3ae025-c39d-55e7-b517-c7d855018ee1
+		summarizeBy: sum
+		sourceColumn: order_to_delivery_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_mile_hours
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4c8ef8b7-c6a8-56a5-9310-88a8ec4b5c3f
+		summarizeBy: sum
+		sourceColumn: last_mile_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_on_time
+		dataType: boolean
+		lineageTag: e414e348-806f-5b34-947e-81132229ee75
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_late
+		dataType: int64
+		lineageTag: 3cdb1a60-88ab-5a60-b3a6-2fcfebbaeae0
+		summarizeBy: sum
+		sourceColumn: days_late
+
+		annotation SummarizationSetBy = Automatic
+
+	column rain_mm_delivery_day
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 96977efe-62a3-5e50-88aa-26388f4fa3f7
+		summarizeBy: sum
+		sourceColumn: rain_mm_delivery_day
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_parcel = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fct_parcel"),
+				    Selected = Table.SelectColumns(Source, {"parcel_id", "order_id", "carrier_code", "service_level", "warehouse_id", "is_cross_warehouse", "dest_province_code", "zone", "distance_km", "weight_kg", "shipping_cost_vnd", "cod_amount_vnd", "order_ts_local", "handover_ts_local", "out_for_delivery_date", "delivered_ts_local", "delivered_date", "promised_delivery_date", "attempts", "parcel_status", "fail_reason", "is_damaged", "order_to_delivery_hours", "last_mile_hours", "is_on_time", "days_late", "rain_mm_delivery_day"})
+				in
+				    Selected
+

@@ -1,0 +1,39 @@
+table _TimeCalc
+	lineageTag: dc36c589-4f8c-5865-94ce-d4f6a11bc040
+
+	calculationGroup
+		precedence: 1
+
+		calculationItem Current = SELECTEDMEASURE()
+			ordinal: 0
+
+		calculationItem LY = CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR(dim_date[date]))
+			ordinal: 1
+
+		calculationItem YoY = SELECTEDMEASURE() - CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR(dim_date[date]))
+			ordinal: 2
+
+		calculationItem 'YoY %' = VAR ly = CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR(dim_date[date])) RETURN DIVIDE(SELECTEDMEASURE() - ly, ly)
+			ordinal: 3
+			formatStringDefinition = "0.0%"
+
+		calculationItem MTD = CALCULATE(SELECTEDMEASURE(), DATESMTD(dim_date[date]))
+			ordinal: 4
+
+		calculationItem YTD = CALCULATE(SELECTEDMEASURE(), DATESYTD(dim_date[date]))
+			ordinal: 5
+
+	column 'Time Calc'
+		dataType: string
+		lineageTag: f0e0bd41-3891-5062-b345-5d3e42240bc3
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+	column Ordinal
+		dataType: int64
+		isHidden
+		lineageTag: eb498eaf-037f-54a1-a069-9b07a6e261c7
+		summarizeBy: sum
+		sourceColumn: Ordinal
+

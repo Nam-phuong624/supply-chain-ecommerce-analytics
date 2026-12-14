@@ -1,0 +1,36 @@
+table dim_carrier
+	lineageTag: 55b79964-b57f-5501-bd41-11c88ffcbc52
+
+	column carrier_code
+		dataType: string
+		lineageTag: 55c38910-b907-5f6d-a64a-323c4bbe62e2
+		summarizeBy: none
+		sourceColumn: carrier_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column carrier_name
+		dataType: string
+		lineageTag: 5b4ff062-0b18-537b-9a7e-a323acdf42a7
+		summarizeBy: none
+		sourceColumn: carrier_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column carrier_type
+		dataType: string
+		lineageTag: 0baa391c-5742-599e-8422-986b0e3a8839
+		summarizeBy: none
+		sourceColumn: carrier_type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_carrier = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_carrier"),
+				    Selected = Table.SelectColumns(Source, {"carrier_code", "carrier_name", "carrier_type"})
+				in
+				    Selected
+

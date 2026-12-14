@@ -1,0 +1,111 @@
+table dim_date
+	lineageTag: 45986bcc-0565-5c4c-b644-fe6799d63e2c
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		lineageTag: 6143f034-9a91-5624-87d2-a05cbae50549
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isKey
+		lineageTag: dc5892e8-b349-5076-b916-9ed95899b226
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		lineageTag: 210a0b5b-7e84-5ffd-b5d7-114eac8ef892
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		lineageTag: 9395af97-11bb-5fd3-a849-5994f6e4b64e
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		lineageTag: 1676d749-3952-5bdc-8670-07d8b888a671
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 511d7531-8780-5c91-85fa-e7b63db07dda
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column iso_week
+		dataType: int64
+		lineageTag: ccad930c-cdb9-5b40-aebe-2d4b56eddd26
+		summarizeBy: sum
+		sourceColumn: iso_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: int64
+		lineageTag: 60bf0dad-2756-528c-b9d3-3cea6a1d7c88
+		summarizeBy: sum
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: 8d96bb0b-d006-53a5-8eaf-702f35d65673
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_vn_holiday
+		dataType: boolean
+		lineageTag: 542e458c-296b-58ab-9e96-bb67c2c9042d
+		summarizeBy: none
+		sourceColumn: is_vn_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_tet_period
+		dataType: boolean
+		lineageTag: 7a1a650a-d0f3-5f7e-949e-10b90da7a142
+		summarizeBy: none
+		sourceColumn: is_tet_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_code
+		dataType: string
+		lineageTag: b72fee35-dc3f-5b79-b26b-bac47798500c
+		summarizeBy: none
+		sourceColumn: campaign_code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_date"),
+				    Selected = Table.SelectColumns(Source, {"date_key", "date", "year", "quarter", "month", "month_name", "iso_week", "day_of_week", "is_weekend", "is_vn_holiday", "is_tet_period", "campaign_code"})
+				in
+				    Selected
+

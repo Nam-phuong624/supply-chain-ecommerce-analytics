@@ -1,0 +1,239 @@
+table fct_inbound_shipment
+	lineageTag: 734be06d-4ef9-590e-887d-fb8b43bf00ad
+
+	column shipment_id
+		dataType: string
+		isHidden
+		lineageTag: 63e599f2-6b28-51d8-b4be-1ad9f044d083
+		summarizeBy: none
+		sourceColumn: shipment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column po_id
+		dataType: string
+		isHidden
+		lineageTag: 57274581-a172-58bc-9a8c-776519786ee4
+		summarizeBy: none
+		sourceColumn: po_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_id
+		dataType: string
+		isHidden
+		lineageTag: 0b69243c-f6db-5279-ae26-6325329ff6ee
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column mode
+		dataType: string
+		lineageTag: a495cff0-916f-5ec3-858b-9ba6fecc112d
+		summarizeBy: none
+		sourceColumn: mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column lane_id
+		dataType: string
+		isHidden
+		lineageTag: 443051ea-8889-5933-a4ca-0a77378f95e4
+		summarizeBy: none
+		sourceColumn: lane_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column ocean_carrier_code
+		dataType: string
+		lineageTag: 0e53363a-8814-5228-a1c6-bafe01452479
+		summarizeBy: none
+		sourceColumn: ocean_carrier_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column container_type
+		dataType: string
+		lineageTag: 764ec609-56df-5939-a809-aca26383e04d
+		summarizeBy: none
+		sourceColumn: container_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column teu
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4778773b-37c7-5767-a8d0-0fecc1217aa9
+		summarizeBy: sum
+		sourceColumn: teu
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_port_code
+		dataType: string
+		lineageTag: 94977ca3-e609-5dd5-aae2-e810f8ebdb0d
+		summarizeBy: none
+		sourceColumn: origin_port_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column dest_port_code
+		dataType: string
+		lineageTag: 1323f27a-569e-5786-bc4b-c9feae792818
+		summarizeBy: none
+		sourceColumn: dest_port_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column dest_warehouse_id
+		dataType: string
+		lineageTag: 2e93fbe7-7691-5f31-b285-9429f71d5e4f
+		summarizeBy: none
+		sourceColumn: dest_warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column booking_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 2c4cb5f0-ad44-5d69-beca-c6599a81d8ae
+		summarizeBy: none
+		sourceColumn: booking_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column atd
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 29005d21-0bdb-5564-a67d-baeef06a4e26
+		summarizeBy: none
+		sourceColumn: atd
+
+		annotation SummarizationSetBy = Automatic
+
+	column eta_planned
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: d43a07e9-271d-5658-aae9-1c9fc5b70793
+		summarizeBy: none
+		sourceColumn: eta_planned
+
+		annotation SummarizationSetBy = Automatic
+
+	column ata_port
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: d27ff289-1780-5566-b5c9-abfe274bcf85
+		summarizeBy: none
+		sourceColumn: ata_port
+
+		annotation SummarizationSetBy = Automatic
+
+	column customs_release_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 3af8a90a-6cfe-527f-afdf-d2a1bcafd405
+		summarizeBy: none
+		sourceColumn: customs_release_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column wh_arrival_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: bdc77d90-9778-5e28-81b7-e58fc7d0ee7a
+		summarizeBy: none
+		sourceColumn: wh_arrival_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column ocean_transit_days
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 58e8b82c-9b1a-5f9b-b64a-9a8619341976
+		summarizeBy: sum
+		sourceColumn: ocean_transit_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column eta_delay_days
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 1315e803-4516-577c-80c0-b17a8d3132d8
+		summarizeBy: sum
+		sourceColumn: eta_delay_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column port_dwell_days
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9e8732d4-13aa-5b31-9018-0418e8b765cf
+		summarizeBy: sum
+		sourceColumn: port_dwell_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column booking_to_wh_days
+		dataType: double
+		formatString: #,0.00
+		lineageTag: af6e8683-ccd2-55f5-a998-8f12d7103a94
+		summarizeBy: sum
+		sourceColumn: booking_to_wh_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column freight_cost_usd
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: d2f98b16-110d-500e-b189-e09d3aca3a10
+		summarizeBy: sum
+		sourceColumn: freight_cost_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column freight_cost_per_teu_usd
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 902c31d2-d2d7-57d8-ad6b-0a020f1eb0fa
+		summarizeBy: sum
+		sourceColumn: freight_cost_per_teu_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column surcharge_usd
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: ff7230fc-d463-54e9-9984-b39a24a8c0e7
+		summarizeBy: sum
+		sourceColumn: surcharge_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column gscpi_at_booking
+		dataType: double
+		formatString: #,0.00
+		lineageTag: fcde3e5a-5701-53e2-b012-32f454db71a9
+		summarizeBy: sum
+		sourceColumn: gscpi_at_booking
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipment_status
+		dataType: string
+		lineageTag: b5b40078-1f27-564e-81aa-2c44c6bf3efd
+		summarizeBy: none
+		sourceColumn: shipment_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_inbound_shipment = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fct_inbound_shipment"),
+				    Selected = Table.SelectColumns(Source, {"shipment_id", "po_id", "supplier_id", "mode", "lane_id", "ocean_carrier_code", "container_type", "teu", "origin_port_code", "dest_port_code", "dest_warehouse_id", "booking_date", "atd", "eta_planned", "ata_port", "customs_release_date", "wh_arrival_date", "ocean_transit_days", "eta_delay_days", "port_dwell_days", "booking_to_wh_days", "freight_cost_usd", "freight_cost_per_teu_usd", "surcharge_usd", "gscpi_at_booking", "shipment_status"})
+				in
+				    Selected
+

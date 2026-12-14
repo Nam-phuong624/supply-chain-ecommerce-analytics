@@ -1,0 +1,23 @@
+table _WhatIf_StockoutSensitivity
+	lineageTag: cc20b2e0-b175-57f8-9a59-05aa12686243
+
+	measure 'Stockout Sensitivity Value' = SELECTEDVALUE(_WhatIf_StockoutSensitivity[Stockout Sensitivity], 0.02)
+		formatString: 0%
+		lineageTag: 4a755fdd-1729-5fad-b448-a0d6bbe61656
+
+	column 'Stockout Sensitivity'
+		dataType: double
+		formatString: 0%
+		lineageTag: d924abf9-0978-5e6b-bf9f-6d13df9c1c65
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition _WhatIf_StockoutSensitivity = calculated
+		mode: import
+		source = GENERATESERIES(0, 0.2, 0.01)
+

@@ -1,0 +1,78 @@
+table dim_lane
+	lineageTag: ad8a3faf-feba-5860-a863-e824c6901b9a
+
+	column lane_id
+		dataType: string
+		lineageTag: d5e78464-1b02-5c17-9ac2-8f1af766900d
+		summarizeBy: none
+		sourceColumn: lane_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_port_code
+		dataType: string
+		lineageTag: f46219b0-f22b-5793-964e-bcc5205dcc5c
+		summarizeBy: none
+		sourceColumn: origin_port_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column dest_port_code
+		dataType: string
+		lineageTag: 867739ae-fbf4-5dd1-829e-61abb3548e3c
+		summarizeBy: none
+		sourceColumn: dest_port_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_region
+		dataType: string
+		lineageTag: 2178c7fd-b587-523a-93a4-1b5843c2c0b7
+		summarizeBy: none
+		sourceColumn: origin_region
+
+		annotation SummarizationSetBy = Automatic
+
+	column base_transit_days
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5142f33c-a84e-51f5-a9af-b6b775211cce
+		summarizeBy: sum
+		sourceColumn: base_transit_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column base_cost_usd_per_teu
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0068ec90-9aa5-5b73-919e-a7a24d5ffeb1
+		summarizeBy: sum
+		sourceColumn: base_cost_usd_per_teu
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_redsea_exposed
+		dataType: boolean
+		lineageTag: 8c454d01-9173-5b15-9170-8f3a20801745
+		summarizeBy: none
+		sourceColumn: is_redsea_exposed
+
+		annotation SummarizationSetBy = Automatic
+
+	column lane_label
+		dataType: string
+		lineageTag: e1f16526-8a8f-5f16-a226-b26f2126473f
+		summarizeBy: none
+		sourceColumn: lane_label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_lane = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_lane"),
+				    Selected = Table.SelectColumns(Source, {"lane_id", "origin_port_code", "dest_port_code", "origin_region", "base_transit_days", "base_cost_usd_per_teu", "is_redsea_exposed", "lane_label"})
+				in
+				    Selected
+

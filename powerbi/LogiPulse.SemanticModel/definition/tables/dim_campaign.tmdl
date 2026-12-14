@@ -1,0 +1,45 @@
+table dim_campaign
+	lineageTag: cb013593-8fe3-5fb5-bf84-7db2769a5b72
+
+	column campaign_code
+		dataType: string
+		lineageTag: ff0fd65e-39d1-5877-a881-307ac31f6618
+		summarizeBy: none
+		sourceColumn: campaign_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_name
+		dataType: string
+		lineageTag: 4c090346-0666-5ce2-a9bb-3621941e7659
+		summarizeBy: none
+		sourceColumn: campaign_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_type
+		dataType: string
+		lineageTag: b41ca8f5-ddf7-5d52-9d61-4215a26c281b
+		summarizeBy: none
+		sourceColumn: campaign_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_pct
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 1ada3de9-631f-59f9-9d73-bb2b5bf7975f
+		summarizeBy: sum
+		sourceColumn: discount_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_campaign = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_campaign"),
+				    Selected = Table.SelectColumns(Source, {"campaign_code", "campaign_name", "campaign_type", "discount_pct"})
+				in
+				    Selected
+

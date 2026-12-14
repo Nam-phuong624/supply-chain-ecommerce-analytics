@@ -1,0 +1,99 @@
+table fct_weather_daily
+	lineageTag: 662ea44c-cfdf-5a98-a198-c12581f5a7d5
+
+	column province_code
+		dataType: string
+		lineageTag: 97a0cec3-4251-5537-a102-508bde51bdd4
+		summarizeBy: none
+		sourceColumn: province_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 67556680-795f-5f84-99c5-91c3d4c77667
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: b53b0bcc-3c4b-5e6b-a77a-1b328ea00fb9
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column precipitation_mm
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ef762d04-1306-5e52-95e7-a168e6443823
+		summarizeBy: sum
+		sourceColumn: precipitation_mm
+
+		annotation SummarizationSetBy = Automatic
+
+	column rain_mm
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f034942c-044f-53e6-a5d8-5337c28ab2e9
+		summarizeBy: sum
+		sourceColumn: rain_mm
+
+		annotation SummarizationSetBy = Automatic
+
+	column temp_max_c
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 92bc2687-f88d-5afb-b941-bbb73bd46c20
+		summarizeBy: sum
+		sourceColumn: temp_max_c
+
+		annotation SummarizationSetBy = Automatic
+
+	column temp_min_c
+		dataType: double
+		formatString: #,0.00
+		lineageTag: be6116f9-09c7-57a7-b3fa-5f46bd29db0d
+		summarizeBy: sum
+		sourceColumn: temp_min_c
+
+		annotation SummarizationSetBy = Automatic
+
+	column wind_max_kmh
+		dataType: double
+		formatString: #,0.00
+		lineageTag: fe2958a9-c718-5198-b0a8-14f0a0cc4a1e
+		summarizeBy: sum
+		sourceColumn: wind_max_kmh
+
+		annotation SummarizationSetBy = Automatic
+
+	column weather_code
+		dataType: int64
+		lineageTag: 83be698f-cab7-5a43-b681-55bbc9a20582
+		summarizeBy: sum
+		sourceColumn: weather_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_heavy_rain
+		dataType: boolean
+		lineageTag: 616987ea-648c-54a8-9895-3e9f6cbd6822
+		summarizeBy: none
+		sourceColumn: is_heavy_rain
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_weather_daily = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fct_weather_daily"),
+				    Selected = Table.SelectColumns(Source, {"province_code", "date", "date_key", "precipitation_mm", "rain_mm", "temp_max_c", "temp_min_c", "wind_max_kmh", "weather_code", "is_heavy_rain"})
+				in
+				    Selected
+

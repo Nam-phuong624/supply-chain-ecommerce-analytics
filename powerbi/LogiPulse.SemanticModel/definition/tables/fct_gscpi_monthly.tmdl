@@ -1,0 +1,39 @@
+table fct_gscpi_monthly
+	lineageTag: 5e86b5e1-d639-57d9-8f6e-11adc9d19c91
+
+	column month_start
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: a0b9c463-68cf-56be-b1a1-5181951609c0
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column gscpi
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7c9419ea-f30b-5717-a604-338738203fe9
+		summarizeBy: sum
+		sourceColumn: gscpi
+
+		annotation SummarizationSetBy = Automatic
+
+	column gscpi_mom_change
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 811a16bb-6fc5-5583-83cd-d13f4dd8adc8
+		summarizeBy: sum
+		sourceColumn: gscpi_mom_change
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_gscpi_monthly = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fct_gscpi_monthly"),
+				    Selected = Table.SelectColumns(Source, {"month_start", "gscpi", "gscpi_mom_change"})
+				in
+				    Selected
+

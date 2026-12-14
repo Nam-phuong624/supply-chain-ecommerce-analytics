@@ -1,0 +1,106 @@
+table analytics_customer_scores
+	lineageTag: fcccbda3-df2b-5f0d-b830-7b051a9ffe69
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 51fe7f6e-c5b9-5f44-8f0d-f0c37e6ec777
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column recency_days
+		dataType: int64
+		lineageTag: 2d6961b2-d29f-52f5-be7a-31103e7cd614
+		summarizeBy: sum
+		sourceColumn: recency_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column frequency
+		dataType: int64
+		lineageTag: b56c9fbe-fd67-5761-a0ca-04b089febb5c
+		summarizeBy: sum
+		sourceColumn: frequency
+
+		annotation SummarizationSetBy = Automatic
+
+	column monetary_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: f91cba87-8ed0-5abb-ba54-3edf3c238e71
+		summarizeBy: sum
+		sourceColumn: monetary_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column rfm_segment
+		dataType: string
+		lineageTag: 291d0c2a-d72c-52ce-84ae-932f7097f8bd
+		summarizeBy: none
+		sourceColumn: rfm_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_id
+		dataType: int64
+		lineageTag: 5f1c75e3-5891-5403-b095-c7f1f9267c13
+		summarizeBy: none
+		sourceColumn: cluster_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_name
+		dataType: string
+		lineageTag: 552dd904-465b-51c1-9674-0e18514e7beb
+		summarizeBy: none
+		sourceColumn: cluster_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column p_alive
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 39d5cbf2-19e9-57f5-8d94-32aea0c78c51
+		summarizeBy: sum
+		sourceColumn: p_alive
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected_orders_12m
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ea4d5d3d-23a3-5cae-99f4-4904573ec40e
+		summarizeBy: sum
+		sourceColumn: expected_orders_12m
+
+		annotation SummarizationSetBy = Automatic
+
+	column clv_12m_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 04623986-2398-59c1-bd31-ae02fb7c7462
+		summarizeBy: sum
+		sourceColumn: clv_12m_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column churn_prob_180d
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d2fdb945-2338-521a-bc56-decaa0beb54c
+		summarizeBy: sum
+		sourceColumn: churn_prob_180d
+
+		annotation SummarizationSetBy = Automatic
+
+	partition analytics_customer_scores = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("analytics_customer_scores"),
+				    Selected = Table.SelectColumns(Source, {"customer_id", "recency_days", "frequency", "monetary_vnd", "rfm_segment", "cluster_id", "cluster_name", "p_alive", "expected_orders_12m", "clv_12m_vnd", "churn_prob_180d"})
+				in
+				    Selected
+

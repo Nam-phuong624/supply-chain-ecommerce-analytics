@@ -1,0 +1,95 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p02_disruption_v01",
+  "position": {
+    "x": 10,
+    "y": 10,
+    "z": 0,
+    "width": 820,
+    "height": 300
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_date"
+                    }
+                  },
+                  "Property": "date"
+                }
+              },
+              "queryRef": "dim_date.date",
+              "nativeQueryRef": "date"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Chokepoint Transits vs 2023 %"
+                }
+              },
+              "queryRef": "_Measures.Chokepoint Transits vs 2023 %",
+              "nativeQueryRef": "Chokepoint Transits vs 2023 %"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_chokepoint"
+                    }
+                  },
+                  "Property": "chokepoint_name"
+                }
+              },
+              "queryRef": "dim_chokepoint.chokepoint_name",
+              "nativeQueryRef": "chokepoint_name"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Lượt tàu qua eo biển so với 2023 (bật Anomaly detection)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

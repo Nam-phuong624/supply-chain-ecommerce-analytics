@@ -1,0 +1,106 @@
+table fct_po_line
+	lineageTag: d8202b48-617d-5638-b052-5fa21cf0321e
+
+	column po_id
+		dataType: string
+		isHidden
+		lineageTag: 2bbd6055-6f79-579f-a681-0ab3a69cd1ff
+		summarizeBy: none
+		sourceColumn: po_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column line_no
+		dataType: int64
+		lineageTag: b4d2d162-bf2d-56be-b0d5-73a1f0f00a61
+		summarizeBy: sum
+		sourceColumn: line_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku
+		dataType: string
+		isHidden
+		lineageTag: e8e3d777-c2ee-5aa5-9ae5-8c77ff714689
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_id
+		dataType: string
+		isHidden
+		lineageTag: b9f14f3c-e942-5ff4-b0e6-ce357bbc538c
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_id
+		dataType: string
+		lineageTag: bb879fca-ab61-5cc4-920f-040e8cb98395
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column po_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: d8a073fe-7964-5b0e-98a6-01520056f347
+		summarizeBy: none
+		sourceColumn: po_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column po_status
+		dataType: string
+		lineageTag: 57fab907-57ff-54db-a97f-69f0a21ba82e
+		summarizeBy: none
+		sourceColumn: po_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column qty_ordered
+		dataType: int64
+		lineageTag: e0e444cb-1fd2-552b-a27e-4c115e28e1ff
+		summarizeBy: sum
+		sourceColumn: qty_ordered
+
+		annotation SummarizationSetBy = Automatic
+
+	column qty_received
+		dataType: int64
+		lineageTag: 9ba07a8e-7ffd-5e66-ba3b-b431670f3854
+		summarizeBy: sum
+		sourceColumn: qty_received
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_cost_usd
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 213a7958-7235-5d9d-85af-fd9e3beff348
+		summarizeBy: sum
+		sourceColumn: unit_cost_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column fill_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: dc49e84c-5fe2-5242-a86f-85b5439bddbb
+		summarizeBy: sum
+		sourceColumn: fill_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_po_line = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fct_po_line"),
+				    Selected = Table.SelectColumns(Source, {"po_id", "line_no", "sku", "supplier_id", "warehouse_id", "po_date", "po_status", "qty_ordered", "qty_received", "unit_cost_usd", "fill_rate"})
+				in
+				    Selected
+

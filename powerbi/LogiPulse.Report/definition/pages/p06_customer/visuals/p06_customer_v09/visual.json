@@ -1,0 +1,91 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p06_customer_v09",
+  "position": {
+    "x": 420,
+    "y": 430,
+    "z": 0,
+    "width": 420,
+    "height": 250
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_funnel_daily"
+                    }
+                  },
+                  "Property": "device"
+                }
+              },
+              "queryRef": "fct_funnel_daily.device",
+              "nativeQueryRef": "device"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Cart Rate %"
+                }
+              },
+              "queryRef": "_Measures.Cart Rate %",
+              "nativeQueryRef": "Cart Rate %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Stockout View Share %"
+                }
+              },
+              "queryRef": "_Measures.Stockout View Share %",
+              "nativeQueryRef": "Stockout View Share %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Thêm giỏ & xem hàng hết theo thiết bị'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

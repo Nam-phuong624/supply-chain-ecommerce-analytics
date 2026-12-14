@@ -1,0 +1,70 @@
+table dim_warehouse
+	lineageTag: e63c23ce-0eb1-57e2-80e1-ac8312739a05
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 549efa68-f168-52c7-8340-fb5cc63a8a39
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_name
+		dataType: string
+		lineageTag: 5593276b-ab58-5fbe-8741-97b2bfdf125c
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column province_code
+		dataType: string
+		lineageTag: 26bd249b-724d-5c61-b269-7ade2af3c1de
+		summarizeBy: none
+		sourceColumn: province_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: c44e415b-db80-534f-9825-f18b2b4363e4
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column lat
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a54526c3-e879-58e5-ab18-1d983ebca098
+		summarizeBy: sum
+		sourceColumn: lat
+
+		annotation SummarizationSetBy = Automatic
+
+	column lon
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b68dd5a9-4cef-5518-a6dc-deafc941bbe6
+		summarizeBy: sum
+		sourceColumn: lon
+
+		annotation SummarizationSetBy = Automatic
+
+	column daily_capacity_orders
+		dataType: int64
+		lineageTag: e5234b45-d8d7-56d7-a3bf-145ee3a269c5
+		summarizeBy: sum
+		sourceColumn: daily_capacity_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_warehouse = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_warehouse"),
+				    Selected = Table.SelectColumns(Source, {"warehouse_id", "warehouse_name", "province_code", "region", "lat", "lon", "daily_capacity_orders"})
+				in
+				    Selected
+

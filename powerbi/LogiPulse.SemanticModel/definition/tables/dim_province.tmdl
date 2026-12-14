@@ -1,0 +1,62 @@
+table dim_province
+	lineageTag: a468bf01-2c60-5931-8ab5-97fd176259f7
+
+	column province_code
+		dataType: string
+		lineageTag: 3773812e-6072-52ab-bd3a-fcd5de4f6c3d
+		summarizeBy: none
+		sourceColumn: province_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column province_name
+		dataType: string
+		lineageTag: 76a87b51-4a8f-527f-a51b-b2c29d603410
+		summarizeBy: none
+		sourceColumn: province_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 117a7c89-06a4-528a-ad3b-a954dc03e56e
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column serving_warehouse_id
+		dataType: string
+		lineageTag: a585da8e-b647-5353-85b2-988b7359c343
+		summarizeBy: none
+		sourceColumn: serving_warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column lat
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e6cb49ce-8935-58aa-b79f-2e77d9ebffe4
+		summarizeBy: sum
+		sourceColumn: lat
+
+		annotation SummarizationSetBy = Automatic
+
+	column lon
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 55586622-d582-5b80-94c4-1a35ff6f7de3
+		summarizeBy: sum
+		sourceColumn: lon
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_province = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_province"),
+				    Selected = Table.SelectColumns(Source, {"province_code", "province_name", "region", "serving_warehouse_id", "lat", "lon"})
+				in
+				    Selected
+

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p07_rootcause_v05",
+  "position": {
+    "x": 630,
+    "y": 350,
+    "z": 0,
+    "width": 300,
+    "height": 100
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_WhatIf_StockoutSensitivity"
+                    }
+                  },
+                  "Property": "Stockout Sensitivity"
+                }
+              },
+              "queryRef": "_WhatIf_StockoutSensitivity.Stockout Sensitivity",
+              "nativeQueryRef": "Stockout Sensitivity"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Độ nhạy hết hàng'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+table _WhatIf_DiversionMonths
+	lineageTag: 36d41c50-c330-5df6-a385-1715e4bc9d91
+
+	measure 'Diversion Months Value' = SELECTEDVALUE(_WhatIf_DiversionMonths[Diversion Months], 3)
+		formatString: 0
+		lineageTag: 5385c12d-a124-50b4-971e-985d2282fbac
+
+	column 'Diversion Months'
+		dataType: int64
+		formatString: 0
+		lineageTag: 45031f4c-ecd7-586e-a2ad-f2380e527af5
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition _WhatIf_DiversionMonths = calculated
+		mode: import
+		source = GENERATESERIES(0, 12, 1)
+

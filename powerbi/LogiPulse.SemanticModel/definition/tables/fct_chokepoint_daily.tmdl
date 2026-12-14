@@ -1,0 +1,83 @@
+table fct_chokepoint_daily
+	lineageTag: 9fe50e86-840f-5117-a694-093a9bf3f1c9
+
+	column chokepoint_code
+		dataType: string
+		lineageTag: 1c3e9c8f-b304-5aea-b1e4-c1e40f101c79
+		summarizeBy: none
+		sourceColumn: chokepoint_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: c5b5f34b-1397-513e-a083-23e58e7c120c
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 0c2c482d-8378-52b0-883f-c160332cf3c9
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_total
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 33acdee2-00df-5c99-a856-c943dc0dcd7f
+		summarizeBy: sum
+		sourceColumn: n_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_container
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ec180060-9629-53f4-be3b-a05849c5b680
+		summarizeBy: sum
+		sourceColumn: n_container
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacity
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 15e34549-220e-5d6f-b324-d0102db2d67e
+		summarizeBy: sum
+		sourceColumn: capacity
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_total_7d_avg
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f1a700b0-9a7d-5369-bf89-1b72e35a25e7
+		summarizeBy: sum
+		sourceColumn: n_total_7d_avg
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_vs_2023_baseline
+		dataType: double
+		formatString: 0.0%
+		lineageTag: f6b41d42-3abb-51db-8a83-9ddeec55e26f
+		summarizeBy: sum
+		sourceColumn: pct_vs_2023_baseline
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_chokepoint_daily = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fct_chokepoint_daily"),
+				    Selected = Table.SelectColumns(Source, {"chokepoint_code", "date", "date_key", "n_total", "n_container", "capacity", "n_total_7d_avg", "pct_vs_2023_baseline"})
+				in
+				    Selected
+

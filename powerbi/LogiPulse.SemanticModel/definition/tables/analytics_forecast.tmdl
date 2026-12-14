@@ -1,0 +1,107 @@
+table analytics_forecast
+	lineageTag: b60ea9e3-85f0-5136-b30c-47ad675e5a02
+
+	column series_id
+		dataType: string
+		lineageTag: f7b98003-1dbd-5659-baad-67d8ee47d400
+		summarizeBy: none
+		sourceColumn: series_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column level
+		dataType: string
+		lineageTag: cd728088-aa6e-53f7-8e4b-33db7b9bd231
+		summarizeBy: none
+		sourceColumn: level
+
+		annotation SummarizationSetBy = Automatic
+
+	column model
+		dataType: string
+		lineageTag: d0cc53eb-ecd6-5d3d-a9c0-90987e0ccebb
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column forecast_origin
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 77163e94-ff15-5f99-ad4a-b6fc82de09d6
+		summarizeBy: none
+		sourceColumn: forecast_origin
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 9a251639-a145-530c-a862-4f48dc807c49
+		summarizeBy: none
+		sourceColumn: target_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column horizon
+		dataType: int64
+		lineageTag: aa0b9d75-d2b8-5f32-87cd-d4d22ebce27d
+		summarizeBy: sum
+		sourceColumn: horizon
+
+		annotation SummarizationSetBy = Automatic
+
+	column yhat
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a477ad9f-6a28-5988-850a-1b54117b1f90
+		summarizeBy: sum
+		sourceColumn: yhat
+
+		annotation SummarizationSetBy = Automatic
+
+	column yhat_p10
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 76b26f3f-34ed-585e-93e5-6dc4fb4d6917
+		summarizeBy: sum
+		sourceColumn: yhat_p10
+
+		annotation SummarizationSetBy = Automatic
+
+	column yhat_p50
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8e308629-aac0-5b6a-bfe3-483b4ab1aecd
+		summarizeBy: sum
+		sourceColumn: yhat_p50
+
+		annotation SummarizationSetBy = Automatic
+
+	column yhat_p90
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 36bcba90-3af3-5b5f-a8ea-047d9079e4fb
+		summarizeBy: sum
+		sourceColumn: yhat_p90
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0b8cbd98-b56a-5d4c-8562-b07ca6019fb0
+		summarizeBy: sum
+		sourceColumn: actual
+
+		annotation SummarizationSetBy = Automatic
+
+	partition analytics_forecast = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("analytics_forecast"),
+				    Selected = Table.SelectColumns(Source, {"series_id", "level", "model", "forecast_origin", "target_date", "horizon", "yhat", "yhat_p10", "yhat_p50", "yhat_p90", "actual"})
+				in
+				    Selected
+

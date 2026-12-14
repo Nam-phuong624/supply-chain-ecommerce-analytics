@@ -1,0 +1,101 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p02_disruption_v02",
+  "position": {
+    "x": 840,
+    "y": 10,
+    "z": 0,
+    "width": 420,
+    "height": 300
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_chokepoint_events"
+                    }
+                  },
+                  "Property": "chokepoint_code"
+                }
+              },
+              "queryRef": "analytics_chokepoint_events.chokepoint_code",
+              "nativeQueryRef": "chokepoint_code"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_chokepoint_events"
+                    }
+                  },
+                  "Property": "start_date"
+                }
+              },
+              "queryRef": "analytics_chokepoint_events.start_date",
+              "nativeQueryRef": "start_date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_chokepoint_events"
+                    }
+                  },
+                  "Property": "direction"
+                }
+              },
+              "queryRef": "analytics_chokepoint_events.direction",
+              "nativeQueryRef": "direction"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_chokepoint_events"
+                    }
+                  },
+                  "Property": "magnitude_pct"
+                }
+              },
+              "queryRef": "analytics_chokepoint_events.magnitude_pct",
+              "nativeQueryRef": "magnitude_pct"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Sự kiện phát hiện (PELT + STL)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

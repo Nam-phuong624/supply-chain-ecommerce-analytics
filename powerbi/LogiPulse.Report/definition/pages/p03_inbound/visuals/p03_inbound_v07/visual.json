@@ -1,0 +1,77 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p03_inbound_v07",
+  "position": {
+    "x": 840,
+    "y": 120,
+    "z": 0,
+    "width": 420,
+    "height": 300
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_lane"
+                    }
+                  },
+                  "Property": "lane_label"
+                }
+              },
+              "queryRef": "dim_lane.lane_label",
+              "nativeQueryRef": "lane_label"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Freight Cost per TEU"
+                }
+              },
+              "queryRef": "_Measures.Freight Cost per TEU",
+              "nativeQueryRef": "Freight Cost per TEU"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cước/TEU theo lane'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

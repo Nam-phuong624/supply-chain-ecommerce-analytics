@@ -1,0 +1,119 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p09_forecast_v01",
+  "position": {
+    "x": 10,
+    "y": 10,
+    "z": 0,
+    "width": 1250,
+    "height": 330
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_forecast"
+                    }
+                  },
+                  "Property": "target_date"
+                }
+              },
+              "queryRef": "analytics_forecast.target_date",
+              "nativeQueryRef": "target_date"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Forecast P10"
+                }
+              },
+              "queryRef": "_Measures.Forecast P10",
+              "nativeQueryRef": "Forecast P10"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Forecast P50"
+                }
+              },
+              "queryRef": "_Measures.Forecast P50",
+              "nativeQueryRef": "Forecast P50"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Forecast P90"
+                }
+              },
+              "queryRef": "_Measures.Forecast P90",
+              "nativeQueryRef": "Forecast P90"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Forecast Actual"
+                }
+              },
+              "queryRef": "_Measures.Forecast Actual",
+              "nativeQueryRef": "Forecast Actual"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dự báo đơn 28 ngày (P10-P90) vs thực tế'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

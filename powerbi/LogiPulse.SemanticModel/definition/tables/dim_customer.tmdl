@@ -1,0 +1,129 @@
+table dim_customer
+	lineageTag: 0f99e305-e407-5cab-8ef1-0628e04acb27
+
+	column customer_id
+		dataType: string
+		lineageTag: e9fac227-92de-5c77-8992-62be1f0d93c8
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_since
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 9fb5fc3b-8c29-5e25-b70d-e4a38d36efd5
+		summarizeBy: none
+		sourceColumn: customer_since
+
+		annotation SummarizationSetBy = Automatic
+
+	column province_code
+		dataType: string
+		lineageTag: 1432f22c-5de0-5442-b6ff-910f28944db7
+		summarizeBy: none
+		sourceColumn: province_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column district_type
+		dataType: string
+		lineageTag: 966102a9-7c42-546f-8672-1bbcd66fa4ee
+		summarizeBy: none
+		sourceColumn: district_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column acquisition_channel
+		dataType: string
+		lineageTag: 8019e623-92ca-5658-aaeb-c690ad170d99
+		summarizeBy: none
+		sourceColumn: acquisition_channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_member
+		dataType: boolean
+		lineageTag: 231385f5-a069-51a3-98e1-621f4783979c
+		summarizeBy: none
+		sourceColumn: is_member
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_order_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: b00cdd9f-a940-5033-82f0-1276228ae4a7
+		summarizeBy: none
+		sourceColumn: first_order_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column lifetime_orders
+		dataType: int64
+		lineageTag: 086a53cb-0105-5461-9aa7-aa91b05ccf50
+		summarizeBy: sum
+		sourceColumn: lifetime_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column lifetime_gmv_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: fbefa0f3-3126-59cb-b971-d46400004d3a
+		summarizeBy: sum
+		sourceColumn: lifetime_gmv_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_month
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: ce28d083-a4aa-584b-aab0-9b45a14159ff
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_order_is_late
+		dataType: boolean
+		lineageTag: 94063840-0f61-5939-891f-87e38a4d3e81
+		summarizeBy: none
+		sourceColumn: first_order_is_late
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_order_is_damaged
+		dataType: boolean
+		lineageTag: e8f28290-7adb-59ae-8c66-f5327ceffda3
+		summarizeBy: none
+		sourceColumn: first_order_is_damaged
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_order_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 88921044-5fa9-5196-9f54-81b41424d015
+		summarizeBy: none
+		sourceColumn: last_order_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_since_last_order
+		dataType: int64
+		lineageTag: 40b30b3c-9f48-5ed0-97ec-ee8b852d23ee
+		summarizeBy: sum
+		sourceColumn: days_since_last_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_customer"),
+				    Selected = Table.SelectColumns(Source, {"customer_id", "customer_since", "province_code", "district_type", "acquisition_channel", "is_member", "first_order_date", "lifetime_orders", "lifetime_gmv_vnd", "cohort_month", "first_order_is_late", "first_order_is_damaged", "last_order_date", "days_since_last_order"})
+				in
+				    Selected
+

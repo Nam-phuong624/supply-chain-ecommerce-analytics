@@ -1,0 +1,388 @@
+table _Measures
+	lineageTag: 3f2b28a9-64b5-5db1-891d-f9ea86a95da7
+
+	measure GMV = CALCULATE(SUM(fct_order[gmv_vnd]), fct_order[is_cancelled] = FALSE())
+		formatString: #,0 "₫"
+		displayFolder: Thương mại
+		lineageTag: 98bcbbd5-3f46-510e-9710-d38e551e92db
+
+	measure Orders = CALCULATE(COUNTROWS(fct_order), fct_order[is_cancelled] = FALSE())
+		formatString: #,0
+		displayFolder: Thương mại
+		lineageTag: 1825d7b3-330a-512c-87af-ba7f1bc951a6
+
+	measure AOV = DIVIDE([GMV], [Orders])
+		formatString: #,0 "₫"
+		displayFolder: Thương mại
+		lineageTag: cbe32f95-5e10-5454-b4db-2b1a301ea7e4
+
+	measure 'Cancel Rate %' = DIVIDE(CALCULATE(COUNTROWS(fct_order), fct_order[is_cancelled] = TRUE()), COUNTROWS(fct_order))
+		formatString: 0.0%
+		displayFolder: Thương mại
+		lineageTag: 4c3cd8f4-a9a4-53bc-9e67-95bd11abc6d4
+
+	measure Units = CALCULATE(SUM(fct_order[units]), fct_order[is_cancelled] = FALSE())
+		formatString: #,0
+		displayFolder: Thương mại
+		lineageTag: 6411a57c-e604-5041-bc62-7f7f00e5fe67
+
+	measure 'Orders LY' = CALCULATE([Orders], SAMEPERIODLASTYEAR(dim_date[date]))
+		formatString: #,0
+		displayFolder: Thương mại
+		lineageTag: 3e6ff749-66ac-5f4f-85aa-366d15b1277a
+
+	measure 'GMV LY' = CALCULATE([GMV], SAMEPERIODLASTYEAR(dim_date[date]))
+		formatString: #,0 "₫"
+		displayFolder: Thương mại
+		lineageTag: 90734d63-9b08-52e4-9ead-195e95039c82
+
+	measure 'GMV YoY %' = VAR ly = [GMV LY] RETURN DIVIDE([GMV] - ly, ly)
+		formatString: 0.0%
+		displayFolder: Thương mại
+		lineageTag: 5ed9ab1f-2f8b-561a-b07c-67498307508f
+
+	measure 'GMV MTD' = TOTALMTD([GMV], dim_date[date])
+		formatString: #,0 "₫"
+		displayFolder: Thương mại
+		lineageTag: 93981b6a-1a0a-5f35-adc0-a0f8769fb39e
+
+	measure 'GMV YTD' = TOTALYTD([GMV], dim_date[date])
+		formatString: #,0 "₫"
+		displayFolder: Thương mại
+		lineageTag: dba43ec6-6395-5a72-9481-d9a1df3c1250
+
+	measure 'COD Share %' = DIVIDE(CALCULATE([Orders], fct_order[payment_method] = "cod"), [Orders])
+		formatString: 0.0%
+		displayFolder: Thương mại
+		lineageTag: 5ce24eab-ff7c-5d5d-982b-c6b5d03135cb
+
+	measure 'Express Share %' = DIVIDE(CALCULATE([Orders], fct_order[service_level] = "express"), [Orders])
+		formatString: 0.0%
+		displayFolder: Thương mại
+		lineageTag: 2fd2adfc-947f-5329-ab7f-b6bfde89971a
+
+	measure 'Return Rate %' = DIVIDE(CALCULATE([Orders], fct_order[is_returned] = TRUE()), [Orders])
+		formatString: 0.0%
+		displayFolder: Thương mại
+		lineageTag: bfa75fd0-fd80-5ebc-a62d-7d35efd7e677
+
+	measure 'Cumulative GMV %' =
+			VAR cur = [GMV]
+			VAR tbl = ADDCOLUMNS(ALLSELECTED(dim_product[sku]), "@g", [GMV])
+			VAR rk = RANKX(tbl, [@g], cur, DESC, Dense)
+			VAR cum = SUMX(FILTER(tbl, RANKX(tbl, [@g], [@g], DESC, Dense) <= rk), [@g])
+			RETURN DIVIDE(cum, SUMX(tbl, [@g]))
+		formatString: 0.0%
+		displayFolder: Thương mại
+		lineageTag: 83c7cc65-6001-5027-a8f7-5a83a5309b42
+
+	measure 'SKU GMV Rank' = RANKX(ALLSELECTED(dim_product[sku]), [GMV], , DESC, Dense)
+		formatString: #,0
+		displayFolder: Thương mại
+		lineageTag: 6f5d07b4-024f-5ef0-a018-661db3cf9e58
+
+	measure 'OTD %' = DIVIDE(CALCULATE(COUNTROWS(fct_parcel), fct_parcel[is_on_time] = TRUE()), CALCULATE(COUNTROWS(fct_parcel), fct_parcel[parcel_status] = "delivered"))
+		formatString: 0.0%
+		displayFolder: Giao hàng
+		lineageTag: 540e0436-aad8-5b4e-82dc-0693a600d254
+
+	measure 'OTD % LY' = CALCULATE([OTD %], SAMEPERIODLASTYEAR(dim_date[date]))
+		formatString: 0.0%
+		displayFolder: Giao hàng
+		lineageTag: 87f9e47c-a995-53a1-8957-b0e289bfa649
+
+	measure 'OTD % by Delivery Date' = CALCULATE([OTD %], USERELATIONSHIP(fct_parcel[delivered_date], dim_date[date]))
+		formatString: 0.0%
+		displayFolder: Giao hàng
+		lineageTag: ff4daf69-70d3-5de5-b439-b8d6a09b1ba5
+
+	measure 'OTD % by Dest Province' = CALCULATE([OTD %], USERELATIONSHIP(fct_parcel[dest_province_code], dim_province[province_code]), CROSSFILTER(fct_parcel[order_id], fct_order[order_id], None))
+		formatString: 0.0%
+		displayFolder: Giao hàng
+		lineageTag: 07b1ea3f-76a7-5f96-8150-e82a7de41567
+
+	measure 'Delivered Parcels' = CALCULATE(COUNTROWS(fct_parcel), fct_parcel[parcel_status] = "delivered")
+		formatString: #,0
+		displayFolder: Giao hàng
+		lineageTag: 8be5a39e-2229-50e2-b5ae-00d61605320d
+
+	measure 'Avg Last Mile Hours' = CALCULATE(AVERAGE(fct_parcel[last_mile_hours]), fct_parcel[parcel_status] = "delivered")
+		formatString: 0.0
+		displayFolder: Giao hàng
+		lineageTag: eb47cc36-9369-50ac-a22e-78e5f2ba133d
+
+	measure 'Late Parcels' = CALCULATE(COUNTROWS(fct_parcel), fct_parcel[is_on_time] = FALSE())
+		formatString: #,0
+		displayFolder: Giao hàng
+		lineageTag: 040bf61c-94c3-5c3e-afa4-deb6ab4a9d9e
+
+	measure 'Failed Delivery %' = DIVIDE(CALCULATE(COUNTROWS(fct_parcel), fct_parcel[parcel_status] IN {"failed", "returned_to_sender"}), CALCULATE(COUNTROWS(fct_parcel), fct_parcel[parcel_status] IN {"delivered", "failed", "returned_to_sender"}))
+		formatString: 0.0%
+		displayFolder: Giao hàng
+		lineageTag: 8eb76d11-fd9b-5d31-be96-4f30149141ec
+
+	measure 'OTD Weekly Parcels' = [Delivered Parcels]
+		formatString: #,0
+		displayFolder: Giao hàng
+		lineageTag: bc88b5d8-0fd9-56d8-8c26-635ae68dc1c3
+
+	measure 'OTD Center Line' = CALCULATE([OTD %], ALLSELECTED(dim_date))
+		formatString: 0.0%
+		displayFolder: Giao hàng
+		lineageTag: c4526490-66d3-5f5f-aaed-7e22501f9d55
+
+	measure 'OTD UCL' = VAR p = [OTD Center Line] VAR n = [Delivered Parcels] RETURN IF(n > 0, MIN(1, p + 3 * SQRT(p * (1 - p) / n)))
+		formatString: 0.0%
+		displayFolder: Giao hàng
+		lineageTag: 1876e297-cccd-5710-a25e-094664ac6466
+
+	measure 'OTD LCL' = VAR p = [OTD Center Line] VAR n = [Delivered Parcels] RETURN IF(n > 0, MAX(0, p - 3 * SQRT(p * (1 - p) / n)))
+		formatString: 0.0%
+		displayFolder: Giao hàng
+		lineageTag: 23f8fa82-3510-5320-a5e1-4beac0392385
+
+	measure 'Avg Rating' = AVERAGE(fct_review[rating])
+		formatString: 0.00
+		displayFolder: Khách hàng
+		lineageTag: 365e4f4a-5388-544d-957c-da1c39658d5a
+
+	measure 'Low Rating Share %' = DIVIDE(CALCULATE(COUNTROWS(fct_review), fct_review[rating] <= 2), COUNTROWS(fct_review))
+		formatString: 0.0%
+		displayFolder: Khách hàng
+		lineageTag: f381d7e0-a55e-5483-9b28-4b2d56fd2fde
+
+	measure 'Retention Rate' = DIVIDE(SUM(agg_cohort_retention[active_customers]), SUM(agg_cohort_retention[cohort_size]))
+		formatString: 0.0%
+		displayFolder: Khách hàng
+		lineageTag: b755841f-d77d-557b-8278-3e24f8b06a8b
+
+	measure 'Customers Active 90D' = CALCULATE(DISTINCTCOUNT(fct_order[customer_id]), DATESINPERIOD(dim_date[date], MAX(dim_date[date]), -90, DAY))
+		formatString: #,0
+		displayFolder: Khách hàng
+		lineageTag: 5d318403-36df-5b90-b56b-c0c6daaf37e8
+
+	measure 'Churn Prob Avg' = AVERAGE(analytics_customer_scores[churn_prob_180d])
+		formatString: 0.0%
+		displayFolder: Khách hàng
+		lineageTag: 692c3ee7-c599-5634-85a8-4ee1af2ebfd9
+
+	measure 'CLV 12M' = SUM(analytics_customer_scores[clv_12m_vnd])
+		formatString: #,0 "₫"
+		displayFolder: Khách hàng
+		lineageTag: 8bfff6b9-8e09-5b96-8262-03f5732161c5
+
+	measure 'Session Conversion %' = DIVIDE(SUM(fct_funnel_daily[orders_placed]), SUM(fct_funnel_daily[sessions]))
+		formatString: 0.00%
+		displayFolder: Phễu
+		lineageTag: a7b7af92-9d09-53c9-b87a-04d6635a1436
+
+	measure 'Cart Rate %' = DIVIDE(SUM(fct_funnel_daily[add_to_cart]), SUM(fct_funnel_daily[product_views]))
+		formatString: 0.0%
+		displayFolder: Phễu
+		lineageTag: a7038299-b936-5890-9017-beb2aa6fa73d
+
+	measure 'Checkout Rate %' = DIVIDE(SUM(fct_funnel_daily[checkout_start]), SUM(fct_funnel_daily[add_to_cart]))
+		formatString: 0.0%
+		displayFolder: Phễu
+		lineageTag: b4c5f202-c071-54be-842f-dc24e7282a9c
+
+	measure 'Stockout View Share %' = DIVIDE(SUM(fct_funnel_daily[stockout_views]), SUM(fct_funnel_daily[product_views]))
+		formatString: 0.0%
+		displayFolder: Phễu
+		lineageTag: b0f87f73-c890-5ad2-9cf8-67ae78a842c0
+
+	measure 'Stockout Rate %' = DIVIDE(CALCULATE(COUNTROWS(fct_inventory_daily), fct_inventory_daily[is_stockout] = TRUE()), COUNTROWS(fct_inventory_daily))
+		formatString: 0.0%
+		displayFolder: Tồn kho
+		lineageTag: 8400c822-293a-5bed-8490-55ae4e3cc3e3
+
+	measure 'Days of Cover' = AVERAGE(fct_inventory_daily[days_of_cover])
+		formatString: 0.0
+		displayFolder: Tồn kho
+		lineageTag: bd361e8e-e12c-574a-a970-bd7fa8de9063
+
+	measure 'Safety Stock Units' = SUM(analytics_safety_stock[safety_stock_units])
+		formatString: #,0
+		displayFolder: Tồn kho
+		lineageTag: b55ef06a-480a-57d0-b4c7-65d2f8c22633
+
+	measure 'Reorder Point Gap' = SUM(analytics_safety_stock[reorder_point_units]) - SUM(analytics_safety_stock[current_reorder_point_units])
+		formatString: #,0
+		displayFolder: Tồn kho
+		lineageTag: ae74ca7b-1c88-5fea-bab4-4aef84bf29a3
+
+	measure 'Inbound Ocean Transit Days' = CALCULATE(AVERAGE(fct_inbound_shipment[ocean_transit_days]), fct_inbound_shipment[mode] <> "truck")
+		formatString: 0.0
+		displayFolder: Nhập khẩu
+		lineageTag: 652b46f5-0f97-5ac3-a1bd-4a26f399b449
+
+	measure 'Inbound Transit by Arrival' = CALCULATE([Inbound Ocean Transit Days], USERELATIONSHIP(fct_inbound_shipment[ata_port], dim_date[date]))
+		formatString: 0.0
+		displayFolder: Nhập khẩu
+		lineageTag: 3f64be56-afee-599e-951b-c2620e233339
+
+	measure 'ETA Delay Days' = AVERAGE(fct_inbound_shipment[eta_delay_days])
+		formatString: 0.0
+		displayFolder: Nhập khẩu
+		lineageTag: cf3482be-fc7d-5357-8a29-8401879c3964
+
+	measure 'Avg Port Dwell Days' = AVERAGE(fct_inbound_shipment[port_dwell_days])
+		formatString: 0.0
+		displayFolder: Nhập khẩu
+		lineageTag: ff06b12e-4a56-5925-adef-84116bb5b680
+
+	measure 'Freight Cost per TEU' = DIVIDE(SUM(fct_inbound_shipment[freight_cost_usd]), SUM(fct_inbound_shipment[teu]))
+		formatString: "$"#,0
+		displayFolder: Nhập khẩu
+		lineageTag: 9821cd7a-6ca0-5c64-8fcb-0395b300db46
+
+	measure 'Diversion-era Transit Delta' = CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = TRUE()) - CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = FALSE())
+		formatString: 0.0
+		displayFolder: Nhập khẩu
+		lineageTag: 4d0c3ca9-d9d8-5355-a7ba-99aca76fad52
+
+	measure 'Chokepoint Transits vs 2023 %' = AVERAGE(fct_chokepoint_daily[pct_vs_2023_baseline])
+		formatString: 0.0%
+		displayFolder: Vĩ mô
+		lineageTag: b4e82ea8-9bd3-5915-b745-ed3e50c2f55f
+
+	measure 'Chokepoint Transits' = SUM(fct_chokepoint_daily[n_total])
+		formatString: #,0
+		displayFolder: Vĩ mô
+		lineageTag: 7aa2a129-8209-54a9-ad65-a429dddd67a7
+
+	measure 'Port Calls 7D' = AVERAGE(fct_port_daily[portcalls_7d_avg])
+		formatString: 0.0
+		displayFolder: Vĩ mô
+		lineageTag: cf2241a3-1ed7-5f1a-b21b-3929b2a7a251
+
+	measure GSCPI = AVERAGE(fct_gscpi_monthly[gscpi])
+		formatString: 0.00
+		displayFolder: Vĩ mô
+		lineageTag: 3c1fe7e0-e907-52b2-963b-2986d3398c20
+
+	measure 'Heavy Rain Days' = CALCULATE(COUNTROWS(fct_weather_daily), fct_weather_daily[is_heavy_rain] = TRUE())
+		formatString: #,0
+		displayFolder: Vĩ mô
+		lineageTag: d943d5d5-0290-5b24-8c10-6a0697a9bcb7
+
+	measure 'Contribution Margin' = SUM(fct_order[contribution_margin_vnd])
+		formatString: #,0 "₫"
+		displayFolder: Chi phí
+		lineageTag: 50cc7479-cbf3-5126-83b5-fee6a2aa00ed
+
+	measure 'Net Revenue' = SUM(fct_order[net_revenue_vnd])
+		formatString: #,0 "₫"
+		displayFolder: Chi phí
+		lineageTag: 39659041-6615-596c-9977-50e1b5dd77c3
+
+	measure 'Margin %' = DIVIDE([Contribution Margin], [Net Revenue])
+		formatString: 0.0%
+		displayFolder: Chi phí
+		lineageTag: 7a401fe1-fcfe-5d06-8a01-1e13518e2d3a
+
+	measure 'Cost to Serve per Order' = DIVIDE(CALCULATE(SUM(fct_order[cost_to_serve_vnd]), fct_order[is_cancelled] = FALSE()), [Orders])
+		formatString: #,0 "₫"
+		displayFolder: Chi phí
+		lineageTag: 61b7d432-8009-557b-ab67-ef8968d91a22
+
+	measure 'Last Mile Cost per Order' = DIVIDE(CALCULATE(SUM(fct_order[last_mile_cost_vnd]), fct_order[is_cancelled] = FALSE()), [Orders])
+		formatString: #,0 "₫"
+		displayFolder: Chi phí
+		lineageTag: 9ba44cf6-cff7-5698-b2e2-0721e7e7840d
+
+	measure 'Loss-making Orders %' = DIVIDE(CALCULATE([Orders], fct_order[contribution_margin_vnd] < 0), [Orders])
+		formatString: 0.0%
+		displayFolder: Chi phí
+		lineageTag: 02133ec3-5515-59a4-92f0-8722461ba0d1
+
+	measure 'LP Cost Current' = CALCULATE(SUMX(analytics_lp_allocation, analytics_lp_allocation[parcels_per_day] * analytics_lp_allocation[cost_per_parcel_vnd]), analytics_lp_allocation[scenario] = "current")
+		formatString: #,0 "₫"
+		displayFolder: Chi phí
+		lineageTag: 73a1de11-a80e-5b81-b41e-2ceb488e3d57
+
+	measure 'LP Cost Optimized' = CALCULATE(SUMX(analytics_lp_allocation, analytics_lp_allocation[parcels_per_day] * analytics_lp_allocation[cost_per_parcel_vnd]), analytics_lp_allocation[scenario] = "optimized")
+		formatString: #,0 "₫"
+		displayFolder: Chi phí
+		lineageTag: 14de255c-31c2-5479-8841-3af508a04b51
+
+	measure 'Optimized Cost Saving %' = DIVIDE([LP Cost Current] - [LP Cost Optimized], [LP Cost Current])
+		formatString: 0.0%
+		displayFolder: Chi phí
+		lineageTag: a63d8874-ae0c-534a-bc09-ddaf3ca60ad3
+
+	measure 'Revenue at Risk P50' = CALCULATE(SUM(analytics_scenario_results[p50]), analytics_scenario_results[metric] = "revenue_at_risk_vnd")
+		formatString: #,0 "₫"
+		displayFolder: Kịch bản
+		lineageTag: d2610a3f-649d-5f5c-a8da-b551c6638483
+
+	measure 'Revenue at Risk P95' = CALCULATE(SUM(analytics_scenario_results[p95]), analytics_scenario_results[metric] = "revenue_at_risk_vnd")
+		formatString: #,0 "₫"
+		displayFolder: Kịch bản
+		lineageTag: 6f5a19ee-bdec-55f8-8007-1985d686bfcf
+
+	measure 'Daily GMV Avg' = AVERAGEX(VALUES(dim_date[date]), [GMV])
+		formatString: #,0 "₫"
+		displayFolder: Kịch bản
+		lineageTag: 35a277ee-2114-5394-952c-15022b76f79e
+
+	measure 'Scenario Revenue Impact' =
+			VAR months = [Diversion Months Value]
+			VAR sens = [Stockout Sensitivity Value]
+			RETURN -[Daily GMV Avg] * 30 * months * sens * (1 + [Freight Increase Value])
+		formatString: #,0 "₫"
+		displayFolder: Kịch bản
+		lineageTag: 083e074e-3744-5b25-ab20-f25d57f81373
+
+	measure 'Forecast P10' = SUM(analytics_forecast[yhat_p10])
+		formatString: #,0
+		displayFolder: Dự báo
+		lineageTag: a532dda2-0088-52c3-ba22-24110518d15f
+
+	measure 'Forecast P50' = SUM(analytics_forecast[yhat_p50])
+		formatString: #,0
+		displayFolder: Dự báo
+		lineageTag: 7bf06795-de88-5257-a682-d1b0872aff76
+
+	measure 'Forecast P90' = SUM(analytics_forecast[yhat_p90])
+		formatString: #,0
+		displayFolder: Dự báo
+		lineageTag: dbe1b69f-e186-552b-88e2-7fb57bf4c48f
+
+	measure 'Forecast Actual' = SUM(analytics_forecast[actual])
+		formatString: #,0
+		displayFolder: Dự báo
+		lineageTag: 3d809170-9387-5394-bbc6-b59c8b2193f0
+
+	measure 'Happy Path Share' = CALCULATE(SUM(analytics_process_variants[case_share]), analytics_process_variants[is_happy_path] = TRUE())
+		formatString: 0.0%
+		displayFolder: Quy trình
+		lineageTag: b751842e-ba87-5da4-810a-e6333ae040d1
+
+	measure 'Data As Of' = MAX(fct_order[order_ts_local])
+		formatString: dd/mm/yyyy hh:nn
+		displayFolder: Chất lượng dữ liệu
+		lineageTag: 57df8b8b-a606-53e4-980b-90a4ad76caab
+
+	measure 'Rows Quarantined' = CALCULATE(COUNTROWS(dq_issue_log), dq_issue_log[action] = "quarantined")
+		formatString: #,0
+		displayFolder: Chất lượng dữ liệu
+		lineageTag: 0b2d4923-1be2-5417-82e5-e0ec0a6beba5
+
+	measure 'DQ Issues' = COUNTROWS(dq_issue_log)
+		formatString: #,0
+		displayFolder: Chất lượng dữ liệu
+		lineageTag: 748edb6f-4aec-535a-a6f5-ee767373187f
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: 3bba5059-132b-5fbe-bede-bf0fcb124963
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Dummy]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("Dummy", BLANK())
+

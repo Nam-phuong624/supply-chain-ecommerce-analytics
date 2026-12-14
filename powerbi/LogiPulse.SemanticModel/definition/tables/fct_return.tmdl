@@ -1,0 +1,90 @@
+table fct_return
+	lineageTag: 02918708-0087-565c-834e-3dfc8d9903ad
+
+	column return_id
+		dataType: string
+		isHidden
+		lineageTag: 9e98f69d-9758-5b36-ab89-0f4462f5298f
+		summarizeBy: none
+		sourceColumn: return_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 1c05461b-6e4d-5282-a74b-e5750b0990cb
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku
+		dataType: string
+		isHidden
+		lineageTag: 87ac78d6-d7e1-5861-94d9-8f8f963933c9
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column qty
+		dataType: int64
+		lineageTag: d0b0879d-008d-5ee5-9975-81f0c8d35be7
+		summarizeBy: sum
+		sourceColumn: qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column return_reason
+		dataType: string
+		lineageTag: ac89d1d7-571e-5411-8d7e-df6c32f7400e
+		summarizeBy: none
+		sourceColumn: return_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column requested_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: f6dd7c2e-c6b2-5fd9-92d7-71a681706dd7
+		summarizeBy: none
+		sourceColumn: requested_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column received_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: e1461e3e-0e0c-52e8-bd33-aae832edc576
+		summarizeBy: none
+		sourceColumn: received_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column refund_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: d00f17b1-55f1-5724-88eb-128041f3163a
+		summarizeBy: sum
+		sourceColumn: refund_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column return_status
+		dataType: string
+		lineageTag: 1b68ed70-196c-5cba-a9d0-edcd4c4ed3a8
+		summarizeBy: none
+		sourceColumn: return_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_return = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("fct_return"),
+				    Selected = Table.SelectColumns(Source, {"return_id", "order_id", "sku", "qty", "return_reason", "requested_date", "received_date", "refund_vnd", "return_status"})
+				in
+				    Selected
+

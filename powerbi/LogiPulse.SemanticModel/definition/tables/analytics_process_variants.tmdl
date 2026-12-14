@@ -1,0 +1,71 @@
+table analytics_process_variants
+	lineageTag: 342319ed-22b5-589d-8ca2-21a89bccaeb9
+
+	column variant_id
+		dataType: string
+		lineageTag: 5e72ff5c-53a4-5d08-a3bb-c6980d7f09a3
+		summarizeBy: none
+		sourceColumn: variant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column variant_path
+		dataType: string
+		lineageTag: ed2d870d-0261-5796-bd77-3a3f862821c3
+		summarizeBy: none
+		sourceColumn: variant_path
+
+		annotation SummarizationSetBy = Automatic
+
+	column cases
+		dataType: int64
+		lineageTag: 2e6fcd67-3b63-5bef-99b5-450b8c13efb1
+		summarizeBy: sum
+		sourceColumn: cases
+
+		annotation SummarizationSetBy = Automatic
+
+	column case_share
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 4f1c5f74-2451-5c17-b1d6-857d95ceb5b9
+		summarizeBy: sum
+		sourceColumn: case_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column median_hours
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a886f1e5-2346-598a-94a4-9f10350b26bf
+		summarizeBy: sum
+		sourceColumn: median_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column p90_hours
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8af0d416-db1f-5706-9e16-eb0812597eed
+		summarizeBy: sum
+		sourceColumn: p90_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_happy_path
+		dataType: boolean
+		lineageTag: dbe6ea1c-89d6-5fbe-ba9e-3540ef2817cb
+		summarizeBy: none
+		sourceColumn: is_happy_path
+
+		annotation SummarizationSetBy = Automatic
+
+	partition analytics_process_variants = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("analytics_process_variants"),
+				    Selected = Table.SelectColumns(Source, {"variant_id", "variant_path", "cases", "case_share", "median_hours", "p90_hours", "is_happy_path"})
+				in
+				    Selected
+

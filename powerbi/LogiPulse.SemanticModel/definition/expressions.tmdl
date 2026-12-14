@@ -1,0 +1,16 @@
+expression DataRoot = "C:\LogiPulse\exports\powerbi\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1b8d301b-6b8c-540b-b4fb-d027375f7d0e
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+expression fnLoad =
+		(name as text) as table =>
+		    if Text.StartsWith(DataRoot, "http")
+		    then Parquet.Document(Web.Contents(DataRoot, [RelativePath = name & ".parquet"]))
+		    else Parquet.Document(File.Contents(DataRoot & name & ".parquet"))
+	lineageTag: 336b8db3-ea1c-509e-94ca-a35d5407b286
+	queryGroup: Functions
+
+	annotation PBI_ResultType = Function
+

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "p01_executive",
+    "p02_disruption",
+    "p03_inbound",
+    "p04_inventory",
+    "p05_lastmile",
+    "p06_customer",
+    "p07_rootcause",
+    "p08_cost",
+    "p09_forecast",
+    "p10_dq",
+    "p11_province_drill",
+    "p12_map_tooltip"
+  ],
+  "activePageName": "p01_executive"
+}

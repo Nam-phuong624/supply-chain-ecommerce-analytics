@@ -1,0 +1,71 @@
+table analytics_lp_allocation
+	lineageTag: cfbcb5f3-1ffb-5715-ab6c-26389f7c9fbd
+
+	column scenario
+		dataType: string
+		lineageTag: db90dc0b-c04a-5707-b764-9e0b01e4fc13
+		summarizeBy: none
+		sourceColumn: scenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column province_code
+		dataType: string
+		lineageTag: 7a8efca7-e4e6-55ef-aa93-bed43f9f8295
+		summarizeBy: none
+		sourceColumn: province_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 5e1432a9-64a7-569b-afad-cb0a6d37beba
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column carrier_code
+		dataType: string
+		lineageTag: aa357532-fbd2-5b48-8492-eb6e29516ae8
+		summarizeBy: none
+		sourceColumn: carrier_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column parcels_per_day
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2379a7a3-be56-5df5-8c39-48a0fcb866b6
+		summarizeBy: sum
+		sourceColumn: parcels_per_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_per_parcel_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 6abb8fad-13bc-5371-9fb1-b66f00f9ae3d
+		summarizeBy: sum
+		sourceColumn: cost_per_parcel_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected_otd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: aa9ccf82-bf5e-5ba2-9dbd-8bc2146f21b3
+		summarizeBy: sum
+		sourceColumn: expected_otd
+
+		annotation SummarizationSetBy = Automatic
+
+	partition analytics_lp_allocation = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("analytics_lp_allocation"),
+				    Selected = Table.SelectColumns(Source, {"scenario", "province_code", "warehouse_id", "carrier_code", "parcels_per_day", "cost_per_parcel_vnd", "expected_otd"})
+				in
+				    Selected
+

@@ -1,0 +1,120 @@
+table dim_product
+	lineageTag: d0f5406a-64b9-5e5c-b239-114b4c6c52bf
+
+	column sku
+		dataType: string
+		lineageTag: 3138a4e3-aefc-50c4-890f-78d25dab9c1b
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 4a3d713f-d10d-5aa9-9d90-558014beccc8
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 8bc7a466-6cac-5621-8f2e-2c06b1f61114
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column subcategory
+		dataType: string
+		lineageTag: a8d07cee-ba73-5227-83da-eb62875dd9d9
+		summarizeBy: none
+		sourceColumn: subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: c79bea0a-ecb8-5c42-93d2-88f1f8cafb12
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_id
+		dataType: string
+		lineageTag: 0e48199a-3cfa-5cc6-97c8-c712a7b6aa0a
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column origin_country
+		dataType: string
+		lineageTag: 71118e5b-8e87-52ce-a04f-e803de8294b8
+		summarizeBy: none
+		sourceColumn: origin_country
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_cost_usd
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 6edc2644-79fc-5cd4-9039-a40bae356a37
+		summarizeBy: sum
+		sourceColumn: unit_cost_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column list_price_vnd
+		dataType: double
+		formatString: #,0 "₫"
+		lineageTag: 950a0118-cfe8-5d00-ab8f-4bef395a9817
+		summarizeBy: sum
+		sourceColumn: list_price_vnd
+
+		annotation SummarizationSetBy = Automatic
+
+	column weight_kg
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ccffc57b-feef-527f-9555-5f6dd8f28f23
+		summarizeBy: sum
+		sourceColumn: weight_kg
+
+		annotation SummarizationSetBy = Automatic
+
+	column volume_cm3
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7953059c-c50d-53fc-9bd9-8e1cf70270bb
+		summarizeBy: sum
+		sourceColumn: volume_cm3
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_fragile
+		dataType: boolean
+		lineageTag: c19fc3df-0341-5c9c-a785-1bb9395c5092
+		summarizeBy: none
+		sourceColumn: is_fragile
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_bulky
+		dataType: boolean
+		lineageTag: 3b9fb49a-e42b-53e2-a210-56b08aef7fab
+		summarizeBy: none
+		sourceColumn: is_bulky
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dim_product"),
+				    Selected = Table.SelectColumns(Source, {"sku", "product_name", "category", "subcategory", "brand", "supplier_id", "origin_country", "unit_cost_usd", "list_price_vnd", "weight_kg", "volume_cm3", "is_fragile", "is_bulky"})
+				in
+				    Selected
+

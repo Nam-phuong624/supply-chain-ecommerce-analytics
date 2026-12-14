@@ -1,0 +1,95 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p06_customer_v07",
+  "position": {
+    "x": 640,
+    "y": 120,
+    "z": 0,
+    "width": 620,
+    "height": 300
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "agg_cohort_retention"
+                    }
+                  },
+                  "Property": "months_since_first"
+                }
+              },
+              "queryRef": "agg_cohort_retention.months_since_first",
+              "nativeQueryRef": "months_since_first"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Retention Rate"
+                }
+              },
+              "queryRef": "_Measures.Retention Rate",
+              "nativeQueryRef": "Retention Rate"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "agg_cohort_retention"
+                    }
+                  },
+                  "Property": "cohort_group"
+                }
+              },
+              "queryRef": "agg_cohort_retention.cohort_group",
+              "nativeQueryRef": "cohort_group"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Retention: đơn đầu trễ vs đúng hạn'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

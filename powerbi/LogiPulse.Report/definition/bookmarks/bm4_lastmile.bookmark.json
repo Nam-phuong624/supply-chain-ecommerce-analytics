@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.0.0/schema.json",
+  "displayName": "4. Giao trễ",
+  "name": "bm4_lastmile",
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "p05_lastmile",
+    "sections": {
+      "p05_lastmile": {}
+    }
+  },
+  "options": {
+    "targetVisualNames": []
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p07_rootcause_v02",
+  "position": {
+    "x": 640,
+    "y": 10,
+    "z": 0,
+    "width": 620,
+    "height": 330
+  },
+  "visual": {
+    "visualType": "keyDriversVisual",
+    "query": {
+      "queryState": {
+        "Target": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_review"
+                    }
+                  },
+                  "Property": "rating"
+                }
+              },
+              "queryRef": "fct_review.rating",
+              "nativeQueryRef": "rating"
+            }
+          ]
+        },
+        "Explanatory": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_review"
+                    }
+                  },
+                  "Property": "is_late_order"
+                }
+              },
+              "queryRef": "fct_review.is_late_order",
+              "nativeQueryRef": "is_late_order"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_review"
+                    }
+                  },
+                  "Property": "is_damaged_order"
+                }
+              },
+              "queryRef": "fct_review.is_damaged_order",
+              "nativeQueryRef": "is_damaged_order"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Key Influencers: rating thấp (tương quan ≠ nhân quả, xem DiD/RDD)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

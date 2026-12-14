@@ -1,0 +1,70 @@
+table dq_issue_log
+	lineageTag: 2ab81c70-1667-5c48-b7f2-635c1f3a7ba3
+
+	column issue_id
+		dataType: string
+		isHidden
+		lineageTag: 80b8065d-ab81-5bc1-b768-ce3cbe18211f
+		summarizeBy: none
+		sourceColumn: issue_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_table
+		dataType: string
+		lineageTag: 15d46300-c98d-596e-aef3-2b548b3dba18
+		summarizeBy: none
+		sourceColumn: source_table
+
+		annotation SummarizationSetBy = Automatic
+
+	column record_key
+		dataType: string
+		lineageTag: 51a90766-158d-5bfd-91f0-b27cb97313bd
+		summarizeBy: none
+		sourceColumn: record_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column defect_type
+		dataType: string
+		lineageTag: 3a177e34-691e-58f4-8a2c-dc81536e25cf
+		summarizeBy: none
+		sourceColumn: defect_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column column_name
+		dataType: string
+		lineageTag: eaaa7ce1-51e7-587c-b56e-7a6b4e59af2a
+		summarizeBy: none
+		sourceColumn: column_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column action
+		dataType: string
+		lineageTag: a7683874-33c2-52f3-ac91-32b74ff04bcc
+		summarizeBy: none
+		sourceColumn: action
+
+		annotation SummarizationSetBy = Automatic
+
+	column detected_at
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 3a6c7a15-e048-5ea1-ac44-2369ca2137e4
+		summarizeBy: none
+		sourceColumn: detected_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dq_issue_log = m
+		mode: import
+		source =
+				let
+				    Source = fnLoad("dq_issue_log"),
+				    Selected = Table.SelectColumns(Source, {"issue_id", "source_table", "record_key", "defect_type", "column_name", "action", "detected_at"})
+				in
+				    Selected
+
