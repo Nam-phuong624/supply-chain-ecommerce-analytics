@@ -25,3 +25,4 @@ powerbi/**/.pbi/cache.abf
 build/
 .ruff_cache/
 .pytest_cache/
+dbt/.user.yml

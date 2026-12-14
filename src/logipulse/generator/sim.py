@@ -183,10 +183,12 @@ class Sim:
         self.bootstrap_pipeline(d0)
         for sid in sorted(self.touched["ships"]):
             if sid in self.S["ships"]:
-                self.w.add("inbound_shipments", dict(self.S["ships"][sid]["rec"]), d0)
+                sh = self.S["ships"][sid]
+                self.emit_changed("inbound_shipments", sh, sh["rec"], d0)
         for pid in sorted(self.touched["pos"]):
             if pid in self.S["pos"]:
-                self.w.add("purchase_orders", dict(self.S["pos"][pid]["rec"]), d0)
+                po = self.S["pos"][pid]
+                self.emit_changed("purchase_orders", po, po["rec"], d0)
         self.manifest(self.day_mf, d0)
         self.day_mf = []
 
@@ -1080,7 +1082,7 @@ class Sim:
             inv["inbound_open"][wi, k] += q
         self.S["pos"][po_id] = {"rec": rec, "lines": pl, "sku_idx": [k for k, _ in lines], "s": s, "wi": wi,
                                 "np": 1}
-        self.w.add("purchase_orders", dict(rec), batch)
+        self.emit_changed("purchase_orders", self.S["pos"][po_id], rec, batch)
         for r in pl:
             self.w.add("po_lines", dict(r), batch)
         self.sched(ready, "po_ready", po_id)
@@ -1308,26 +1310,38 @@ class Sim:
                     "shipped_qty": int(self.shipped_today[wi, k]), "backorder_qty": int(inv["backorder"][wi, k]),
                 }, d)
 
+    def emit_changed(self, table: str, holder: dict, rec: dict, d: dt.date) -> bool:
+        """Ghi một phiên bản CDC chỉ khi nội dung bản ghi đổi so với lần ghi trước (tránh bản sao giả)."""
+        sig = tuple(rec.values())
+        k = "_sig_" + table
+        if holder.get(k) == sig:
+            return False
+        holder[k] = sig
+        self.w.add(table, dict(rec), d)
+        return True
+
     def emit_cdc(self, d: dt.date) -> None:
         for oid in sorted(self.touched["orders"]):
             o = self.S["orders"][oid]
             rec = dict(o["rec"])
-            self.w.add("orders", rec, d)
+            self.emit_changed("orders", o, rec, d)
             if o.get("new"):
                 if self.hu("orders", oid, "duplicate") < self.defects["duplicate_record"]["rate"]:
                     self.w.add("orders", dict(rec), d)
                     self.day_mf.append(("orders", oid, "duplicate_record", None))
                 o["new"] = False
-            self.w.add("payments", dict(o["pay"]), d)
+            self.emit_changed("payments", o, o["pay"], d)
             if o.pop("parcel_touched", False):
-                self.w.add("parcels", dict(o["parcel"]), d)
+                self.emit_changed("parcels", o, o["parcel"], d)
                 if o["mf"]:
                     self.day_mf.extend(o["mf"])
                     o["mf"] = []
         for sid in sorted(self.touched["ships"]):
-            self.w.add("inbound_shipments", dict(self.S["ships"][sid]["rec"]), d)
+            sh = self.S["ships"][sid]
+            self.emit_changed("inbound_shipments", sh, sh["rec"], d)
         for pid in sorted(self.touched["pos"]):
-            self.w.add("purchase_orders", dict(self.S["pos"][pid]["rec"]), d)
+            po = self.S["pos"][pid]
+            self.emit_changed("purchase_orders", po, po["rec"], d)
         self.manifest(self.day_mf, d)
         self.day_mf = []
         # dọn thực thể đã kết thúc

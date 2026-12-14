@@ -153,8 +153,17 @@ def test_defect_manifest_keys_exist(run_a):
             where m.defect_type='duplicate_record' and m.source_table='orders'
               and m.record_key not in (select order_id from read_parquet('{g}/orders/**/*.parquet')
                                        group by order_id, updated_at having count(*) > 1)""").fetchone()[0]
-        con.close()
         assert bad == 0
+    con = duckdb.connect()
+    g = (run_a / "generated").as_posix()
+    # ngược lại: mọi nhóm bản ghi trùng y hệt trong orders đều phải nằm trong manifest (không có bản sao "giả")
+    extra = con.execute(f"""
+        select count(*) from (select order_id from read_parquet('{g}/orders/**/*.parquet') t
+                              group by order_id having count(*) > count(distinct t)) x
+        where order_id not in (select record_key from read_parquet('{g}/_defects/**/*.parquet')
+                               where defect_type='duplicate_record')""").fetchone()[0]
+    con.close()
+    assert extra == 0
     rates = dict(_q(run_a, "_defects", "select defect_type, count(*) from t group by 1"))
     assert rates.get("legacy_province_name", 0) > 0 and rates.get("province_alias_variant", 0) > 0
 
