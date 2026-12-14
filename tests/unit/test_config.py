@@ -35,9 +35,11 @@ def test_load_reference_accepts_name_with_or_without_suffix():
     assert config.load_reference("carriers").equals(config.load_reference("carriers.csv"))
 
 
-@pytest.mark.parametrize("name", ["raw", "generated", "marts", "analytics"])
-def test_every_contract_loads(name):
-    assert config.contract(name)["tables"]
+@pytest.mark.parametrize(("name", "key"), [
+    ("raw", "sources"), ("generated", "tables"), ("marts", "tables"), ("analytics", "tables"),
+])
+def test_every_contract_loads(name, key):
+    assert config.contract(name)[key]
 
 
 @pytest.mark.parametrize(("level", "env", "expected"), [
