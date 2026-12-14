@@ -9,11 +9,36 @@ Khủng hoảng Biển Đỏ buộc tàu đi vòng Mũi Hảo Vọng. Một nhà
 
 ## Công việc thực hiện
 
-- **Pipeline dữ liệu:** nạp tăng dần 3 nguồn API, có retry và cập nhật dữ liệu bị điều chỉnh; bộ sinh dữ liệu có seed cố định, phản ứng theo tín hiệu thật và cài sẵn 10 loại lỗi dữ liệu.
-- **Mô hình hóa và chất lượng:** 55 model dbt trên DuckDB (staging → marts hình sao), **279 dbt test**, nhật ký lỗi dữ liệu; phát hiện lỗi cài sẵn với precision/recall ≈ 1,0.
-- **Phân tích:** 15 notebook về nhân quả (DiD, RDD), khách hàng (cohort, churn, CLV, funnel), dự báo phân cấp, tồn kho (Monte Carlo), tối ưu phân bổ (quy hoạch tuyến tính), process mining.
-- **Trực quan hóa:** Power BI dạng mã nguồn (PBIP), 12 trang, star schema 37 quan hệ, hơn 90 measure DAX, what-if, drill-through.
-- **Kỹ thuật phần mềm:** **173 unit test**, CI trên GitHub Actions, workflow chạy hằng ngày (đã cấu hình), 11 cổng nghiệm thu tự động theo giai đoạn.
+### 1. Thu thập dữ liệu vĩ mô thật
+- Viết bộ nạp Python cho 3 nguồn: lượt tàu tại 9 eo biển và 12 cảng (IMF PortWatch, phân trang ArcGIS), GSCPI (NY Fed) và mưa/nhiệt độ cho 34 tỉnh (Open-Meteo).
+- Nạp tăng dần theo mốc dữ liệu đã có, kéo lại 7–30 ngày gần nhất để cập nhật số liệu bị điều chỉnh; ghi đè theo khóa (thực thể, ngày) vào Parquet.
+- Thử lại với thời gian chờ tăng dần; nguồn hỏng thì báo lỗi và dừng, không thay bằng số liệu bịa.
+
+### 2. Sinh dữ liệu vận hành giả lập
+- Mô phỏng từng ngày đơn hàng, giao hàng, tồn kho, nhập khẩu, phiên truy cập, đánh giá và trả hàng.
+- Gắn với tín hiệu thật: lượt tàu Bab el-Mandeb kích hoạt đi vòng, GSCPI đẩy cước biển, mưa làm chậm giao.
+- Cố định seed và lưu trạng thái để chạy tiếp từng ngày cho kết quả giống hệt chạy lại từ đầu; cài sẵn 10 loại lỗi (trùng bản ghi, sai múi giờ, tên tỉnh cũ, lẫn tiền tệ…).
+
+### 3. Làm sạch và mô hình hóa (dbt + DuckDB)
+- 55 model qua 3 tầng: staging (khử trùng, chuẩn hóa múi giờ, tiền tệ, địa danh), intermediate (chi phí đơn, cước phân bổ theo SKU) và marts hình sao.
+- Tách dòng không hợp lệ vào bảng cách ly, ghi mọi lỗi vào nhật ký chất lượng; phát hiện lỗi cài sẵn với precision/recall ≈ 1,0.
+- Định nghĩa schema bằng hợp đồng YAML, sinh tự động **279 dbt test** và từ điển dữ liệu từ đó.
+
+### 4. Phân tích (15 notebook, chạy tự động bằng papermill)
+- **Nhân quả:** phát hiện điểm gãy (PELT, STL); DiD có hiệu ứng cố định theo tuyến và tháng, kiểm tra bằng event study và placebo; RDD tại mốc cutoff 16:00 kèm kiểm định McCrary tự cài.
+- **Khách hàng:** cohort retention; churn (Kaplan-Meier, Cox, LightGBM chia theo thời gian); CLV BG/NBD + Gamma-Gamma tự cài bằng SciPy; phễu có phân tầng Mantel-Haenszel; phân khúc K-means.
+- **Dự báo:** GLM Poisson có lịch chiến dịch, hòa hợp phân cấp toàn quốc → kho → ngành, khoảng P10–P90, backtest trượt gốc dự báo.
+- **Tối ưu và mô phỏng:** ABC-XYZ, safety stock, mô phỏng Monte Carlo chính sách đặt hàng; quy hoạch tuyến tính phân bổ tỉnh → kho → hãng (ràng buộc công suất và OTD); 4 kịch bản gián đoạn; process mining; mô hình rủi ro trễ có giải thích bằng SHAP.
+
+### 5. Dashboard Power BI
+- Sinh toàn bộ mô hình và báo cáo bằng Python (PBIP: TMDL + PBIR) nên quản lý phiên bản được: 12 trang, 37 quan hệ, hơn 90 measure DAX.
+- Dùng calculation group, field parameter, what-if, `USERELATIONSHIP`, drill-through, Key Influencers và Decomposition Tree.
+- Mở thử trên Power BI Desktop, đối chiếu KPI với kết quả tính bằng SQL, sửa lỗi hiển thị và vẽ lại biểu đồ cho dễ đọc.
+
+### 6. Tự động hóa và đảm bảo chất lượng
+- Một lệnh chạy toàn bộ: nạp → sinh → dbt → kiểm tra chất lượng → xuất dữ liệu.
+- Cấu hình GitHub Actions chạy hằng ngày: khôi phục dữ liệu từ nhánh lưu trữ, chặn công bố nếu kiểm tra dữ liệu không đạt, sao lưu hằng tuần, tự tạo issue khi lỗi.
+- **173 unit test** chạy offline, CI chạy ruff và unit test mỗi lần push; 11 cổng nghiệm thu theo giai đoạn, đạt mới được gắn tag.
 
 ## Kết quả nổi bật
 
