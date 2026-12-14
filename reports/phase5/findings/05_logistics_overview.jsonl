@@ -1,0 +1,7 @@
+{"text": "OTD toàn kỳ 82.6%: cao nhất zone intra_city (86.6%), thấp nhất inter_region (27.9%); giữa các hãng chênh 6.3 điểm % (LM_A vs LM_C).", "source": "fct_parcel", "data": "giả lập"}
+{"text": "Ngày giao mưa > 60mm, last-mile TB 92.8 giờ so với 52.5 giờ khi không mưa (+40.4 giờ, chưa kiểm soát zone/hãng).", "source": "fct_parcel + fct_weather_daily", "data": "giả lập + thật"}
+{"text": "Kiện COD giao thất bại/hoàn 0.04% so với 0.01% kiện trả trước; 7.2% kiện COD phải giao từ 2 lần trở lên.", "source": "fct_parcel", "data": "giả lập"}
+{"text": "Lane châu Âu (L08-L10): transit TB 34.7 ngày (khởi hành 01-06/2023) tăng lên 46.1 ngày (02-06/2024), +11.3 ngày - trùng thời điểm Bab el-Mandeb sụt giảm.", "source": "fct_inbound_shipment + fct_chokepoint_daily", "data": "giả lập + thật"}
+{"text": "Tương quan giữa GSCPI as-of booking và cước/TEU chuẩn hóa theo lane là 0.89 trên 20,548 lô biển.", "source": "fct_inbound_shipment + fct_gscpi_monthly", "data": "giả lập + thật"}
+{"text": "Tỷ lệ hết hàng TB: FC_DN 19.2%, FC_HCM 10.9%, FC_HN 10.9%.", "source": "fct_inventory_daily", "data": "giả lập"}
+{"text": "Chi phí phục vụ TB 63,253 VND/đơn (last-mile 59%), bằng 6.0% AOV; biên lợi nhuận góp 35.9% doanh thu thuần.", "source": "fct_order", "data": "giả lập"}

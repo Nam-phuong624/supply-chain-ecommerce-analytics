@@ -1,0 +1,106 @@
+{
+  "generated_at": "2026-12-14T08:29:36",
+  "ops_cutoff_date": "2026-12-04",
+  "issues_by_type": {
+    "currency_mismatch": 84,
+    "duplicate_record": 21910,
+    "legacy_province_name": 74804,
+    "missing_carrier": 1541,
+    "missing_weight": 5052,
+    "non_positive_qty": 1725,
+    "out_of_order_event": 14486,
+    "province_alias_variant": 46952,
+    "sku_format": 9007,
+    "timestamp_missing_tz": 76547
+  },
+  "issues_by_action": {
+    "dropped": 21910,
+    "fixed": 221880,
+    "imputed": 6593,
+    "quarantined": 1725
+  },
+  "issues_total": 252108,
+  "quarantined_rows": {
+    "order_items": 1725
+  },
+  "freshness": {
+    "portwatch_ports": {
+      "max_date": "2026-12-04",
+      "lag_days": 10,
+      "max_allowed_lag_days": 30,
+      "status": "ok"
+    },
+    "portwatch_chokepoints": {
+      "max_date": "2026-12-06",
+      "lag_days": 8,
+      "max_allowed_lag_days": 30,
+      "status": "ok"
+    },
+    "gscpi": {
+      "max_date": "2026-11-01",
+      "lag_days": 43,
+      "max_allowed_lag_days": 80,
+      "status": "ok"
+    },
+    "weather": {
+      "max_date": "2026-12-13",
+      "lag_days": 1,
+      "max_allowed_lag_days": 10,
+      "status": "ok"
+    }
+  },
+  "row_counts": {
+    "marts.agg_cohort_retention": 5490,
+    "marts.dim_campaign": 16,
+    "marts.dim_carrier": 10,
+    "marts.dim_chokepoint": 9,
+    "marts.dim_customer": 211403,
+    "marts.dim_date": 2955,
+    "marts.dim_lane": 10,
+    "marts.dim_port": 12,
+    "marts.dim_product": 420,
+    "marts.dim_province": 34,
+    "marts.dim_supplier": 60,
+    "marts.dim_warehouse": 3,
+    "marts.dq_issue_log": 252108,
+    "marts.fct_chokepoint_daily": 26073,
+    "marts.fct_funnel_daily": 212303,
+    "marts.fct_gscpi_monthly": 347,
+    "marts.fct_inbound_shipment": 32187,
+    "marts.fct_inventory_daily": 2157041,
+    "marts.fct_order": 539472,
+    "marts.fct_order_item": 888486,
+    "marts.fct_parcel": 500837,
+    "marts.fct_parcel_event": 3664411,
+    "marts.fct_po_line": 64910,
+    "marts.fct_port_daily": 34740,
+    "marts.fct_return": 31874,
+    "marts.fct_review": 175506,
+    "marts.fct_session_sample": 383063,
+    "marts.fct_weather_daily": 61472,
+    "marts.pipeline_run_log": 1,
+    "staging.quarantine_order_items": 1725,
+    "staging.stg_customers": 211403,
+    "staging.stg_gscpi": 347,
+    "staging.stg_inbound_events": 178480,
+    "staging.stg_inbound_shipments": 32187,
+    "staging.stg_inventory_daily": 2157041,
+    "staging.stg_order_items": 888486,
+    "staging.stg_orders": 539472,
+    "staging.stg_parcel_events": 3664411,
+    "staging.stg_parcels": 500837,
+    "staging.stg_payments": 539472,
+    "staging.stg_po_lines": 64910,
+    "staging.stg_portwatch_chokepoints": 26073,
+    "staging.stg_portwatch_ports": 34740,
+    "staging.stg_products": 420,
+    "staging.stg_province_lookup": 179,
+    "staging.stg_purchase_orders": 32422,
+    "staging.stg_returns": 31874,
+    "staging.stg_reviews": 175506,
+    "staging.stg_sessions_daily_agg": 212303,
+    "staging.stg_sessions_sample": 383063,
+    "staging.stg_suppliers": 60,
+    "staging.stg_weather": 61472
+  }
+}

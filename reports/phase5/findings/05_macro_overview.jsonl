@@ -1,0 +1,6 @@
+{"text": "Bab el-Mandeb: TB 74.6 lượt tàu/ngày (01-10/2023) giảm còn 32.6 (02-06/2024), tức -56%.", "source": "fct_chokepoint_daily", "data": "thật"}
+{"text": "Mũi Hảo Vọng tăng +83% (48.9 → 89.3 lượt/ngày) trong khi kênh Suez -45% - dấu hiệu tàu đi vòng châu Phi.", "source": "fct_chokepoint_daily", "data": "thật"}
+{"text": "Kể từ 10/2023, lần đầu Bab el-Mandeb thấp hơn baseline 2023 trên 40% (TB 14 ngày) là 14/01/2024; mức gần nhất (06/12/2026) vẫn -63% so với baseline.", "source": "fct_chokepoint_daily", "data": "thật"}
+{"text": "Cát Lái: TB 11.9 lượt tàu/ngày năm 2019 so với 12.9 năm 2025; z-score 7 ngày cao nhất 1.53 ngày 19/03/2023.", "source": "fct_port_daily", "data": "thật"}
+{"text": "GSCPI đạt đỉnh 4.43 vào 12/2021; TB năm 2024 là -0.30; giá trị mới nhất 1.08 (11/2026).", "source": "fct_gscpi_monthly", "data": "thật"}
+{"text": "Miền Nam: 5.5% ngày mưa lớn (>=30mm) ở tháng cao điểm 9 so với 0.1% ở tháng 3; miền Trung cao điểm tháng 11 (14.0%).", "source": "fct_weather_daily", "data": "thật"}

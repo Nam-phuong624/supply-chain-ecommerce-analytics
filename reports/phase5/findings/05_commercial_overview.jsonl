@@ -1,0 +1,7 @@
+{"text": "Đơn không hủy TB 182/ngày năm 2022 lên 398/ngày năm 2026 (CAGR ≈ 21.6%/năm).", "source": "fct_order", "data": "giả lập"}
+{"text": "Ngày 11.11 có số đơn gấp 3.90 lần trung vị ±14 ngày thường (dao động 3.40-4.63 qua 5 năm) - tỷ lệ thô, chưa khử xu hướng/mùa vụ.", "source": "fct_order + dim_date", "data": "giả lập"}
+{"text": "Trong cửa sổ nghỉ Tết, số đơn TB 118/ngày, chỉ bằng 46% ngày thường không chiến dịch (260/ngày).", "source": "fct_order + dim_date", "data": "giả lập"}
+{"text": "COD chiếm 38.0% số đơn, kênh app 37.1%; tỷ lệ hủy cao nhất ở bank_transfer (7.2%) và thấp nhất ở ewallet (7.0%).", "source": "fct_order", "data": "giả lập"}
+{"text": "Ngành electronics_accessories dẫn đầu với 21.9% GMV dòng hàng; 3 ngành đầu chiếm 55.2%.", "source": "fct_order_item + dim_product", "data": "giả lập"}
+{"text": "Tỷ lệ chuyển đổi phiên→đơn toàn kỳ 2.82%; cao nhất ở app (4.47%), thấp nhất ở social_commerce (1.29%); bước view→giỏ hàng chỉ giữ 14.3% phiên.", "source": "fct_funnel_daily", "data": "giả lập"}
+{"text": "33.7% đơn 12 tháng gần nhất là đơn đầu tiên của khách; 58.7% trong 194,791 khách đã mua có từ 2 đơn trở lên.", "source": "fct_order + dim_customer", "data": "giả lập"}

@@ -1,0 +1,97 @@
+kpi_name,scope,value,unit,definition
+orders_total,all,501138,orders,Số đơn không hủy
+orders_total,year=2022,66288,orders,Số đơn không hủy
+orders_total,year=2023,81709,orders,Số đơn không hủy
+orders_total,year=2024,99197,orders,Số đơn không hủy
+orders_total,year=2025,119525,orders,Số đơn không hủy
+orders_total,year=2026,134419,orders,Số đơn không hủy
+gmv_vnd_total,all,5.314783399e+11,VND,Tổng gmv_vnd (subtotal - discount) của đơn không hủy
+gmv_vnd_total,year=2022,7.10821731e+10,VND,Tổng gmv_vnd (subtotal - discount) của đơn không hủy
+gmv_vnd_total,year=2023,8.72191308e+10,VND,Tổng gmv_vnd (subtotal - discount) của đơn không hủy
+gmv_vnd_total,year=2024,1.05771601e+11,VND,Tổng gmv_vnd (subtotal - discount) của đơn không hủy
+gmv_vnd_total,year=2025,1.259587837e+11,VND,Tổng gmv_vnd (subtotal - discount) của đơn không hủy
+gmv_vnd_total,year=2026,1.414466513e+11,VND,Tổng gmv_vnd (subtotal - discount) của đơn không hủy
+aov_vnd,all,1060542.884,VND,Giá trị đơn trung bình (gmv) của đơn không hủy
+aov_vnd,year=2022,1072323.393,VND,Giá trị đơn trung bình (gmv) của đơn không hủy
+aov_vnd,year=2023,1067436.033,VND,Giá trị đơn trung bình (gmv) của đơn không hủy
+aov_vnd,year=2024,1066278.224,VND,Giá trị đơn trung bình (gmv) của đơn không hủy
+aov_vnd,year=2025,1053827.933,VND,Giá trị đơn trung bình (gmv) của đơn không hủy
+aov_vnd,year=2026,1052281.681,VND,Giá trị đơn trung bình (gmv) của đơn không hủy
+cancel_rate,all,0.07105836818,ratio,Tỷ lệ đơn bị hủy / tổng đơn
+cancel_rate,year=2022,0.07264867587,ratio,Tỷ lệ đơn bị hủy / tổng đơn
+cancel_rate,year=2023,0.07326838231,ratio,Tỷ lệ đơn bị hủy / tổng đơn
+cancel_rate,year=2024,0.07171933633,ratio,Tỷ lệ đơn bị hủy / tổng đơn
+cancel_rate,year=2025,0.07095054138,ratio,Tỷ lệ đơn bị hủy / tổng đơn
+cancel_rate,year=2026,0.06852703939,ratio,Tỷ lệ đơn bị hủy / tổng đơn
+otd_rate,all,0.8258532642,ratio,Tỷ lệ kiện giao đúng hạn (delivered_date <= promised) trên kiện đã giao
+otd_rate,year=2022,0.8231664077,ratio,Tỷ lệ kiện giao đúng hạn (delivered_date <= promised) trên kiện đã giao
+otd_rate,year=2023,0.8213586291,ratio,Tỷ lệ kiện giao đúng hạn (delivered_date <= promised) trên kiện đã giao
+otd_rate,year=2024,0.8206824232,ratio,Tỷ lệ kiện giao đúng hạn (delivered_date <= promised) trên kiện đã giao
+otd_rate,year=2025,0.8242933409,ratio,Tỷ lệ kiện giao đúng hạn (delivered_date <= promised) trên kiện đã giao
+otd_rate,year=2026,0.8352057955,ratio,Tỷ lệ kiện giao đúng hạn (delivered_date <= promised) trên kiện đã giao
+avg_last_mile_hours,all,54.37900347,hours,TB giờ từ bàn giao tới giao thành công
+avg_last_mile_hours,year=2022,55.41308579,hours,TB giờ từ bàn giao tới giao thành công
+avg_last_mile_hours,year=2023,54.52338829,hours,TB giờ từ bàn giao tới giao thành công
+avg_last_mile_hours,year=2024,54.66468753,hours,TB giờ từ bàn giao tới giao thành công
+avg_last_mile_hours,year=2025,54.48296893,hours,TB giờ từ bàn giao tới giao thành công
+avg_last_mile_hours,year=2026,53.46902736,hours,TB giờ từ bàn giao tới giao thành công
+failed_delivery_rate,all,0.0001960682317,ratio,Kiện failed/returned_to_sender trên kiện ở trạng thái kết thúc
+failed_delivery_rate,year=2022,0.0001659425537,ratio,Kiện failed/returned_to_sender trên kiện ở trạng thái kết thúc
+failed_delivery_rate,year=2023,0.000110146985,ratio,Kiện failed/returned_to_sender trên kiện ở trạng thái kết thúc
+failed_delivery_rate,year=2024,0.0002116999506,ratio,Kiện failed/returned_to_sender trên kiện ở trạng thái kết thúc
+failed_delivery_rate,year=2025,0.0001589625601,ratio,Kiện failed/returned_to_sender trên kiện ở trạng thái kết thúc
+failed_delivery_rate,year=2026,0.0002854846101,ratio,Kiện failed/returned_to_sender trên kiện ở trạng thái kết thúc
+return_rate,all,0.06378269779,ratio,Tỷ lệ đơn có trả hàng trên đơn delivered/returned
+return_rate,year=2022,0.06460763161,ratio,Tỷ lệ đơn có trả hàng trên đơn delivered/returned
+return_rate,year=2023,0.06425948592,ratio,Tỷ lệ đơn có trả hàng trên đơn delivered/returned
+return_rate,year=2024,0.06368476244,ratio,Tỷ lệ đơn có trả hàng trên đơn delivered/returned
+return_rate,year=2025,0.06400515455,ratio,Tỷ lệ đơn có trả hàng trên đơn delivered/returned
+return_rate,year=2026,0.06295230294,ratio,Tỷ lệ đơn có trả hàng trên đơn delivered/returned
+avg_rating,all,4.170279079,stars,Điểm đánh giá TB
+avg_rating,year=2022,4.154313224,stars,Điểm đánh giá TB
+avg_rating,year=2023,4.157422541,stars,Điểm đánh giá TB
+avg_rating,year=2024,4.171841757,stars,Điểm đánh giá TB
+avg_rating,year=2025,4.170031222,stars,Điểm đánh giá TB
+avg_rating,year=2026,4.185057398,stars,Điểm đánh giá TB
+stockout_rate,all,0.13528811,ratio,Tỷ lệ dòng kho-SKU-ngày hết hàng (available <= 0)
+stockout_rate,year=2022,0.1446030002,ratio,Tỷ lệ dòng kho-SKU-ngày hết hàng (available <= 0)
+stockout_rate,year=2023,0.1312881912,ratio,Tỷ lệ dòng kho-SKU-ngày hết hàng (available <= 0)
+stockout_rate,year=2024,0.1383389132,ratio,Tỷ lệ dòng kho-SKU-ngày hết hàng (available <= 0)
+stockout_rate,year=2025,0.1327952072,ratio,Tỷ lệ dòng kho-SKU-ngày hết hàng (available <= 0)
+stockout_rate,year=2026,0.1301367931,ratio,Tỷ lệ dòng kho-SKU-ngày hết hàng (available <= 0)
+inbound_avg_ocean_transit_days,all,11.27141328,days,TB ngày vận chuyển biển (ata_port - atd)
+inbound_avg_ocean_transit_days,year=2022,11.001295,days,TB ngày vận chuyển biển (ata_port - atd)
+inbound_avg_ocean_transit_days,year=2023,10.57093081,days,TB ngày vận chuyển biển (ata_port - atd)
+inbound_avg_ocean_transit_days,year=2024,11.86035503,days,TB ngày vận chuyển biển (ata_port - atd)
+inbound_avg_ocean_transit_days,year=2025,11.46966551,days,TB ngày vận chuyển biển (ata_port - atd)
+inbound_avg_ocean_transit_days,year=2026,11.1054095,days,TB ngày vận chuyển biển (ata_port - atd)
+freight_cost_per_teu_usd,all,1244.895549,USD/TEU,Tổng cước biển / tổng TEU
+freight_cost_per_teu_usd,year=2022,1598.908131,USD/TEU,Tổng cước biển / tổng TEU
+freight_cost_per_teu_usd,year=2023,1000.420511,USD/TEU,Tổng cước biển / tổng TEU
+freight_cost_per_teu_usd,year=2024,1106.422734,USD/TEU,Tổng cước biển / tổng TEU
+freight_cost_per_teu_usd,year=2025,1123.848682,USD/TEU,Tổng cước biển / tổng TEU
+freight_cost_per_teu_usd,year=2026,1363.749526,USD/TEU,Tổng cước biển / tổng TEU
+cost_to_serve_per_order_vnd,all,63252.82826,VND,TB chi phí phục vụ / đơn không hủy
+cost_to_serve_per_order_vnd,year=2022,63668.48733,VND,TB chi phí phục vụ / đơn không hủy
+cost_to_serve_per_order_vnd,year=2023,63474.84783,VND,TB chi phí phục vụ / đơn không hủy
+cost_to_serve_per_order_vnd,year=2024,63547.22562,VND,TB chi phí phục vụ / đơn không hủy
+cost_to_serve_per_order_vnd,year=2025,63166.79416,VND,TB chi phí phục vụ / đơn không hủy
+cost_to_serve_per_order_vnd,year=2026,62772.13496,VND,TB chi phí phục vụ / đơn không hủy
+contribution_margin_total_vnd,all,1.850414805e+11,VND,Tổng lợi nhuận góp của đơn không hủy
+contribution_margin_total_vnd,year=2022,2.512650422e+10,VND,Tổng lợi nhuận góp của đơn không hủy
+contribution_margin_total_vnd,year=2023,3.043759091e+10,VND,Tổng lợi nhuận góp của đơn không hủy
+contribution_margin_total_vnd,year=2024,3.674376324e+10,VND,Tổng lợi nhuận góp của đơn không hủy
+contribution_margin_total_vnd,year=2025,4.353780726e+10,VND,Tổng lợi nhuận góp của đơn không hủy
+contribution_margin_total_vnd,year=2026,4.919581484e+10,VND,Tổng lợi nhuận góp của đơn không hủy
+session_conversion_rate,all,0.02817738435,ratio,Σ đơn / Σ phiên
+session_conversion_rate,year=2022,0.02806150991,ratio,Σ đơn / Σ phiên
+session_conversion_rate,year=2023,0.02801912962,ratio,Σ đơn / Σ phiên
+session_conversion_rate,year=2024,0.02804176573,ratio,Σ đơn / Σ phiên
+session_conversion_rate,year=2025,0.02837540949,ratio,Σ đơn / Σ phiên
+session_conversion_rate,year=2026,0.0282580864,ratio,Σ đơn / Σ phiên
+repeat_customer_rate,all,0.5870805119,ratio,Tỷ lệ khách có >= 2 đơn trên khách có >= 1 đơn (toàn kỳ)
+repeat_customer_rate,year=2022,0.4616275702,ratio,Tỷ lệ khách có >= 2 đơn trên khách có >= 1 đơn (toàn kỳ) (trong năm)
+repeat_customer_rate,year=2023,0.462290147,ratio,Tỷ lệ khách có >= 2 đơn trên khách có >= 1 đơn (toàn kỳ) (trong năm)
+repeat_customer_rate,year=2024,0.4489421457,ratio,Tỷ lệ khách có >= 2 đơn trên khách có >= 1 đơn (toàn kỳ) (trong năm)
+repeat_customer_rate,year=2025,0.4453382648,ratio,Tỷ lệ khách có >= 2 đơn trên khách có >= 1 đơn (toàn kỳ) (trong năm)
+repeat_customer_rate,year=2026,0.4399772503,ratio,Tỷ lệ khách có >= 2 đơn trên khách có >= 1 đơn (toàn kỳ) (trong năm)
