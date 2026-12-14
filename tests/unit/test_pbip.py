@@ -61,3 +61,10 @@ def test_committed_pbip_matches_generator(tmp_path):
     assert sorted(generated) == sorted(committed), "Chạy lại bộ sinh PBIP rồi commit"
     stale = [k for k in generated if generated[k] != committed[k]]
     assert not stale, f"File PBIP lệch bộ sinh: {stale[:5]}"
+
+
+def test_pbir_schema_readable_by_older_desktop(tmp_path):
+    # Desktop 2.144 từ chối mở dự án nếu definition.pbir khai schema khác 1.x
+    pbip.build(tmp_path)
+    doc = json.loads((tmp_path / "LogiPulse.Report" / "definition.pbir").read_text(encoding="utf-8"))
+    assert re.fullmatch(r".*/report/definitionProperties/1\.\d+\.\d+/schema\.json", doc["$schema"])

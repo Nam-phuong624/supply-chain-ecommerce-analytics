@@ -489,7 +489,7 @@ def build(out: Path = PBI) -> dict:
     _write(out / "LogiPulse.pbip", {"$schema": f"{SCHEMA}/pbip/pbipProperties/1.0.0/schema.json", "version": "1.0",
                                     "artifacts": [{"report": {"path": "LogiPulse.Report"}}], "settings": {"enableAutoRecovery": True}})
     _write(sm / "definition.pbism", {"$schema": f"{SCHEMA}/item/semanticModel/definitionProperties/1.0.0/schema.json", "version": "4.0", "settings": {}})
-    _write(rpt / "definition.pbir", {"$schema": f"{SCHEMA}/item/report/definitionProperties/2.0.0/schema.json", "version": "4.0",
+    _write(rpt / "definition.pbir", {"$schema": f"{SCHEMA}/item/report/definitionProperties/1.0.0/schema.json", "version": "4.0",
                                      "datasetReference": {"byPath": {"path": "../LogiPulse.SemanticModel"}}})
     d = sm / "definition"
     extra = ["_Measures", "_TimeCalc", "_FieldParams"] + [w[0] for w in WHATIF]
