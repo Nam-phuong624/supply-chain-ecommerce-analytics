@@ -10,28 +10,28 @@
   "horizon_days": 365,
   "n_sku_warehouse_simulated": 122,
   "sampling": "tối đa 15 SKU-kho mỗi nhóm ABC×XYZ",
-  "simulated_fill_rate_current": 0.8526798402028752,
-  "simulated_fill_rate_recommended": 0.9907341420013359,
-  "avg_inventory_value_current_vnd": 313229583.81335616,
-  "avg_inventory_value_recommended_vnd": 673019309.7987705,
+  "simulated_fill_rate_current": 0.8846240112354791,
+  "simulated_fill_rate_recommended": 0.9894335412184833,
+  "avg_inventory_value_current_vnd": 328836898.91352737,
+  "avg_inventory_value_recommended_vnd": 643730632.6338534,
   "by_abc": {
     "A": {
-      "fill_cur": 0.8185126466631883,
-      "fill_rec": 0.9827178366327796,
-      "inv_cur": 5266536.120909437,
-      "inv_rec": 11903721.994389908
+      "fill_cur": 0.8226475297050472,
+      "fill_rec": 0.9806422940895337,
+      "inv_cur": 5547543.438964992,
+      "inv_rec": 11046002.11840087
     },
     "B": {
-      "fill_cur": 0.8248832478054258,
-      "fill_rec": 0.9656304450195462,
-      "inv_cur": 1233476.3525114155,
-      "inv_rec": 2303662.6747904206
+      "fill_cur": 0.8193484881814594,
+      "fill_rec": 0.9648383625619434,
+      "inv_cur": 1414488.720909437,
+      "inv_rec": 2636299.2841845998
     },
     "C": {
-      "fill_cur": 0.7899973374072219,
-      "fill_rec": 0.9309670581341841,
-      "inv_cur": 647781.9534193065,
-      "inv_rec": 1052718.7401767462
+      "fill_cur": 0.7566078742819213,
+      "fill_rec": 0.913210491654155,
+      "inv_cur": 485795.3662243151,
+      "inv_rec": 875845.9224221021
     }
   },
   "demand_window": [

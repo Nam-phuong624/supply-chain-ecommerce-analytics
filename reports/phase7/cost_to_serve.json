@@ -54,7 +54,7 @@
       "key": "DBN",
       "orders": 1575,
       "cost_to_serve_per_order_vnd": 68158.85142857143,
-      "contribution_margin_per_order_vnd": 369765.1504904845,
+      "contribution_margin_per_order_vnd": 369765.15049048455,
       "net_revenue_per_order_vnd": 1040540.6349206349,
       "loss_making_share": 0.1619047619047619,
       "cts_pct_net_revenue": 0.06550330582118026
@@ -279,7 +279,7 @@
       "key": "TNH",
       "orders": 9715,
       "cost_to_serve_per_order_vnd": 68069.77797220793,
-      "contribution_margin_per_order_vnd": 365709.09252215625,
+      "contribution_margin_per_order_vnd": 365709.0925221563,
       "net_revenue_per_order_vnd": 1028780.9675759135,
       "loss_making_share": 0.15244467318579516,
       "cts_pct_net_revenue": 0.06616547167722081
@@ -326,7 +326,7 @@
       "key": "bnpl",
       "orders": 39946,
       "cost_to_serve_per_order_vnd": 81343.37480598809,
-      "contribution_margin_per_order_vnd": 353630.7730508585,
+      "contribution_margin_per_order_vnd": 353630.7730508586,
       "net_revenue_per_order_vnd": 1032841.5986581886,
       "loss_making_share": 0.16064186651980172,
       "cts_pct_net_revenue": 0.0787568731852638
@@ -373,7 +373,7 @@
       "key": "intra_city",
       "orders": 164766,
       "cost_to_serve_per_order_vnd": 52884.86446839761,
-      "contribution_margin_per_order_vnd": 373012.2847869865,
+      "contribution_margin_per_order_vnd": 373012.28478698654,
       "net_revenue_per_order_vnd": 1016361.6826286977,
       "loss_making_share": 0.15276209897673063,
       "cts_pct_net_revenue": 0.0520335087127815
@@ -594,57 +594,57 @@
     ],
     "margin_regression": {
       "model": "OLS CM/đơn ~ zone + COD + trả hàng + chiến dịch + số dòng + cân nặng + kho (HC1)",
-      "r2": 0.19564310279881558,
+      "r2": 0.19564310279881536,
       "coefficients": [
         {
           "driver": "returned",
-          "effect_vnd_per_order": -785724.4971456358,
+          "effect_vnd_per_order": -785724.4971465803,
           "pvalue": 0.0
         },
         {
           "driver": "items_count",
-          "effect_vnd_per_order": 255343.5156952166,
+          "effect_vnd_per_order": 255343.51569513694,
           "pvalue": 0.0
         },
         {
           "driver": "campaign",
-          "effect_vnd_per_order": -90865.73426681099,
+          "effect_vnd_per_order": -90865.73426682633,
           "pvalue": 0.0
         },
         {
           "driver": "C(zone)[T.intra_city]",
-          "effect_vnd_per_order": 43618.11181861177,
-          "pvalue": 1.2320250248937906e-26
+          "effect_vnd_per_order": 43618.1118186396,
+          "pvalue": 1.2320250250448369e-26
         },
         {
           "driver": "C(zone)[T.remote]",
-          "effect_vnd_per_order": 38411.346617658804,
-          "pvalue": 4.2672184435496584e-17
+          "effect_vnd_per_order": 38411.34661766403,
+          "pvalue": 4.2672184438160333e-17
         },
         {
           "driver": "C(zone)[T.intra_region]",
-          "effect_vnd_per_order": 35805.26699795237,
-          "pvalue": 2.3546755137406214e-19
+          "effect_vnd_per_order": 35805.26699801109,
+          "pvalue": 2.35467551391012e-19
         },
         {
           "driver": "C(warehouse_id)[T.FC_HN]",
-          "effect_vnd_per_order": -13221.4979993838,
-          "pvalue": 6.066716707211892e-06
+          "effect_vnd_per_order": -13221.49799940382,
+          "pvalue": 6.06671670720393e-06
         },
         {
           "driver": "C(warehouse_id)[T.FC_HCM]",
-          "effect_vnd_per_order": -12779.821735030395,
-          "pvalue": 9.3676347334675e-06
+          "effect_vnd_per_order": -12779.821735023992,
+          "pvalue": 9.367634733402567e-06
         },
         {
           "driver": "cod",
-          "effect_vnd_per_order": 7812.021083264538,
-          "pvalue": 2.1064610392551313e-06
+          "effect_vnd_per_order": 7812.0210832591165,
+          "pvalue": 2.1064610392564014e-06
         },
         {
           "driver": "weight_kg",
-          "effect_vnd_per_order": -1911.7631232290778,
-          "pvalue": 5.1393844694187695e-09
+          "effect_vnd_per_order": -1911.7631232291217,
+          "pvalue": 5.139384469404846e-09
         }
       ]
     }

@@ -167,16 +167,16 @@
       "median_hours": 5.175
     },
     {
-      "from": "ORDER_RELEASED",
-      "to": "PICKED",
-      "count": 19,
-      "median_hours": 1.3833333333333333
-    },
-    {
       "from": "PICKED",
       "to": "HANDED_OVER",
       "count": 19,
       "median_hours": 6.166666666666667
+    },
+    {
+      "from": "ORDER_RELEASED",
+      "to": "PICKED",
+      "count": 19,
+      "median_hours": 1.3833333333333333
     },
     {
       "from": "HANDED_OVER",
@@ -197,31 +197,31 @@
       "median_hours": 25.2
     },
     {
-      "from": "ORDER_RELEASED",
-      "to": "PACKED",
-      "count": 1,
-      "median_hours": 4.4
-    },
-    {
       "from": "HANDED_OVER",
       "to": "DELIVERY_ATTEMPT_FAILED",
       "count": 1,
       "median_hours": 19.783333333333335
     },
     {
-      "from": "PICK_STARTED",
-      "to": "PICK_STARTED",
+      "from": "ORDER_RELEASED",
+      "to": "PACKED",
       "count": 1,
-      "median_hours": 0.7333333333333333
+      "median_hours": 4.4
     },
     {
       "from": "DELIVERY_ATTEMPT_FAILED",
       "to": "DELIVERED",
       "count": 1,
       "median_hours": 35.03333333333333
+    },
+    {
+      "from": "PICK_STARTED",
+      "to": "PICK_STARTED",
+      "count": 1,
+      "median_hours": 0.7333333333333333
     }
   ],
-  "pm4py_sample_dfg_edges": 22,
+  "pm4py_sample_dfg_edges": 21,
   "top_variants": [
     {
       "variant_id": "V0001",

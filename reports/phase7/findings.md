@@ -10,7 +10,7 @@
 ## 07_delay_risk_model
 
 - Mô hình rủi ro trễ tại lúc bàn giao đạt AUC 0.832 so với 0.666 của logistic(zone, dịch vụ) trên dữ liệu 2026 (Brier 0.086); yếu tố mạnh nhất: slack_hours. _(nguồn: reports/phase7/delay_model.json; dữ liệu giả lập)_
-- 10% kiện rủi ro cao nhất có tỷ lệ trễ thực tế 78.4% so với 16.5% bình quân - nhóm nên ưu tiên chuyển express/cảnh báo khách. _(nguồn: analytics.shap_importance + fct_parcel; dữ liệu giả lập)_
+- 10% kiện rủi ro cao nhất có tỷ lệ trễ thực tế 78.5% so với 16.5% bình quân - nhóm nên ưu tiên chuyển express/cảnh báo khách. _(nguồn: analytics.shap_importance + fct_parcel; dữ liệu giả lập)_
 
 ## 07_forecasting
 
@@ -19,7 +19,7 @@
 
 ## 07_inventory_policy
 
-- Mô phỏng 200 lần × 122 SKU-kho: chính sách safety stock theo ABC đạt fill rate 99.1% so với 85.3% hiện tại; giá trị tồn TB 0.67 so với 0.31 tỷ VND. _(nguồn: reports/phase7/inventory_policy.json; dữ liệu giả lập)_
+- Mô phỏng 200 lần × 122 SKU-kho: chính sách safety stock theo ABC đạt fill rate 98.9% so với 88.5% hiện tại; giá trị tồn TB 0.64 so với 0.33 tỷ VND. _(nguồn: reports/phase7/inventory_policy.json; dữ liệu giả lập)_
 - Phân loại 1,260 SKU-kho: 25% là nhóm A (80% GMV), 41% nhu cầu rất biến động (Z, CV tuần > 1); lead time nhập TB 27 ngày. _(nguồn: analytics.safety_stock; dữ liệu giả lập)_
 
 ## 07_lp_allocation
