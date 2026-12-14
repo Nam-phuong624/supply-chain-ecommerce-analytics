@@ -57,6 +57,8 @@ def fmt_for(col: str, typ: str) -> str | None:
         return "dd/mm/yyyy"
     if typ == "timestamp":
         return "dd/mm/yyyy hh:nn"
+    if col in ("magnitude_pct", "discount_pct"):  # dữ liệu đã ở đơn vị phần trăm, không nhân 100 lần nữa
+        return r"0.0\%"
     if col.endswith(("_pct", "_rate", "_share")) or col in ("pct_vs_2023_baseline", "retention_rate", "fill_rate"):
         return "0.0%"
     if typ == "float":
@@ -146,6 +148,15 @@ def relationships_tmdl() -> str:
 
 # ---------------------------------------------------------------- measure
 
+def forecast_dax(col: str) -> str:
+    """Bảng forecast chứa nhiều cấp và nhiều mô hình cho cùng ngày: luôn lọc về đúng một (mặc định toàn quốc, reconciled)."""
+    # ALLSELECTED: chỉ đọc lựa chọn của slicer; nếu không, trục ngày tự thu về cấp duy nhất có ở ngày đó (vd. chỉ có cảng)
+    return ('VAR lvl = CALCULATE(SELECTEDVALUE(analytics_forecast[level], "national"), ALLSELECTED(analytics_forecast))\n'
+            'VAR mdl = CALCULATE(SELECTEDVALUE(analytics_forecast[model], IF(lvl = "port", "ses", "reconciled")), '
+            'ALLSELECTED(analytics_forecast))\n'
+            f'RETURN CALCULATE(SUM(analytics_forecast[{col}]), analytics_forecast[level] = lvl, analytics_forecast[model] = mdl)')
+
+
 MEASURES: list[tuple[str, str, str, str]] = [  # (tên, DAX, format, thư mục)
     ("GMV", "CALCULATE(SUM(fct_order[gmv_vnd]), fct_order[is_cancelled] = FALSE())", FMT_VND, "Thương mại"),
     ("Orders", "CALCULATE(COUNTROWS(fct_order), fct_order[is_cancelled] = FALSE())", "#,0", "Thương mại"),
@@ -159,13 +170,13 @@ MEASURES: list[tuple[str, str, str, str]] = [  # (tên, DAX, format, thư mục)
     ("GMV YTD", "TOTALYTD([GMV], dim_date[date])", FMT_VND, "Thương mại"),
     ("COD Share %", "DIVIDE(CALCULATE([Orders], fct_order[payment_method] = \"cod\"), [Orders])", "0.0%", "Thương mại"),
     ("Express Share %", "DIVIDE(CALCULATE([Orders], fct_order[service_level] = \"express\"), [Orders])", "0.0%", "Thương mại"),
-    ("Return Rate %", "DIVIDE(CALCULATE([Orders], fct_order[is_returned] = TRUE()), [Orders])", "0.0%", "Thương mại"),
+    ("Return Rate %", "DIVIDE(CALCULATE(COUNTROWS(fct_order), fct_order[is_returned] = TRUE(), fct_order[order_status] IN {\"delivered\", \"returned\"}), "
+                      "CALCULATE(COUNTROWS(fct_order), fct_order[order_status] IN {\"delivered\", \"returned\"}))", "0.0%", "Thương mại"),
+    ("Product Sales", "CALCULATE(SUM(fct_order_item[line_amount_vnd]), fct_order[is_cancelled] = FALSE())", FMT_VND, "Thương mại"),
     ("Cumulative GMV %",
-     "VAR cur = [GMV]\nVAR tbl = ADDCOLUMNS(ALLSELECTED(dim_product[sku]), \"@g\", [GMV])\n"
-     "VAR rk = RANKX(tbl, [@g], cur, DESC, Dense)\n"
-     "VAR cum = SUMX(FILTER(tbl, RANKX(tbl, [@g], [@g], DESC, Dense) <= rk), [@g])\n"
-     "RETURN DIVIDE(cum, SUMX(tbl, [@g]))", "0.0%", "Thương mại"),
-    ("SKU GMV Rank", "RANKX(ALLSELECTED(dim_product[sku]), [GMV], , DESC, Dense)", "#,0", "Thương mại"),
+     "VAR cur = [Product Sales]\nVAR tbl = ADDCOLUMNS(ALLSELECTED(dim_product[sku]), \"@g\", [Product Sales])\n"
+     "RETURN DIVIDE(SUMX(FILTER(tbl, [@g] >= cur), [@g]), SUMX(tbl, [@g]))", "0.0%", "Thương mại"),
+    ("SKU GMV Rank", "RANKX(ALLSELECTED(dim_product[sku]), [Product Sales], , DESC, Dense)", "#,0", "Thương mại"),
     ("OTD %", "DIVIDE(CALCULATE(COUNTROWS(fct_parcel), fct_parcel[is_on_time] = TRUE()), "
               "CALCULATE(COUNTROWS(fct_parcel), fct_parcel[parcel_status] = \"delivered\"))", "0.0%", "Giao hàng"),
     ("OTD % LY", "CALCULATE([OTD %], SAMEPERIODLASTYEAR(dim_date[date]))", "0.0%", "Giao hàng"),
@@ -199,9 +210,15 @@ MEASURES: list[tuple[str, str, str, str]] = [  # (tên, DAX, format, thư mục)
     ("Inbound Transit by Arrival", "CALCULATE([Inbound Ocean Transit Days], USERELATIONSHIP(fct_inbound_shipment[ata_port], dim_date[date]))", "0.0", "Nhập khẩu"),
     ("ETA Delay Days", "AVERAGE(fct_inbound_shipment[eta_delay_days])", "0.0", "Nhập khẩu"),
     ("Avg Port Dwell Days", "AVERAGE(fct_inbound_shipment[port_dwell_days])", "0.0", "Nhập khẩu"),
-    ("Freight Cost per TEU", "DIVIDE(SUM(fct_inbound_shipment[freight_cost_usd]), SUM(fct_inbound_shipment[teu]))", '"$"#,0', "Nhập khẩu"),
+    ("Freight Cost per TEU", "CALCULATE(DIVIDE(SUM(fct_inbound_shipment[freight_cost_usd]), SUM(fct_inbound_shipment[teu])), fct_inbound_shipment[mode] <> \"truck\")", '"$"#,0', "Nhập khẩu"),
     ("Diversion-era Transit Delta",
-     "CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = TRUE()) - CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = FALSE())",
+     "VAR d = MINX(FILTER(ALL(analytics_chokepoint_events), analytics_chokepoint_events[chokepoint_code] = \"BAB_EL_MANDEB\" "
+     "&& analytics_chokepoint_events[direction] = \"drop\"), analytics_chokepoint_events[start_date])\n"
+     "VAR ea = CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = TRUE(), fct_inbound_shipment[booking_date] >= d)\n"
+     "VAR eb = CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = TRUE(), fct_inbound_shipment[booking_date] < d)\n"
+     "VAR oa = CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = FALSE(), fct_inbound_shipment[booking_date] >= d)\n"
+     "VAR ob = CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = FALSE(), fct_inbound_shipment[booking_date] < d)\n"
+     "RETURN IF(NOT ISBLANK(ea) && NOT ISBLANK(eb), (ea - eb) - (oa - ob))",
      "0.0", "Nhập khẩu"),
     ("Chokepoint Transits vs 2023 %", "AVERAGE(fct_chokepoint_daily[pct_vs_2023_baseline])", "0.0%", "Vĩ mô"),
     ("Chokepoint Transits", "SUM(fct_chokepoint_daily[n_total])", "#,0", "Vĩ mô"),
@@ -224,12 +241,12 @@ MEASURES: list[tuple[str, str, str, str]] = [  # (tên, DAX, format, thư mục)
      "VAR months = [Diversion Months Value]\nVAR sens = [Stockout Sensitivity Value]\n"
      "RETURN -[Daily GMV Avg] * 30 * months * sens * (1 + [Freight Increase Value])",
      FMT_VND, "Kịch bản"),
-    ("Forecast P10", "SUM(analytics_forecast[yhat_p10])", "#,0", "Dự báo"),
-    ("Forecast P50", "SUM(analytics_forecast[yhat_p50])", "#,0", "Dự báo"),
-    ("Forecast P90", "SUM(analytics_forecast[yhat_p90])", "#,0", "Dự báo"),
-    ("Forecast Actual", "SUM(analytics_forecast[actual])", "#,0", "Dự báo"),
+    ("Forecast P10", forecast_dax("yhat_p10"), "#,0", "Dự báo"),
+    ("Forecast P50", forecast_dax("yhat_p50"), "#,0", "Dự báo"),
+    ("Forecast P90", forecast_dax("yhat_p90"), "#,0", "Dự báo"),
+    ("Forecast Actual", forecast_dax("actual"), "#,0", "Dự báo"),
     ("Happy Path Share", "CALCULATE(SUM(analytics_process_variants[case_share]), analytics_process_variants[is_happy_path] = TRUE())", "0.0%", "Quy trình"),
-    ("Data As Of", "MAX(fct_order[order_ts_local])", "dd/mm/yyyy hh:nn", "Chất lượng dữ liệu"),
+    ("Data As Of", "MAX(fct_order[order_ts_local])", "dd/mm/yyyy", "Chất lượng dữ liệu"),
     ("Rows Quarantined", "CALCULATE(COUNTROWS(dq_issue_log), dq_issue_log[action] = \"quarantined\")", "#,0", "Chất lượng dữ liệu"),
     ("DQ Issues", "COUNTROWS(dq_issue_log)", "#,0", "Chất lượng dữ liệu"),
 ]
@@ -373,8 +390,12 @@ def visual(vid: str, vtype: str, pos: tuple[int, int, int, int], roles: dict[str
     if title:
         v["visual"]["visualContainerObjects"] = {"title": [{"properties": {
             "show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": f"'{title}'"}}}}}]}
-    if extra:
-        v["visual"].update(extra)
+    extra = dict(extra or {})
+    sort = extra.pop("sort", None)
+    if sort:
+        v["visual"]["query"]["sortDefinition"] = {
+            "sort": [{"field": _field(sort, tables, measures), "direction": "Descending"}], "isDefaultSort": False}
+    v["visual"].update(extra)
     return v
 
 
@@ -418,7 +439,8 @@ def pages_spec() -> list[dict]:
         ]},
         {"id": "p04_inventory", "name": "Inventory & Stockout", "visuals": cards(["Stockout Rate %", "Days of Cover", "Safety Stock Units", "Reorder Point Gap"]) + [
             ("pivotTable", G(10, 120, 600, 280), {"Rows": ["analytics_safety_stock.abc_class"], "Columns": ["analytics_safety_stock.xyz_class"], "Values": ["Safety Stock Units"]}, "Ma trận ABC-XYZ"),
-            ("lineClusteredColumnComboChart", G(620, 120, 640, 280), {"Category": ["dim_product.sku"], "Y": ["GMV"], "Y2": ["Cumulative GMV %"]}, "Pareto SKU (Cumulative GMV %)"),
+            ("lineClusteredColumnComboChart", G(620, 120, 640, 280), {"Category": ["dim_product.sku"], "Y": ["Product Sales"], "Y2": ["Cumulative GMV %"]}, "Pareto SKU (Cumulative GMV %)",
+             {"sort": "Product Sales"}),
             ("lineChart", G(10, 410, 1250, 270), {"Category": ["dim_date.date"], "Y": ["Stockout Rate %"], "Series": ["dim_warehouse.warehouse_id"]}, "Tỷ lệ hết hàng theo kho"),
         ]},
         {"id": "p05_lastmile", "name": "Last-Mile Delivery", "visuals": cards(["OTD %", "Avg Last Mile Hours", "Late Parcels", "Failed Delivery %", "Happy Path Share"]) + [
@@ -437,7 +459,7 @@ def pages_spec() -> list[dict]:
         ]},
         {"id": "p07_rootcause", "name": "Root Cause & What-if", "visuals": [
             ("decompositionTreeVisual", G(10, 10, 620, 330), {"Analyze": ["OTD %"], "ExplainBy": ["dim_carrier.carrier_name", "dim_province.region", "dim_warehouse.warehouse_id"]}, "Decomposition Tree: OTD"),
-            ("keyDriversVisual", G(640, 10, 620, 330), {"Target": ["fct_review.rating"], "Explanatory": ["fct_review.is_late_order", "fct_review.is_damaged_order"]},
+            ("keyDriversVisual", G(640, 10, 620, 330), {"Target": ["Avg Rating"], "ExplainBy": ["fct_review.is_late_order", "fct_review.is_damaged_order"], "Details": ["fct_review.review_id"]},
              "Key Influencers: rating thấp (tương quan ≠ nhân quả, xem DiD/RDD)"),
             ("slicer", G(10, 350, 300, 100), {"Values": ["@_WhatIf_DiversionMonths.Diversion Months"]}, "Số tháng đi vòng"),
             ("slicer", G(320, 350, 300, 100), {"Values": ["@_WhatIf_FreightIncrease.Freight Increase"]}, "% tăng cước"),
@@ -452,16 +474,17 @@ def pages_spec() -> list[dict]:
             ("clusteredBarChart", G(10, 430, 1250, 250), {"Category": ["analytics_lp_allocation.carrier_code"], "Y": ["LP Cost Current", "LP Cost Optimized"]}, "Phân bổ LP: hiện tại vs tối ưu"),
         ]},
         {"id": "p09_forecast", "name": "Forecasts", "visuals": [
-            ("lineChart", G(10, 10, 1250, 330), {"Category": ["analytics_forecast.target_date"], "Y": ["Forecast P10", "Forecast P50", "Forecast P90", "Forecast Actual"]}, "Dự báo đơn 28 ngày (P10-P90) vs thực tế"),
+            ("lineChart", G(10, 10, 1250, 330), {"Category": ["analytics_forecast.target_date"], "Y": ["Forecast P10", "Forecast P50", "Forecast P90", "Forecast Actual"]}, "Dự báo đơn 28 ngày (P10-P90) vs thực tế (mặc định: toàn quốc, reconciled)"),
             ("slicer", G(10, 350, 300, 120), {"Values": ["analytics_forecast.level"]}, "Cấp"),
             ("slicer", G(320, 350, 300, 120), {"Values": ["analytics_forecast.model"]}, "Mô hình"),
             ("slicer", G(630, 350, 300, 120), {"Values": ["analytics_forecast.series_id"]}, "Chuỗi"),
-            ("tableEx", G(10, 480, 1250, 200), {"Values": ["analytics_forecast.series_id", "analytics_forecast.forecast_origin", "analytics_forecast.horizon"]}, None),
+            ("tableEx", G(10, 480, 1250, 200), {"Values": ["analytics_forecast.series_id", "analytics_forecast.model", "analytics_forecast.forecast_origin", "analytics_forecast.horizon",
+                                                          "analytics_forecast.yhat_p50", "analytics_forecast.actual"]}, None),
         ]},
         {"id": "p10_dq", "name": "Data Quality & Freshness", "visuals": cards(["Data As Of", "Rows Quarantined", "DQ Issues", "GMV", "Orders", "OTD %"]) + [
             ("clusteredBarChart", G(10, 120, 620, 300), {"Category": ["dq_issue_log.defect_type"], "Y": ["DQ Issues"]}, "Lỗi theo loại"),
             ("clusteredBarChart", G(640, 120, 620, 300), {"Category": ["dq_issue_log.action"], "Y": ["DQ Issues"]}, "Lỗi theo hành động"),
-            ("text", G(10, 430, 1250, 120), "Đối chiếu GMV, Orders, OTD %, Avg Rating với reports/kpis/expected_kpis.csv (cùng định nghĩa, cùng mốc cutoff). "
+            ("text", G(10, 430, 1250, 120), "Đối chiếu GMV, Orders, OTD % (trang này) và Avg Rating (Executive Overview) với reports/kpis/expected_kpis.csv (cùng định nghĩa, cùng mốc cutoff). "
                                             "Lệch > 0.1% -> kiểm tra refresh/DataRoot trước khi chạy gate 8 --confirm-manual."),
         ]},
         {"id": "p11_province_drill", "name": "Province Detail (drill-through)", "binding": "Drillthrough", "visuals": cards(["GMV", "Orders", "OTD %", "Cost to Serve per Order"]) + [

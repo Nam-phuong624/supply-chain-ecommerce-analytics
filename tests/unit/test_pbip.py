@@ -100,3 +100,24 @@ def test_field_parameter_is_not_projected_as_value(tmp_path):
             assert all(not p["queryRef"].startswith("_FieldParams.") for p in role["projections"]), f
             checked += len(role.get("fieldParameters", []))
     assert checked >= 1
+
+
+def _measures() -> dict[str, tuple[str, str]]:
+    return {name: (dax, fmt) for name, dax, fmt, _ in pbip.MEASURES}
+
+
+def test_percent_point_columns_are_not_scaled_again():
+    assert pbip.fmt_for("magnitude_pct", "float") == r"0.0\%"
+    assert pbip.fmt_for("discount_pct", "float") == r"0.0\%"
+    assert pbip.fmt_for("retention_rate", "float") == "0.0%"
+
+
+def test_measures_match_kpi_definitions():
+    m = _measures()
+    # Pareto theo SKU phải tính từ dòng hàng; GMV cấp đơn không lọc theo sản phẩm
+    assert "fct_order_item" in m["Product Sales"][0] and "[Product Sales]" in m["Cumulative GMV %"][0]
+    assert 'mode] <> "truck"' in m["Freight Cost per TEU"][0]
+    assert "order_status" in m["Return Rate %"][0]
+    for name in ("Forecast P10", "Forecast P50", "Forecast P90", "Forecast Actual"):
+        dax = m[name][0]
+        assert "analytics_forecast[level] = lvl" in dax and "analytics_forecast[model] = mdl" in dax, name

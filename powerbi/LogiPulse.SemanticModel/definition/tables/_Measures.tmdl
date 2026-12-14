@@ -61,22 +61,25 @@ table _Measures
 		displayFolder: Thương mại
 		lineageTag: 2fd2adfc-947f-5329-ab7f-b6bfde89971a
 
-	measure 'Return Rate %' = DIVIDE(CALCULATE([Orders], fct_order[is_returned] = TRUE()), [Orders])
+	measure 'Return Rate %' = DIVIDE(CALCULATE(COUNTROWS(fct_order), fct_order[is_returned] = TRUE(), fct_order[order_status] IN {"delivered", "returned"}), CALCULATE(COUNTROWS(fct_order), fct_order[order_status] IN {"delivered", "returned"}))
 		formatString: 0.0%
 		displayFolder: Thương mại
 		lineageTag: bfa75fd0-fd80-5ebc-a62d-7d35efd7e677
 
+	measure 'Product Sales' = CALCULATE(SUM(fct_order_item[line_amount_vnd]), fct_order[is_cancelled] = FALSE())
+		formatString: #,0 "₫"
+		displayFolder: Thương mại
+		lineageTag: 249110f2-ee0f-5561-94b2-663fc896e8c7
+
 	measure 'Cumulative GMV %' =
-			VAR cur = [GMV]
-			VAR tbl = ADDCOLUMNS(ALLSELECTED(dim_product[sku]), "@g", [GMV])
-			VAR rk = RANKX(tbl, [@g], cur, DESC, Dense)
-			VAR cum = SUMX(FILTER(tbl, RANKX(tbl, [@g], [@g], DESC, Dense) <= rk), [@g])
-			RETURN DIVIDE(cum, SUMX(tbl, [@g]))
+			VAR cur = [Product Sales]
+			VAR tbl = ADDCOLUMNS(ALLSELECTED(dim_product[sku]), "@g", [Product Sales])
+			RETURN DIVIDE(SUMX(FILTER(tbl, [@g] >= cur), [@g]), SUMX(tbl, [@g]))
 		formatString: 0.0%
 		displayFolder: Thương mại
 		lineageTag: 83c7cc65-6001-5027-a8f7-5a83a5309b42
 
-	measure 'SKU GMV Rank' = RANKX(ALLSELECTED(dim_product[sku]), [GMV], , DESC, Dense)
+	measure 'SKU GMV Rank' = RANKX(ALLSELECTED(dim_product[sku]), [Product Sales], , DESC, Dense)
 		formatString: #,0
 		displayFolder: Thương mại
 		lineageTag: 6f5d07b4-024f-5ef0-a018-661db3cf9e58
@@ -231,12 +234,18 @@ table _Measures
 		displayFolder: Nhập khẩu
 		lineageTag: ff06b12e-4a56-5925-adef-84116bb5b680
 
-	measure 'Freight Cost per TEU' = DIVIDE(SUM(fct_inbound_shipment[freight_cost_usd]), SUM(fct_inbound_shipment[teu]))
+	measure 'Freight Cost per TEU' = CALCULATE(DIVIDE(SUM(fct_inbound_shipment[freight_cost_usd]), SUM(fct_inbound_shipment[teu])), fct_inbound_shipment[mode] <> "truck")
 		formatString: "$"#,0
 		displayFolder: Nhập khẩu
 		lineageTag: 9821cd7a-6ca0-5c64-8fcb-0395b300db46
 
-	measure 'Diversion-era Transit Delta' = CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = TRUE()) - CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = FALSE())
+	measure 'Diversion-era Transit Delta' =
+			VAR d = MINX(FILTER(ALL(analytics_chokepoint_events), analytics_chokepoint_events[chokepoint_code] = "BAB_EL_MANDEB" && analytics_chokepoint_events[direction] = "drop"), analytics_chokepoint_events[start_date])
+			VAR ea = CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = TRUE(), fct_inbound_shipment[booking_date] >= d)
+			VAR eb = CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = TRUE(), fct_inbound_shipment[booking_date] < d)
+			VAR oa = CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = FALSE(), fct_inbound_shipment[booking_date] >= d)
+			VAR ob = CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = FALSE(), fct_inbound_shipment[booking_date] < d)
+			RETURN IF(NOT ISBLANK(ea) && NOT ISBLANK(eb), (ea - eb) - (oa - ob))
 		formatString: 0.0
 		displayFolder: Nhập khẩu
 		lineageTag: 4d0c3ca9-d9d8-5355-a7ba-99aca76fad52
@@ -334,22 +343,34 @@ table _Measures
 		displayFolder: Kịch bản
 		lineageTag: 083e074e-3744-5b25-ab20-f25d57f81373
 
-	measure 'Forecast P10' = SUM(analytics_forecast[yhat_p10])
+	measure 'Forecast P10' =
+			VAR lvl = CALCULATE(SELECTEDVALUE(analytics_forecast[level], "national"), ALLSELECTED(analytics_forecast))
+			VAR mdl = CALCULATE(SELECTEDVALUE(analytics_forecast[model], IF(lvl = "port", "ses", "reconciled")), ALLSELECTED(analytics_forecast))
+			RETURN CALCULATE(SUM(analytics_forecast[yhat_p10]), analytics_forecast[level] = lvl, analytics_forecast[model] = mdl)
 		formatString: #,0
 		displayFolder: Dự báo
 		lineageTag: a532dda2-0088-52c3-ba22-24110518d15f
 
-	measure 'Forecast P50' = SUM(analytics_forecast[yhat_p50])
+	measure 'Forecast P50' =
+			VAR lvl = CALCULATE(SELECTEDVALUE(analytics_forecast[level], "national"), ALLSELECTED(analytics_forecast))
+			VAR mdl = CALCULATE(SELECTEDVALUE(analytics_forecast[model], IF(lvl = "port", "ses", "reconciled")), ALLSELECTED(analytics_forecast))
+			RETURN CALCULATE(SUM(analytics_forecast[yhat_p50]), analytics_forecast[level] = lvl, analytics_forecast[model] = mdl)
 		formatString: #,0
 		displayFolder: Dự báo
 		lineageTag: 7bf06795-de88-5257-a682-d1b0872aff76
 
-	measure 'Forecast P90' = SUM(analytics_forecast[yhat_p90])
+	measure 'Forecast P90' =
+			VAR lvl = CALCULATE(SELECTEDVALUE(analytics_forecast[level], "national"), ALLSELECTED(analytics_forecast))
+			VAR mdl = CALCULATE(SELECTEDVALUE(analytics_forecast[model], IF(lvl = "port", "ses", "reconciled")), ALLSELECTED(analytics_forecast))
+			RETURN CALCULATE(SUM(analytics_forecast[yhat_p90]), analytics_forecast[level] = lvl, analytics_forecast[model] = mdl)
 		formatString: #,0
 		displayFolder: Dự báo
 		lineageTag: dbe1b69f-e186-552b-88e2-7fb57bf4c48f
 
-	measure 'Forecast Actual' = SUM(analytics_forecast[actual])
+	measure 'Forecast Actual' =
+			VAR lvl = CALCULATE(SELECTEDVALUE(analytics_forecast[level], "national"), ALLSELECTED(analytics_forecast))
+			VAR mdl = CALCULATE(SELECTEDVALUE(analytics_forecast[model], IF(lvl = "port", "ses", "reconciled")), ALLSELECTED(analytics_forecast))
+			RETURN CALCULATE(SUM(analytics_forecast[actual]), analytics_forecast[level] = lvl, analytics_forecast[model] = mdl)
 		formatString: #,0
 		displayFolder: Dự báo
 		lineageTag: 3d809170-9387-5394-bbc6-b59c8b2193f0
@@ -360,7 +381,7 @@ table _Measures
 		lineageTag: b751842e-ba87-5da4-810a-e6333ae040d1
 
 	measure 'Data As Of' = MAX(fct_order[order_ts_local])
-		formatString: dd/mm/yyyy hh:nn
+		formatString: dd/mm/yyyy
 		displayFolder: Chất lượng dữ liệu
 		lineageTag: 57df8b8b-a606-53e4-980b-90a4ad76caab
 

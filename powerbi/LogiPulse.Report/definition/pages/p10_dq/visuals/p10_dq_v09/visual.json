@@ -18,7 +18,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Đối chiếu GMV, Orders, OTD %, Avg Rating với reports/kpis/expected_kpis.csv (cùng định nghĩa, cùng mốc cutoff). Lệch > 0.1% -> kiểm tra refresh/DataRoot trước khi chạy gate 8 --confirm-manual."
+                    "value": "Đối chiếu GMV, Orders, OTD % (trang này) và Avg Rating (Executive Overview) với reports/kpis/expected_kpis.csv (cùng định nghĩa, cùng mốc cutoff). Lệch > 0.1% -> kiểm tra refresh/DataRoot trước khi chạy gate 8 --confirm-manual."
                   }
                 ]
               }

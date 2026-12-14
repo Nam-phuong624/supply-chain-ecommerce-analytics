@@ -37,7 +37,7 @@ table analytics_chokepoint_events
 
 	column magnitude_pct
 		dataType: double
-		formatString: 0.0%
+		formatString: 0.0\%
 		lineageTag: f3dd40d6-01ea-5bff-af52-1b8993f1ab29
 		summarizeBy: sum
 		sourceColumn: magnitude_pct

@@ -27,7 +27,7 @@ table dim_campaign
 
 	column discount_pct
 		dataType: double
-		formatString: 0.0%
+		formatString: 0.0\%
 		lineageTag: 1ada3de9-631f-59f9-9d73-bb2b5bf7975f
 		summarizeBy: sum
 		sourceColumn: discount_pct

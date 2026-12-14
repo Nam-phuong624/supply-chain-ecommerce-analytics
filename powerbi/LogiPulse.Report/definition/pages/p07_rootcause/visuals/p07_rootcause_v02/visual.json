@@ -16,21 +16,21 @@
           "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fct_review"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "rating"
+                  "Property": "Avg Rating"
                 }
               },
-              "queryRef": "fct_review.rating",
-              "nativeQueryRef": "rating"
+              "queryRef": "_Measures.Avg Rating",
+              "nativeQueryRef": "Avg Rating"
             }
           ]
         },
-        "Explanatory": {
+        "ExplainBy": {
           "projections": [
             {
               "field": {
@@ -59,6 +59,24 @@
               },
               "queryRef": "fct_review.is_damaged_order",
               "nativeQueryRef": "is_damaged_order"
+            }
+          ]
+        },
+        "Details": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_review"
+                    }
+                  },
+                  "Property": "review_id"
+                }
+              },
+              "queryRef": "fct_review.review_id",
+              "nativeQueryRef": "review_id"
             }
           ]
         }

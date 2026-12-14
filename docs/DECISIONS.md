@@ -93,3 +93,9 @@ Mỗi quyết định là một mục `## ADR-XXX: <tiêu đề>` gồm: **Bối
 **Quyết định:** `analysis.db.q()` thêm `order by all` cho truy vấn không có `ORDER BY` cấp ngoài cùng; truy vấn có `ORDER BY` phải đủ khóa để không còn hòa. `run.py docs` đối chiếu số chính của insight với file bằng chứng.
 **Phương án đã cân nhắc:** `SET threads=1` (chậm hơn, vẫn phụ thuộc thứ tự vật lý sau mỗi lần build); sửa từng notebook (dễ sót).
 **Hệ quả:** đã chạy phân tích hai lần có build lại warehouse ở giữa; sai khác còn lại chỉ ở chữ số thứ ~15 của số thực (cộng đa luồng).
+
+## ADR-016: PBIP phải mở được trên Desktop 2.144; measure theo định nghĩa KPI
+**Bối cảnh:** lần đầu mở trên Power BI Desktop 2.144, dự án không nạp được (schema `definition.pbir` 2.0.0, thiếu thuộc tính bắt buộc, compatibility level mặc định 1700). Sau khi nạp: Pareto SKU phẳng, % sự kiện sai 100 lần, cước/TEU gồm cả xe tải, "Diversion-era Transit Delta" so tuyến EU với tuyến Á, dự báo cộng dồn mọi cấp và mô hình.
+**Quyết định:** ghim schema PBIR 1.x và compatibility level 1600. Pareto dùng `Product Sales` từ `fct_order_item`. `Return Rate %` và `Freight Cost per TEU` theo định nghĩa KPI (khác DAX ghi ở spec 05 cho cước/TEU: loại `truck` vì không có TEU). Delta đi vòng là DiD trước/sau mốc `BAB_EL_MANDEB` phát hiện được. Dự báo mặc định toàn quốc, `reconciled`.
+**Phương án đã cân nhắc:** yêu cầu nâng cấp Desktop (người đọc portfolio không chắc có bản mới).
+**Hệ quả:** 111 file JSON kiểm tra bằng schema của microsoft/json-schemas; test đơn vị chặn các lỗi trên tái diễn.

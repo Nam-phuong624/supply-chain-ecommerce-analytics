@@ -36,6 +36,20 @@
                       "Entity": "analytics_forecast"
                     }
                   },
+                  "Property": "model"
+                }
+              },
+              "queryRef": "analytics_forecast.model",
+              "nativeQueryRef": "model"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_forecast"
+                    }
+                  },
                   "Property": "forecast_origin"
                 }
               },
@@ -55,6 +69,34 @@
               },
               "queryRef": "analytics_forecast.horizon",
               "nativeQueryRef": "horizon"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_forecast"
+                    }
+                  },
+                  "Property": "yhat_p50"
+                }
+              },
+              "queryRef": "analytics_forecast.yhat_p50",
+              "nativeQueryRef": "yhat_p50"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "analytics_forecast"
+                    }
+                  },
+                  "Property": "actual"
+                }
+              },
+              "queryRef": "analytics_forecast.actual",
+              "nativeQueryRef": "actual"
             }
           ]
         }

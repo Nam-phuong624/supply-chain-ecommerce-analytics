@@ -40,11 +40,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "GMV"
+                  "Property": "Product Sales"
                 }
               },
-              "queryRef": "_Measures.GMV",
-              "nativeQueryRef": "GMV"
+              "queryRef": "_Measures.Product Sales",
+              "nativeQueryRef": "Product Sales"
             }
           ]
         },
@@ -66,6 +66,24 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Product Sales"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "drillFilterOtherVisuals": true,

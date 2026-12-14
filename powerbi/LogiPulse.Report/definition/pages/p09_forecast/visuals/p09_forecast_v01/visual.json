@@ -107,7 +107,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Dự báo đơn 28 ngày (P10-P90) vs thực tế'"
+                  "Value": "'Dự báo đơn 28 ngày (P10-P90) vs thực tế (mặc định: toàn quốc, reconciled)'"
                 }
               }
             }
