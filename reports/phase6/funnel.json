@@ -16,14 +16,6 @@
       "purchase_rate": 0.5888913662826706,
       "session_conversion": 0.0287887706039797
     },
-    "marketplace_b": {
-      "sessions": 2886840,
-      "view_rate": 0.6400527912873591,
-      "cart_rate": 0.1250967403246145,
-      "checkout_rate": 0.530407320080469,
-      "purchase_rate": 0.5728175137233791,
-      "session_conversion": 0.024326945726122682
-    },
     "social_commerce": {
       "sessions": 4166502,
       "view_rate": 0.5501161405898761,
@@ -47,6 +39,14 @@
       "checkout_rate": 0.5794783546997622,
       "purchase_rate": 0.6083654586336681,
       "session_conversion": 0.044716303539312
+    },
+    "marketplace_b": {
+      "sessions": 2886840,
+      "view_rate": 0.6400527912873591,
+      "cart_rate": 0.1250967403246145,
+      "checkout_rate": 0.530407320080469,
+      "purchase_rate": 0.5728175137233791,
+      "session_conversion": 0.024326945726122682
     }
   },
   "by_device": {
@@ -81,12 +81,12 @@
   },
   "fee_effect": {
     "model": "logit P(purchase | checkout) ~ phí ship/30k + ngày cam kết + kênh",
-    "coef_fee_per_30k_vnd": -0.6225506399898174,
-    "odds_ratio_fee_per_30k": 0.5365740833829055,
-    "coef_promised_day": -0.08154428284682992,
+    "coef_fee_per_30k_vnd": -0.6225506399898179,
+    "odds_ratio_fee_per_30k": 0.5365740833829052,
+    "coef_promised_day": -0.08154428284682846,
     "ci95_fee": [
-      -0.6757971575710727,
-      -0.5693041224085621
+      -0.6757971575710733,
+      -0.5693041224085624
     ],
     "n": 18666
   },

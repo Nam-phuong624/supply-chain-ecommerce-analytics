@@ -9,24 +9,24 @@
       "notebook": "06_demand_campaigns"
     },
     "gscpi_freight_cost_sensitivity": {
-      "estimate": 0.17940040100590807,
-      "ci_low": 0.1783654607252121,
-      "ci_high": 0.18038349246199017,
+      "estimate": 0.17940040101063412,
+      "ci_low": 0.17822260545258628,
+      "ci_high": 0.18052083478628453,
       "method": "NLS: log(cost/base) = a + log(1+γ·GSCPI_asof) + δ·diverted; bootstrap 200 lần",
       "notebook": "06_redsea_disruption",
-      "diversion_cost_multiplier": 1.3523408386198599
+      "diversion_cost_multiplier": 1.3523408384951638
     },
     "late_delivery_rating_drop": {
-      "estimate": 0.9034440365216847,
-      "ci_low": 0.889482191237891,
-      "ci_high": 0.9174058818054784,
+      "estimate": 0.9034440365214155,
+      "ci_low": 0.8894821912376262,
+      "ci_high": 0.9174058818052048,
       "method": "OLS rating ~ is_late + is_damaged (HC1); đối chiếu phân phối sao",
       "notebook": "06_lastmile_experience_rdd"
     },
     "late_first_order_repurchase_ratio_180d": {
-      "estimate": 0.7687209138746233,
-      "ci_low": 0.7550163912246556,
-      "ci_high": 0.7826741913109061,
+      "estimate": 0.7687209138746245,
+      "ci_low": 0.7550163912246568,
+      "ci_high": 0.7826741913109073,
       "method": "Modified Poisson (SE robust): mua lại trong 180 ngày ~ đơn đầu trễ + cohort quý + vùng + kênh + COD; khách mới, không member, đơn đầu không hư hỏng",
       "notebook": "06_cohort_churn",
       "raw_rate_late": 0.384533751672588,
@@ -34,16 +34,16 @@
       "n": 124243.0
     },
     "rain_lastmile_delay_hours_per_10mm": {
-      "estimate": 4.9541086429636865,
-      "ci_low": 4.908705520115956,
-      "ci_high": 4.999511765811417,
+      "estimate": 4.954108642962388,
+      "ci_low": 4.908705520114669,
+      "ci_high": 4.999511765810107,
       "method": "OLS last_mile_hours ~ rain/10mm + FE zone×service×carrier, kiện giao lần 1, mưa <= 80mm (bin cho thấy bão hòa)",
       "notebook": "06_lastmile_experience_rdd"
     },
     "redsea_diversion_extra_transit_days": {
-      "estimate": 12.138616431898523,
-      "ci_low": 11.814000865038919,
-      "ci_high": 12.463231998758127,
+      "estimate": 12.13861643189856,
+      "ci_low": 11.814000865038954,
+      "ci_high": 12.463231998758166,
       "method": "DiD lane EU (L08-L10) vs châu Á/Mỹ, FE lane+tháng, SE cụm lane-tuần",
       "notebook": "06_redsea_disruption"
     },

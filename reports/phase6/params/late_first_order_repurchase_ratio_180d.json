@@ -1,7 +1,7 @@
 {
-  "estimate": 0.7687209138746233,
-  "ci_low": 0.7550163912246556,
-  "ci_high": 0.7826741913109061,
+  "estimate": 0.7687209138746245,
+  "ci_low": 0.7550163912246568,
+  "ci_high": 0.7826741913109073,
   "method": "Modified Poisson (SE robust): mua lại trong 180 ngày ~ đơn đầu trễ + cohort quý + vùng + kênh + COD; khách mới, không member, đơn đầu không hư hỏng",
   "notebook": "06_cohort_churn",
   "raw_rate_late": 0.384533751672588,

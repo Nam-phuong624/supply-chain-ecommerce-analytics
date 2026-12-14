@@ -1,8 +1,8 @@
 {
-  "estimate": 0.17940040100590807,
-  "ci_low": 0.1783654607252121,
-  "ci_high": 0.18038349246199017,
+  "estimate": 0.17940040101063412,
+  "ci_low": 0.17822260545258628,
+  "ci_high": 0.18052083478628453,
   "method": "NLS: log(cost/base) = a + log(1+γ·GSCPI_asof) + δ·diverted; bootstrap 200 lần",
   "notebook": "06_redsea_disruption",
-  "diversion_cost_multiplier": 1.3523408386198599
+  "diversion_cost_multiplier": 1.3523408384951638
 }
