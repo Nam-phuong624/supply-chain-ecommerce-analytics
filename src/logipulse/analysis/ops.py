@@ -114,13 +114,15 @@ def solve_allocation(options: pd.DataFrame, demand: pd.Series, carrier_cap: pd.S
     b_ub.append(-min_otd * float(demand.sum()))
     res = linprog(c, A_ub=A_ub.tocsr(), b_ub=np.array(b_ub), A_eq=A_eq.tocsr(), b_eq=b_eq,
                   bounds=(0, None), method="highs")
-    opt["parcels_per_day"] = res.x if res.x is not None else 0.0
+    if res.status != 0:  # vô nghiệm/không hội tụ: không được ghi phân bổ 0 kiện như một kết quả
+        raise RuntimeError(f"LP phân bổ không giải được: {res.message}")
+    opt["parcels_per_day"] = res.x
     cons = ["đáp ứng đủ nhu cầu từng tỉnh (đẳng thức theo tỉnh)",
             "công suất hãng theo kho (carrier_capacity.csv, tăng trưởng theo năm)",
             "công suất xuất kho/ngày (dim_warehouse.daily_capacity_orders)",
             f"OTD bình quân >= {min_otd:.4f}"]
-    info = {"solver": "HiGHS (scipy.optimize.linprog)", "status": "Optimal" if res.status == 0 else res.message,
-            "objective": float(res.fun) if res.status == 0 else None, "constraints": cons, "n_variables": n}
+    info = {"solver": "HiGHS (scipy.optimize.linprog)", "status": "Optimal", "objective": float(res.fun),
+            "constraints": cons, "n_variables": n}
     return opt, info
 
 

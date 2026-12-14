@@ -98,3 +98,16 @@ def test_variant_table():
     v = O.variant_table(p)
     assert v.is_happy_path.sum() == 1 and v.iloc[0].variant_path == "A > B"
     assert v.case_share.sum() == pytest.approx(1.0) and v.iloc[0].median_hours == 2.0
+
+
+def _two_carriers(cap_c1: float, cap_c2: float, penalty: float = 0.0):
+    opt = pd.DataFrame({
+        "province_code": ["P1", "P1"], "warehouse_id": ["W1", "W1"], "carrier_code": ["C1", "C2"],
+        "cost_per_parcel_vnd": [10.0, 20.0], "expected_otd": [0.80, 0.95]})
+    cap = pd.Series({("W1", "C1"): cap_c1, ("W1", "C2"): cap_c2})
+    return O.solve_allocation(opt, pd.Series({"P1": 100.0}), cap, pd.Series({"W1": 1000.0}), 0.0, penalty)
+
+
+def test_infeasible_allocation_raises_instead_of_returning_zeros():
+    with pytest.raises(RuntimeError, match="LP"):
+        _two_carriers(30.0, 30.0)  # công suất 60 < nhu cầu 100
