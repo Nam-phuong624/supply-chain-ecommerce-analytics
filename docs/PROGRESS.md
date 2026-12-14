@@ -4,7 +4,7 @@ Claude Code cập nhật file này sau mỗi phase. Trạng thái: `TODO` / `IN 
 
 | Phase | Trạng thái | Ghi chú |
 |---|---|---|
-| Phase 0 — Môi trường & khung | TODO |  |
+| Phase 0 — Môi trường & khung | PASSED 2026-12-14 | venv py3.12, DuckDB 2.0.1, dbt 1.12; 4 commit tác vụ; xóa 4 test v1 sót (B-001) |
 | Phase 1 — Ingest dữ liệu thật | TODO |  |
 | Phase 2 — Bộ sinh vận hành | TODO |  |
 | Phase 3 — Staging & làm sạch | TODO |  |
