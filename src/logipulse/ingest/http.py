@@ -30,6 +30,12 @@ def _policy() -> dict[str, Any]:
     return sources_config().get("network_policy", {})
 
 
+_TRANSIENT = (
+    requests.ConnectionError,
+    requests.Timeout,
+    requests.exceptions.ChunkedEncodingError,  # phản hồi bị đứt giữa chừng
+    requests.exceptions.ContentDecodingError,
+)
 _SESSION: requests.Session | None = None
 
 
@@ -45,8 +51,10 @@ def session() -> requests.Session:
 def _do_get(url: str, params: dict | None, timeout: float) -> requests.Response:
     try:
         r = session().get(url, params=params, timeout=timeout)
-    except (requests.ConnectionError, requests.Timeout) as e:
+    except _TRANSIENT as e:
         raise RetryableHTTP(str(e)) from e
+    except requests.RequestException as e:  # vd. vòng chuyển hướng, URL sai: thử lại vô ích
+        raise SourceError(f"Lỗi request {url}: {e}") from e
     if r.status_code in (429, 500, 502, 503, 504):
         raise RetryableHTTP(f"HTTP {r.status_code} {url}")
     if r.status_code >= 400:
