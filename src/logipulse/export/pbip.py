@@ -493,6 +493,8 @@ def build(out: Path = PBI) -> dict:
                                      "datasetReference": {"byPath": {"path": "../LogiPulse.SemanticModel"}}})
     d = sm / "definition"
     extra = ["_Measures", "_TimeCalc", "_FieldParams"] + [w[0] for w in WHATIF]
+    # thiếu file này Desktop tự gán mức mới nhất, bản cũ hơn (2.144: tối đa 1609) sẽ không mở được
+    _write(d / "database.tmdl", "database\n\tcompatibilityLevel: 1600\n")
     _write(d / "model.tmdl", model_tmdl(list(tables) + extra))
     _write(d / "expressions.tmdl", EXPRESSIONS.format(t1=tag("expr", "DataRoot"), t2=tag("expr", "fnLoad")))
     _write(d / "relationships.tmdl", relationships_tmdl())

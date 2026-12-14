@@ -80,3 +80,9 @@ def test_report_required_properties_present(tmp_path):
     for f in marks:
         sections = json.loads(f.read_text(encoding="utf-8"))["explorationState"]["sections"]
         assert all("visualContainers" in s for s in sections.values()), f.name
+
+
+def test_model_compatibility_level_pinned(tmp_path):
+    pbip.build(tmp_path)
+    text = (tmp_path / "LogiPulse.SemanticModel" / "definition" / "database.tmdl").read_text(encoding="utf-8")
+    assert int(re.search(r"compatibilityLevel: (\d+)", text).group(1)) <= 1609
