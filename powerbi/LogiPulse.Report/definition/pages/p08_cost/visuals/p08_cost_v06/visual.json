@@ -19,14 +19,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fct_order"
+                      "Entity": "_MarginSteps"
                     }
                   },
-                  "Property": "payment_method"
+                  "Property": "Step"
                 }
               },
-              "queryRef": "fct_order.payment_method",
-              "nativeQueryRef": "payment_method"
+              "queryRef": "_MarginSteps.Step",
+              "nativeQueryRef": "Step"
             }
           ]
         },
@@ -40,14 +40,32 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Contribution Margin"
+                  "Property": "Margin Bridge"
                 }
               },
-              "queryRef": "_Measures.Contribution Margin",
-              "nativeQueryRef": "Contribution Margin"
+              "queryRef": "_Measures.Margin Bridge",
+              "nativeQueryRef": "Margin Bridge"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_MarginSteps"
+                  }
+                },
+                "Property": "Step"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "drillFilterOtherVisuals": true,
@@ -65,7 +83,62 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Lợi nhuận góp theo phương thức thanh toán'"
+                  "Value": "'Từ doanh thu thuần tới lợi nhuận góp'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000000D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000000D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

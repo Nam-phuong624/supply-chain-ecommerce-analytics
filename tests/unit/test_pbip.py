@@ -136,3 +136,32 @@ def test_trend_lines_are_not_daily_spaghetti(tmp_path):
         series = qs.get("Series", {}).get("projections", [])
         if any(p["queryRef"] in ("dim_lane.lane_label", "dim_chokepoint.chokepoint_name", "dim_port.port_name") for p in series):
             assert doc.get("filterConfig", {}).get("filters"), f
+
+
+def test_margin_bridge_and_category_charts(tmp_path):
+    pbip.build(tmp_path)
+    docs = [json.loads(f.read_text(encoding="utf-8")) for f in (tmp_path / "LogiPulse.Report").rglob("visual.json")]
+    by_type: dict[str, list] = {}
+    for d in docs:
+        by_type.setdefault(d["visual"]["visualType"], []).append(d)
+    # phễu chỉ dùng cho các bước nối tiếp nhau, không dùng để so các kênh
+    (funnel,) = by_type["funnel"]
+    assert "Category" not in funnel["visual"]["query"]["queryState"]
+    (bridge,) = by_type["waterfallChart"]
+    assert bridge["visual"]["query"]["queryState"]["Category"]["projections"][0]["queryRef"] == "_MarginSteps.Step"
+    dax = pbip.margin_bridge_dax()
+    for col in ("net_revenue_vnd", "cogs_vnd", "landed_freight_vnd", "last_mile_cost_vnd", "payment_fee_vnd",
+                "cod_fee_vnd", "pick_pack_vnd", "return_cost_vnd"):
+        assert dax.count(f"fct_order[{col}]") == 1, col
+    assert any(flt["type"] == "TopN" for d in docs for flt in d.get("filterConfig", {}).get("filters", []))
+
+
+def test_cohort_visuals_skip_incomplete_month(tmp_path):
+    pbip.build(tmp_path)
+    seen = 0
+    for f in (tmp_path / "LogiPulse.Report").rglob("visual.json"):
+        text = f.read_text(encoding="utf-8")
+        if "agg_cohort_retention.months_since_first" in text:
+            assert "Retention Rate (tháng trọn)" in text, f
+            seen += 1
+    assert seen == 2

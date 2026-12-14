@@ -131,6 +131,51 @@ table _Measures
 		displayFolder: Biểu đồ
 		lineageTag: 52bfbfc0-ec81-5521-bdc6-a9a16fcb5948
 
+	measure 'Retention Rate (tháng trọn)' =
+			VAR last = CALCULATE(MAX(fct_order[order_ts_local]), REMOVEFILTERS())
+			RETURN CALCULATE([Retention Rate], FILTER(agg_cohort_retention, EOMONTH(EDATE(agg_cohort_retention[cohort_month], agg_cohort_retention[months_since_first]), 0) <= last))
+		formatString: 0.0%
+		displayFolder: Biểu đồ
+		lineageTag: 22a6a491-e078-5811-89e6-c6d570c9649b
+
+	measure 'Margin Bridge' =
+			SWITCH(SELECTEDVALUE(_MarginSteps[Step Order]),
+			    1, SUM(fct_order[net_revenue_vnd]),
+			    2, -SUM(fct_order[cogs_vnd]),
+			    3, -SUM(fct_order[landed_freight_vnd]),
+			    4, -SUM(fct_order[last_mile_cost_vnd]),
+			    5, -(SUM(fct_order[payment_fee_vnd]) + SUM(fct_order[cod_fee_vnd])),
+			    6, -(SUM(fct_order[pick_pack_vnd]) + SUM(fct_order[return_cost_vnd]))
+			)
+		formatString: #,0 "₫"
+		displayFolder: Biểu đồ
+		lineageTag: 2794d6e0-2eee-550b-b63c-4664582b1798
+
+	measure Phiên = SUM(fct_funnel_daily[sessions])
+		formatString: #,0
+		displayFolder: Biểu đồ
+		lineageTag: 909a5bdf-3db8-5e88-9b14-abc5b32e3551
+
+	measure 'Xem sản phẩm' = SUM(fct_funnel_daily[product_views])
+		formatString: #,0
+		displayFolder: Biểu đồ
+		lineageTag: f8f9e403-2079-5129-81cf-831e65430967
+
+	measure 'Thêm giỏ' = SUM(fct_funnel_daily[add_to_cart])
+		formatString: #,0
+		displayFolder: Biểu đồ
+		lineageTag: 59b57d15-48cb-5ef4-a27d-1d40b226c127
+
+	measure 'Thanh toán' = SUM(fct_funnel_daily[checkout_start])
+		formatString: #,0
+		displayFolder: Biểu đồ
+		lineageTag: 571bc8ae-27a7-5a52-bf53-b9486297b57b
+
+	measure 'Đặt đơn' = SUM(fct_funnel_daily[orders_placed])
+		formatString: #,0
+		displayFolder: Biểu đồ
+		lineageTag: cae07de1-162e-5a2f-85eb-403172a4c81c
+
 	measure 'SKU GMV Rank' = RANKX(ALLSELECTED(dim_product[sku]), [Product Sales], , DESC, Dense)
 		formatString: #,0
 		displayFolder: Thương mại

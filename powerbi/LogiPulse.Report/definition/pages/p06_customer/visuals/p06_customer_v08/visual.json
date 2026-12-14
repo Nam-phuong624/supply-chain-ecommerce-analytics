@@ -5,31 +5,13 @@
     "x": 10,
     "y": 430,
     "z": 0,
-    "width": 400,
-    "height": 250
+    "width": 310,
+    "height": 270
   },
   "visual": {
     "visualType": "funnel",
     "query": {
       "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fct_funnel_daily"
-                    }
-                  },
-                  "Property": "channel"
-                }
-              },
-              "queryRef": "fct_funnel_daily.channel",
-              "nativeQueryRef": "channel"
-            }
-          ]
-        },
         "Y": {
           "projections": [
             {
@@ -40,11 +22,67 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Session Conversion %"
+                  "Property": "Phiên"
                 }
               },
-              "queryRef": "_Measures.Session Conversion %",
-              "nativeQueryRef": "Session Conversion %"
+              "queryRef": "_Measures.Phiên",
+              "nativeQueryRef": "Phiên"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Xem sản phẩm"
+                }
+              },
+              "queryRef": "_Measures.Xem sản phẩm",
+              "nativeQueryRef": "Xem sản phẩm"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Thêm giỏ"
+                }
+              },
+              "queryRef": "_Measures.Thêm giỏ",
+              "nativeQueryRef": "Thêm giỏ"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Thanh toán"
+                }
+              },
+              "queryRef": "_Measures.Thanh toán",
+              "nativeQueryRef": "Thanh toán"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Đặt đơn"
+                }
+              },
+              "queryRef": "_Measures.Đặt đơn",
+              "nativeQueryRef": "Đặt đơn"
             }
           ]
         }
@@ -65,7 +103,36 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Phễu theo kênh'"
+                  "Value": "'Phễu từ phiên tới đơn'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
                 }
               }
             }

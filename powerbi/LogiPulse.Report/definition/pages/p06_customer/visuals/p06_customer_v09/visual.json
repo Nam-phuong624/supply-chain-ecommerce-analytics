@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "p06_customer_v09",
   "position": {
-    "x": 420,
+    "x": 330,
     "y": 430,
     "z": 0,
-    "width": 420,
-    "height": 250
+    "width": 300,
+    "height": 270
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -22,11 +22,11 @@
                       "Entity": "fct_funnel_daily"
                     }
                   },
-                  "Property": "device"
+                  "Property": "channel"
                 }
               },
-              "queryRef": "fct_funnel_daily.device",
-              "nativeQueryRef": "device"
+              "queryRef": "fct_funnel_daily.channel",
+              "nativeQueryRef": "channel"
             }
           ]
         },
@@ -40,28 +40,32 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Cart Rate %"
+                  "Property": "Session Conversion %"
                 }
               },
-              "queryRef": "_Measures.Cart Rate %",
-              "nativeQueryRef": "Cart Rate %"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Stockout View Share %"
-                }
-              },
-              "queryRef": "_Measures.Stockout View Share %",
-              "nativeQueryRef": "Stockout View Share %"
+              "queryRef": "_Measures.Session Conversion %",
+              "nativeQueryRef": "Session Conversion %"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Session Conversion %"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "drillFilterOtherVisuals": true,
@@ -79,7 +83,22 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Thêm giỏ & xem hàng hết theo thiết bị'"
+                  "Value": "'Tỷ lệ chuyển đổi theo kênh'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

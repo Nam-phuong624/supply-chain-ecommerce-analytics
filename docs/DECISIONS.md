@@ -105,3 +105,4 @@ Mỗi quyết định là một mục `## ADR-XXX: <tiêu đề>` gồm: **Bối
 **Quyết định:** xu hướng gom theo `month_start`; cột tổng bỏ tháng chưa trọn. Eo biển: 3 tuyến bị ảnh hưởng + thanh so sánh cả 9 tuyến. Lane: 2 đường (qua Biển Đỏ / khác) + thanh trước–sau theo từng tuyến. Retention: trễ và đúng hạn, tháng 1–24. Đường tham chiếu (UCL/LCL, P10/P90) xám đứt nét. Bảng 4 màu đã kiểm tra mù màu.
 **Phương án đã cân nhắc:** small multiples (chật trên trang 1280×720); giữ theo ngày và thêm thanh zoom (vẫn rối ở khung nhìn mặc định).
 **Hệ quả:** biến động trong tháng không còn thấy trên trang tổng quan; dự báo vẫn theo ngày (không cộng được phân vị theo tuần) và có thanh zoom.
+**Bổ sung cùng ngày:** so sánh kênh dùng thanh xếp hạng, phễu chỉ dùng cho các bước phiên → đơn; waterfall là cầu doanh thu thuần → lợi nhuận góp (bảng `_MarginSteps`); ma trận cohort tô nhiệt, tháng 1–12, bỏ tháng chưa trọn; chi phí theo tỉnh chỉ hiện 10 tỉnh cao nhất.

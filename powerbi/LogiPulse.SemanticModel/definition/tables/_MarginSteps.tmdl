@@ -1,0 +1,29 @@
+table _MarginSteps
+	lineageTag: 978e10d4-0c33-58f0-a8ef-4e3cdc77dd41
+
+	column Step
+		dataType: string
+		lineageTag: a6753932-6353-5a58-8b04-185048821901
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Step Order'
+
+	column 'Step Order'
+		dataType: int64
+		isHidden
+		lineageTag: 0c258ecf-e0f1-5eb4-9152-ba71ffb7bade
+		summarizeBy: none
+		sourceColumn: [Value2]
+
+	partition _MarginSteps = calculated
+		mode: import
+		source =
+				{
+				    ("Doanh thu thuần", 1),
+				    ("Giá vốn", 2),
+				    ("Cước nhập khẩu", 3),
+				    ("Giao chặng cuối", 4),
+				    ("Thanh toán và COD", 5),
+				    ("Đóng gói và hoàn", 6)
+				}
+

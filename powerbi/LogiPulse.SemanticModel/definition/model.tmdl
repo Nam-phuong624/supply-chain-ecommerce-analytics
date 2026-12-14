@@ -50,6 +50,7 @@ ref table analytics_shap_importance
 ref table _Measures
 ref table _TimeCalc
 ref table _FieldParams
+ref table _MarginSteps
 ref table _WhatIf_DiversionMonths
 ref table _WhatIf_FreightIncrease
 ref table _WhatIf_StockoutSensitivity

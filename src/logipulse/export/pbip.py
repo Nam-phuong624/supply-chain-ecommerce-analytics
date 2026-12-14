@@ -171,6 +171,22 @@ def transit_by_period(op: str) -> str:
             f'RETURN CALCULATE([Inbound Ocean Transit Days], fct_inbound_shipment[booking_date] {op} d)')
 
 
+# các bước cầu lợi nhuận: (nhãn, DAX có dấu); tổng các bước đúng bằng Contribution Margin
+MARGIN_STEPS = [
+    ("Doanh thu thuần", "SUM(fct_order[net_revenue_vnd])"),
+    ("Giá vốn", "-SUM(fct_order[cogs_vnd])"),
+    ("Cước nhập khẩu", "-SUM(fct_order[landed_freight_vnd])"),
+    ("Giao chặng cuối", "-SUM(fct_order[last_mile_cost_vnd])"),
+    ("Thanh toán và COD", "-(SUM(fct_order[payment_fee_vnd]) + SUM(fct_order[cod_fee_vnd]))"),
+    ("Đóng gói và hoàn", "-(SUM(fct_order[pick_pack_vnd]) + SUM(fct_order[return_cost_vnd]))"),
+]
+
+
+def margin_bridge_dax() -> str:
+    cases = ",\n".join(f"    {i}, {dax}" for i, (_, dax) in enumerate(MARGIN_STEPS, 1))
+    return f"SWITCH(SELECTEDVALUE(_MarginSteps[Step Order]),\n{cases}\n)"
+
+
 MEASURES: list[tuple[str, str, str, str]] = [  # (tên, DAX, format, thư mục)
     ("GMV", "CALCULATE(SUM(fct_order[gmv_vnd]), fct_order[is_cancelled] = FALSE())", FMT_VND, "Thương mại"),
     ("Orders", "CALCULATE(COUNTROWS(fct_order), fct_order[is_cancelled] = FALSE())", "#,0", "Thương mại"),
@@ -200,6 +216,16 @@ MEASURES: list[tuple[str, str, str, str]] = [  # (tên, DAX, format, thư mục)
     ("Eo biển so với 2023 (90 ngày)",
      "VAR last = CALCULATE(MAX(fct_chokepoint_daily[date]), REMOVEFILTERS())\n"
      "RETURN CALCULATE([Chokepoint Transits vs 2023 %], DATESINPERIOD(dim_date[date], last, -90, DAY))", "0.0%", "Biểu đồ"),
+    ("Retention Rate (tháng trọn)",
+     "VAR last = CALCULATE(MAX(fct_order[order_ts_local]), REMOVEFILTERS())\n"
+     "RETURN CALCULATE([Retention Rate], FILTER(agg_cohort_retention, "
+     "EOMONTH(EDATE(agg_cohort_retention[cohort_month], agg_cohort_retention[months_since_first]), 0) <= last))", "0.0%", "Biểu đồ"),
+    ("Margin Bridge", margin_bridge_dax(), FMT_VND, "Biểu đồ"),
+    ("Phiên", "SUM(fct_funnel_daily[sessions])", "#,0", "Biểu đồ"),
+    ("Xem sản phẩm", "SUM(fct_funnel_daily[product_views])", "#,0", "Biểu đồ"),
+    ("Thêm giỏ", "SUM(fct_funnel_daily[add_to_cart])", "#,0", "Biểu đồ"),
+    ("Thanh toán", "SUM(fct_funnel_daily[checkout_start])", "#,0", "Biểu đồ"),
+    ("Đặt đơn", "SUM(fct_funnel_daily[orders_placed])", "#,0", "Biểu đồ"),
     ("SKU GMV Rank", "RANKX(ALLSELECTED(dim_product[sku]), [Product Sales], , DESC, Dense)", "#,0", "Thương mại"),
     ("OTD %", "DIVIDE(CALCULATE(COUNTROWS(fct_parcel), fct_parcel[is_on_time] = TRUE()), "
               "CALCULATE(COUNTROWS(fct_parcel), fct_parcel[parcel_status] = \"delivered\"))", "0.0%", "Giao hàng"),
@@ -330,6 +356,18 @@ def timecalc_tmdl() -> str:
 
 FIELD_PARAM = ["GMV", "Orders", "OTD %", "Avg Rating", "Contribution Margin", "Cost to Serve per Order", "Stockout Rate %",
                "Inbound Ocean Transit Days"]
+
+
+def marginsteps_tmdl() -> str:
+    rows = ",\n".join(f'\t\t\t\t    ("{name}", {i})' for i, (name, _) in enumerate(MARGIN_STEPS, 1))
+    t = "_MarginSteps"
+    return "\n".join([
+        f"table {t}", f"\tlineageTag: {tag('table', t)}", "",
+        "\tcolumn Step", "\t\tdataType: string", f"\t\tlineageTag: {tag('col', t, 'Step')}", "\t\tsummarizeBy: none",
+        "\t\tsourceColumn: [Value1]", "\t\tsortByColumn: 'Step Order'", "",
+        "\tcolumn 'Step Order'", "\t\tdataType: int64", "\t\tisHidden", f"\t\tlineageTag: {tag('col', t, 'Step Order')}",
+        "\t\tsummarizeBy: none", "\t\tsourceColumn: [Value2]", "",
+        f"\tpartition {t} = calculated", "\t\tmode: import", "\t\tsource =", "\t\t\t\t{", rows, "\t\t\t\t}", ""]) + "\n"
 
 
 def fieldparams_tmdl() -> str:
@@ -482,6 +520,38 @@ def keep(column: str, values: list[str]) -> dict:
                 "Values": [[{"Literal": {"Value": v}}] for v in values]}}}]}}
 
 
+def top_n(column: str, measure: str, n: int) -> dict:
+    """Bộ lọc cấp visual: chỉ giữ n giá trị của cột có measure lớn nhất."""
+    t, c = column.split(".", 1)
+    col = {"Column": {"Expression": {"SourceRef": {"Source": "d"}}, "Property": c}}
+    subquery = {"Version": 2,
+                "From": [{"Name": "d", "Entity": t, "Type": 0}, {"Name": "m", "Entity": "_Measures", "Type": 0}],
+                "Select": [{**col, "Name": "field"}],
+                "OrderBy": [{"Direction": 2, "Expression": {"Measure": {"Expression": {"SourceRef": {"Source": "m"}}, "Property": measure}}}],
+                "Top": n}
+    return {"name": tag("topn", column + measure)[:20],
+            "field": {"Column": {"Expression": {"SourceRef": {"Entity": t}}, "Property": c}}, "type": "TopN",
+            "filter": {"Version": 2,
+                       "From": [{"Name": "subquery", "Expression": {"Subquery": {"Query": subquery}}, "Type": 2},
+                                {"Name": "d", "Entity": t, "Type": 0}],
+                       "Where": [{"Condition": {"In": {"Expressions": [col], "Table": {"SourceRef": {"Source": "subquery"}}}}}]}}
+
+
+def heat_cells(measure: str, high: str) -> list[dict]:
+    """Tô nền ô ma trận từ trắng tới màu `high` theo giá trị (chữ vẫn phải đọc được nên dùng màu nhạt)."""
+    ref = {"Measure": {"Expression": {"SourceRef": {"Entity": "_Measures"}}, "Property": measure}}
+    rule = {"linearGradient2": {"min": {"color": {"Literal": {"Value": "'#ffffff'"}}},
+                                "max": {"color": {"Literal": {"Value": f"'{high}'"}}},
+                                "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'asZero'"}}}}}
+    return [{"properties": {"backColor": {"solid": {"color": {"expr": {"FillRule": {"Input": ref, "FillRule": rule}}}}}},
+             "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "metadata": f"_Measures.{measure}"}}]
+
+
+def labels_in(unit: int, decimals: int = 1) -> list[dict]:
+    """Nhãn số theo đơn vị cố định (1000 = K, 10**6 = M, 10**9 = bn); đơn vị tự động làm tròn mất khác biệt."""
+    return [{"properties": {"show": _lit("true"), "labelDisplayUnits": _lit(f"{unit}D"), "labelPrecision": _lit(f"{decimals}L")}}]
+
+
 DATA_LABELS = [{"properties": {"show": _lit("true")}}]
 THREE_CHOKEPOINTS = ["'BAB_EL_MANDEB'", "'SUEZ'", "'CAPE_GOOD_HOPE'"]
 
@@ -542,14 +612,23 @@ def pages_spec() -> list[dict]:
                                                           "analytics_process_variants.median_hours"]}, "Biến thể quy trình (happy path, MISROUTED)"),
         ]},
         {"id": "p06_customer", "name": "Customer Lifecycle & Funnel", "visuals": cards(["Retention Rate", "Session Conversion %", "Cart Rate %", "CLV 12M", "Churn Prob Avg"]) + [
-            ("pivotTable", G(10, 120, 620, 300), {"Rows": ["agg_cohort_retention.cohort_month"], "Columns": ["agg_cohort_retention.months_since_first"], "Values": ["Retention Rate"]}, "Ma trận cohort"),
-            ("lineChart", G(640, 120, 620, 300), {"Category": ["agg_cohort_retention.months_since_first"], "Y": ["Retention Rate"], "Series": ["agg_cohort_retention.cohort_group"]}, "Retention tháng 1-24: đơn đầu trễ vs đúng hạn",
+            ("pivotTable", G(10, 120, 620, 300), {"Rows": ["agg_cohort_retention.cohort_month"], "Columns": ["agg_cohort_retention.months_since_first"], "Values": ["Retention Rate (tháng trọn)"]},
+             "Tỷ lệ quay lại theo cohort, tháng 1-12 (ô đậm hơn = cao hơn)",
+             {"filters": [keep("agg_cohort_retention.cohort_group", ["'all'"]),
+                          keep("agg_cohort_retention.months_since_first", [f"{m}L" for m in range(1, 13)])],
+              "objects": {"values": heat_cells("Retention Rate (tháng trọn)", "#60a5fa")}}),
+            ("lineChart", G(640, 120, 620, 300), {"Category": ["agg_cohort_retention.months_since_first"], "Y": ["Retention Rate (tháng trọn)"], "Series": ["agg_cohort_retention.cohort_group"]}, "Retention tháng 1-24: đơn đầu trễ vs đúng hạn",
              {"filters": [keep("agg_cohort_retention.cohort_group", ["'first_late'", "'first_on_time'"]),
                           keep("agg_cohort_retention.months_since_first", [f"{m}L" for m in range(1, 25)])],
               "objects": {"dataPoint": series_colors("agg_cohort_retention.cohort_group", {"first_late": ORANGE, "first_on_time": BLUE})}}),
-            ("funnel", G(10, 430, 400, 250), {"Category": ["fct_funnel_daily.channel"], "Y": ["Session Conversion %"]}, "Phễu theo kênh"),
-            ("clusteredBarChart", G(420, 430, 420, 250), {"Category": ["fct_funnel_daily.device"], "Y": ["Cart Rate %", "Stockout View Share %"]}, "Thêm giỏ & xem hàng hết theo thiết bị"),
-            ("clusteredBarChart", G(850, 430, 410, 250), {"Category": ["analytics_customer_scores.cluster_name"], "Y": ["CLV 12M"]}, "CLV theo phân khúc"),
+            ("funnel", G(10, 430, 310, 270), {"Y": ["Phiên", "Xem sản phẩm", "Thêm giỏ", "Thanh toán", "Đặt đơn"]},
+             "Phễu từ phiên tới đơn", {"objects": {"labels": labels_in(10**6)}}),
+            ("clusteredBarChart", G(330, 430, 300, 270), {"Category": ["fct_funnel_daily.channel"], "Y": ["Session Conversion %"]},
+             "Tỷ lệ chuyển đổi theo kênh", {"sort": "Session Conversion %", "objects": {"labels": DATA_LABELS}}),
+            ("clusteredBarChart", G(640, 430, 300, 270), {"Category": ["fct_funnel_daily.device"], "Y": ["Cart Rate %", "Stockout View Share %"]},
+             "Thêm giỏ & xem hàng hết theo thiết bị"),
+            ("clusteredBarChart", G(950, 430, 320, 270), {"Category": ["analytics_customer_scores.cluster_name"], "Y": ["CLV 12M"]},
+             "CLV theo phân khúc", {"sort": "CLV 12M"}),
         ]},
         {"id": "p07_rootcause", "name": "Root Cause & What-if", "visuals": [
             ("decompositionTreeVisual", G(10, 10, 620, 330), {"Analyze": ["OTD %"], "ExplainBy": ["dim_carrier.carrier_name", "dim_province.region", "dim_warehouse.warehouse_id"]}, "Decomposition Tree: OTD"),
@@ -563,8 +642,14 @@ def pages_spec() -> list[dict]:
                                                           "analytics_scenario_results.p50", "analytics_scenario_results.p95"]}, "Monte Carlo P05/P50/P95"),
         ]},
         {"id": "p08_cost", "name": "Cost to Serve & Network", "visuals": cards(["Cost to Serve per Order", "Last Mile Cost per Order", "Margin %", "Loss-making Orders %", "Optimized Cost Saving %"]) + [
-            ("waterfallChart", G(10, 120, 620, 300), {"Category": ["fct_order.payment_method"], "Y": ["Contribution Margin"]}, "Lợi nhuận góp theo phương thức thanh toán"),
-            ("clusteredBarChart", G(640, 120, 620, 300), {"Category": ["dim_province.province_name"], "Y": ["Cost to Serve per Order"]}, "Chi phí phục vụ/đơn theo tỉnh"),
+            ("waterfallChart", G(10, 120, 620, 300), {"Category": ["@_MarginSteps.Step"], "Y": ["Margin Bridge"]},
+             "Từ doanh thu thuần tới lợi nhuận góp", {"sort": ("@_MarginSteps.Step", "Ascending"), "objects": {
+                 "labels": labels_in(10**9), "valueAxis": [{"properties": {"labelDisplayUnits": _lit("1000000000D")}}],
+                 "legend": [{"properties": {"show": _lit("false")}}]}}),
+            ("clusteredBarChart", G(640, 120, 620, 300), {"Category": ["dim_province.province_name"], "Y": ["Cost to Serve per Order"]},
+             "10 tỉnh có chi phí phục vụ/đơn cao nhất",
+             {"sort": "Cost to Serve per Order", "filters": [top_n("dim_province.province_name", "Cost to Serve per Order", 10)],
+              "objects": {"labels": labels_in(1000)}}),
             ("clusteredBarChart", G(10, 430, 1250, 250), {"Category": ["analytics_lp_allocation.carrier_code"], "Y": ["LP Cost Current", "LP Cost Optimized"]}, "Phân bổ LP: hiện tại vs tối ưu"),
         ]},
         {"id": "p09_forecast", "name": "Forecasts", "visuals": [
@@ -622,7 +707,7 @@ def build(out: Path = PBI) -> dict:
     _write(rpt / "definition.pbir", {"$schema": f"{SCHEMA}/item/report/definitionProperties/1.0.0/schema.json", "version": "4.0",
                                      "datasetReference": {"byPath": {"path": "../LogiPulse.SemanticModel"}}})
     d = sm / "definition"
-    extra = ["_Measures", "_TimeCalc", "_FieldParams"] + [w[0] for w in WHATIF]
+    extra = ["_Measures", "_TimeCalc", "_FieldParams", "_MarginSteps"] + [w[0] for w in WHATIF]
     # thiếu file này Desktop tự gán mức mới nhất, bản cũ hơn (2.144: tối đa 1609) sẽ không mở được
     _write(d / "database.tmdl", "database\n\tcompatibilityLevel: 1600\n")
     _write(d / "model.tmdl", model_tmdl(list(tables) + extra))
@@ -633,6 +718,7 @@ def build(out: Path = PBI) -> dict:
     _write(d / "tables" / "_Measures.tmdl", measures_tmdl())
     _write(d / "tables" / "_TimeCalc.tmdl", timecalc_tmdl())
     _write(d / "tables" / "_FieldParams.tmdl", fieldparams_tmdl())
+    _write(d / "tables" / "_MarginSteps.tmdl", marginsteps_tmdl())
     for w in WHATIF:
         _write(d / "tables" / f"{w[0]}.tmdl", whatif_tmdl(*w))
     for ft, fc, tt, tc, _ in RELATIONSHIPS:

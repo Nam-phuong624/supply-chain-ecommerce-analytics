@@ -40,11 +40,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Retention Rate"
+                  "Property": "Retention Rate (tháng trọn)"
                 }
               },
-              "queryRef": "_Measures.Retention Rate",
-              "nativeQueryRef": "Retention Rate"
+              "queryRef": "_Measures.Retention Rate (tháng trọn)",
+              "nativeQueryRef": "Retention Rate (tháng trọn)"
             }
           ]
         },
