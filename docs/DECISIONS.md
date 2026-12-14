@@ -87,3 +87,9 @@ Mỗi quyết định là một mục `## ADR-XXX: <tiêu đề>` gồm: **Bối
 **Quyết định:** nếu lake còn bản ghi `_batch_date < S` mà không có state `S − 1` thì báo lỗi kèm các ngày `--start` dùng được; không xóa gì. Lake không có dữ liệu trước `S` (lake trống, hoặc `S` = `ops_history_start`) vẫn cold start như cũ.
 **Phương án đã cân nhắc:** tự lùi về snapshot gần nhất trước `S` (âm thầm sinh lại khoảng rộng hơn yêu cầu); giữ mọi snapshot (tốn đĩa).
 **Hệ quả:** muốn cold start giữa chừng trên lake đã có lịch sử thì phải dùng thư mục `--lake` mới.
+
+## ADR-015: Truy vấn phân tích trả thứ tự ổn định
+**Bối cảnh:** DuckDB đa luồng trả dòng theo thứ tự không cố định. Lấy mẫu, bootstrap, K-means và thứ tự cạnh quy trình đổi giữa các lần chạy dù đã cố định seed; số trong INSIGHTS.md không còn khớp báo cáo (fill rate hiện tại 85,3% → 88,5% → 87,2% trên cùng dữ liệu).
+**Quyết định:** `analysis.db.q()` thêm `order by all` cho truy vấn không có `ORDER BY` cấp ngoài cùng; truy vấn có `ORDER BY` phải đủ khóa để không còn hòa. `run.py docs` đối chiếu số chính của insight với file bằng chứng.
+**Phương án đã cân nhắc:** `SET threads=1` (chậm hơn, vẫn phụ thuộc thứ tự vật lý sau mỗi lần build); sửa từng notebook (dễ sót).
+**Hệ quả:** đã chạy phân tích hai lần có build lại warehouse ở giữa; sai khác còn lại chỉ ở chữ số thứ ~15 của số thực (cộng đa luồng).
