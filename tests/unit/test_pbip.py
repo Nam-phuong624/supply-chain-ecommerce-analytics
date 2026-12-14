@@ -86,3 +86,17 @@ def test_model_compatibility_level_pinned(tmp_path):
     pbip.build(tmp_path)
     text = (tmp_path / "LogiPulse.SemanticModel" / "definition" / "database.tmdl").read_text(encoding="utf-8")
     assert int(re.search(r"compatibilityLevel: (\d+)", text).group(1)) <= 1609
+
+
+def test_field_parameter_is_not_projected_as_value(tmp_path):
+    # cột tham số đặt thẳng vào trục giá trị làm Desktop báo "Can't determine relationships"
+    pbip.build(tmp_path)
+    checked = 0
+    for f in (tmp_path / "LogiPulse.Report").rglob("visual.json"):
+        v = json.loads(f.read_text(encoding="utf-8"))["visual"]
+        if v["visualType"] == "slicer" or "query" not in v:
+            continue
+        for role in v["query"]["queryState"].values():
+            assert all(not p["queryRef"].startswith("_FieldParams.") for p in role["projections"]), f
+            checked += len(role.get("fieldParameters", []))
+    assert checked >= 1

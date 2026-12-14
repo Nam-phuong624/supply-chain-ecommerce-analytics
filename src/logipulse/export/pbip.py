@@ -353,14 +353,20 @@ def visual(vid: str, vtype: str, pos: tuple[int, int, int, int], roles: dict[str
            title: str | None = None, extra: dict | None = None) -> dict:
     qs = {}
     for role, refs in roles.items():
-        proj = []
+        proj, params = [], []
         for r in refs:
+            if r == "@_FieldParams.KPI" and vtype != "slicer":
+                # field parameter: visual chiếu measure đang chọn, kèm tham chiếu tới cột tham số
+                params.append({"parameterExpr": _field(r, tables, measures), "index": len(proj), "length": 1})
+                r = FIELD_PARAM[0]
             f = _field(r, tables, measures)
             key = list(f)[0]
             ent = f[key]["Expression"]["SourceRef"]["Entity"]
             prop = f[key]["Property"]
             proj.append({"field": f, "queryRef": f"{ent}.{prop}", "nativeQueryRef": prop})
         qs[role] = {"projections": proj}
+        if params:
+            qs[role]["fieldParameters"] = params
     v = {"$schema": f"{SCHEMA}/item/report/definition/visualContainer/1.0.0/schema.json", "name": vid,
          "position": {"x": pos[0], "y": pos[1], "z": 0, "width": pos[2], "height": pos[3]},
          "visual": {"visualType": vtype, "query": {"queryState": qs}, "drillFilterOtherVisuals": True}}
@@ -379,6 +385,11 @@ def textbox(vid: str, pos, text: str) -> dict:
                 {"textRuns": [{"value": text}]}]}}]}}}
 
 
+# dropdown bắt buộc chọn đúng một giá trị (các KPI khác đơn vị, không vẽ chung được)
+SINGLE_DROPDOWN = {"data": [{"properties": {"mode": {"expr": {"Literal": {"Value": "'Dropdown'"}}}}}],
+                   "selection": [{"properties": {"strictSingleSelect": {"expr": {"Literal": {"Value": "true"}}}}}]}
+
+
 def pages_spec() -> list[dict]:
     """Mỗi trang: id, displayName, visuals [(type, pos, roles, title)], binding tùy chọn."""
     G = lambda x, y, w, h: (x, y, w, h)  # noqa: E731
@@ -388,7 +399,7 @@ def pages_spec() -> list[dict]:
             ["GMV", "Orders", "OTD %", "Contribution Margin", "Avg Rating", "Revenue at Risk P95"]) + [
             ("lineChart", G(10, 120, 820, 300), {"Category": ["dim_date.date"], "Y": ["GMV", "GMV LY"]}, "GMV so với cùng kỳ năm trước"),
             ("clusteredColumnChart", G(840, 120, 420, 220), {"Category": ["dim_date.year"], "Y": ["@_FieldParams.KPI"]}, "KPI theo năm (chọn KPI bằng field parameter)"),
-            ("slicer", G(840, 345, 420, 75), {"Values": ["@_FieldParams.KPI"]}, "Chọn KPI"),
+            ("slicer", G(840, 345, 420, 75), {"Values": ["@_FieldParams.KPI"]}, "Chọn KPI", {"objects": SINGLE_DROPDOWN}),
             ("text", G(10, 430, 1250, 120), "Câu chuyện 'từ eo biển tới giỏ hàng': Biển Đỏ gián đoạn (dữ liệu thật PortWatch) làm hàng EU về chậm ~12 ngày "
                                             "(DiD), giao trễ làm khách mới ít mua lại hơn (RR ~0.77). Dùng bookmark để đi qua từng bước."),
         ]},
@@ -539,7 +550,7 @@ def build(out: Path = PBI) -> dict:
             if v[0] == "text":
                 vj = textbox(vid, v[1], v[2])
             else:
-                vj = visual(vid, v[0], v[1], v[2], tables, measures, v[3])
+                vj = visual(vid, v[0], v[1], v[2], tables, measures, *v[3:])
             _write(r / "pages" / p["id"] / "visuals" / vid / "visual.json", vj)
             n_vis += 1
     _write(r / "bookmarks" / "bookmarks.json", {"$schema": f"{SCHEMA}/item/report/definition/bookmarksMetadata/1.0.0/schema.json",

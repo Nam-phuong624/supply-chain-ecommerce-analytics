@@ -34,6 +34,22 @@
           "projections": [
             {
               "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "GMV"
+                }
+              },
+              "queryRef": "_Measures.GMV",
+              "nativeQueryRef": "GMV"
+            }
+          ],
+          "fieldParameters": [
+            {
+              "parameterExpr": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
@@ -43,8 +59,8 @@
                   "Property": "KPI"
                 }
               },
-              "queryRef": "_FieldParams.KPI",
-              "nativeQueryRef": "KPI"
+              "index": 0,
+              "length": 1
             }
           ]
         }
