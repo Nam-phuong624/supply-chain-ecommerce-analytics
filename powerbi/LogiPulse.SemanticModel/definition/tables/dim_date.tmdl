@@ -100,12 +100,21 @@ table dim_date
 
 		annotation SummarizationSetBy = Automatic
 
+	column month_start
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: d7413d15-8c30-5c52-b221-91eeab906d68
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
 	partition dim_date = m
 		mode: import
 		source =
 				let
 				    Source = fnLoad("dim_date"),
-				    Selected = Table.SelectColumns(Source, {"date_key", "date", "year", "quarter", "month", "month_name", "iso_week", "day_of_week", "is_weekend", "is_vn_holiday", "is_tet_period", "campaign_code"})
+				    Selected = Table.SelectColumns(Source, {"date_key", "date", "year", "quarter", "month", "month_name", "iso_week", "day_of_week", "is_weekend", "is_vn_holiday", "is_tet_period", "campaign_code", "month_start"})
 				in
 				    Selected
 

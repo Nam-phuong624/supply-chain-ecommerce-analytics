@@ -22,11 +22,11 @@
                       "Entity": "dim_date"
                     }
                   },
-                  "Property": "date"
+                  "Property": "month_start"
                 }
               },
-              "queryRef": "dim_date.date",
-              "nativeQueryRef": "date"
+              "queryRef": "dim_date.month_start",
+              "nativeQueryRef": "month_start"
             }
           ]
         },
@@ -83,10 +83,137 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Tỷ lệ hết hàng theo kho'"
+                  "Value": "'Tỷ lệ hết hàng theo kho (theo tháng)'"
                 }
               }
             }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2563eb'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "dim_warehouse"
+                          }
+                        },
+                        "Property": "warehouse_id"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'FC_HCM'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#7c3aed'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "dim_warehouse"
+                          }
+                        },
+                        "Property": "warehouse_id"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'FC_HN'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#ea580c'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "dim_warehouse"
+                          }
+                        },
+                        "Property": "warehouse_id"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'FC_DN'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       ]

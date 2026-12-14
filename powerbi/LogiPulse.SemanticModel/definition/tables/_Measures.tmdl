@@ -79,6 +79,58 @@ table _Measures
 		displayFolder: Thương mại
 		lineageTag: 83c7cc65-6001-5027-a8f7-5a83a5309b42
 
+	measure 'GMV (tháng trọn)' =
+			VAR last = CALCULATE(MAX(fct_order[order_ts_local]), REMOVEFILTERS())
+			RETURN IF(EOMONTH(MAX(dim_date[date]), 0) <= last, [GMV])
+		formatString: #,0 "₫"
+		displayFolder: Biểu đồ
+		lineageTag: 9e849781-00f2-5a9e-9008-f104b7ab4f62
+
+	measure 'GMV cùng kỳ (tháng trọn)' =
+			VAR last = CALCULATE(MAX(fct_order[order_ts_local]), REMOVEFILTERS())
+			RETURN IF(EOMONTH(MAX(dim_date[date]), 0) <= last, [GMV LY])
+		formatString: #,0 "₫"
+		displayFolder: Biểu đồ
+		lineageTag: 1bd356c4-d821-5932-b17a-ee04a9d71ae5
+
+	measure 'OTD % (tháng trọn)' =
+			VAR last = CALCULATE(MAX(fct_order[order_ts_local]), REMOVEFILTERS())
+			RETURN IF(EOMONTH(MAX(dim_date[date]), 0) <= last, [OTD %])
+		formatString: 0.0%
+		displayFolder: Biểu đồ
+		lineageTag: 8bc29a30-a114-5c91-9412-e9a8bd1f7b17
+
+	measure 'Transit tuyến qua Biển Đỏ' = CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = TRUE())
+		formatString: 0.0
+		displayFolder: Biểu đồ
+		lineageTag: 50aa6196-bc16-5fd8-a448-503cfe3c987d
+
+	measure 'Transit tuyến khác' = CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = FALSE())
+		formatString: 0.0
+		displayFolder: Biểu đồ
+		lineageTag: 51fc246f-feb1-5366-9da4-57633b2b2c6a
+
+	measure 'Transit trước gián đoạn' =
+			VAR d = MINX(FILTER(ALL(analytics_chokepoint_events), analytics_chokepoint_events[chokepoint_code] = "BAB_EL_MANDEB" && analytics_chokepoint_events[direction] = "drop"), analytics_chokepoint_events[start_date])
+			RETURN CALCULATE([Inbound Ocean Transit Days], fct_inbound_shipment[booking_date] < d)
+		formatString: 0.0
+		displayFolder: Biểu đồ
+		lineageTag: 01141977-95b1-5aea-9be7-3e1a3925860f
+
+	measure 'Transit từ gián đoạn' =
+			VAR d = MINX(FILTER(ALL(analytics_chokepoint_events), analytics_chokepoint_events[chokepoint_code] = "BAB_EL_MANDEB" && analytics_chokepoint_events[direction] = "drop"), analytics_chokepoint_events[start_date])
+			RETURN CALCULATE([Inbound Ocean Transit Days], fct_inbound_shipment[booking_date] >= d)
+		formatString: 0.0
+		displayFolder: Biểu đồ
+		lineageTag: 329ee8cb-fdbd-525c-8a36-cf5fe530740a
+
+	measure 'Eo biển so với 2023 (90 ngày)' =
+			VAR last = CALCULATE(MAX(fct_chokepoint_daily[date]), REMOVEFILTERS())
+			RETURN CALCULATE([Chokepoint Transits vs 2023 %], DATESINPERIOD(dim_date[date], last, -90, DAY))
+		formatString: 0.0%
+		displayFolder: Biểu đồ
+		lineageTag: 52bfbfc0-ec81-5521-bdc6-a9a16fcb5948
+
 	measure 'SKU GMV Rank' = RANKX(ALLSELECTED(dim_product[sku]), [Product Sales], , DESC, Dense)
 		formatString: #,0
 		displayFolder: Thương mại

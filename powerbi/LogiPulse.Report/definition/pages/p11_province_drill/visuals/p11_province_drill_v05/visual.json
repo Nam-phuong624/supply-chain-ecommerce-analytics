@@ -22,11 +22,11 @@
                       "Entity": "dim_date"
                     }
                   },
-                  "Property": "date"
+                  "Property": "month_start"
                 }
               },
-              "queryRef": "dim_date.date",
-              "nativeQueryRef": "date"
+              "queryRef": "dim_date.month_start",
+              "nativeQueryRef": "month_start"
             }
           ]
         },
@@ -40,11 +40,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "OTD %"
+                  "Property": "OTD % (tháng trọn)"
                 }
               },
-              "queryRef": "_Measures.OTD %",
-              "nativeQueryRef": "OTD %"
+              "queryRef": "_Measures.OTD % (tháng trọn)",
+              "nativeQueryRef": "OTD % (tháng trọn)"
             }
           ]
         }
@@ -65,7 +65,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'OTD theo thời gian'"
+                  "Value": "'OTD theo tháng'"
                 }
               }
             }

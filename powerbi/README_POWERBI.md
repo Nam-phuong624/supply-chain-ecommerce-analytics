@@ -74,7 +74,7 @@ Năm bookmark kể chuyện "từ eo biển tới giỏ hàng" nằm trong `defi
   - Phân tích `OTD %` theo hãng → vùng → kho.
   - Bấm dấu `+` để chọn AI split *High value / Low value*.
 - **Anomaly detection** (trang Global Disruption Monitor):
-  1. Chọn line chart "Lượt tàu qua eo biển so với 2023".
+  1. Chọn line chart "Ba tuyến bị ảnh hưởng". Desktop chỉ bật được khi biểu đồ có một đường: bỏ *Legend* và lọc còn một eo biển.
   2. Vào *Analytics pane → Find anomalies → On*, đặt sensitivity khoảng 70%.
   3. Đối chiếu với bảng sự kiện PELT bên cạnh (`analytics_chokepoint_events`).
 - Không dùng visual Q&A (Microsoft đã ngừng hỗ trợ).

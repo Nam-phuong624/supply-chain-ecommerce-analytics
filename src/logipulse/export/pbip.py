@@ -41,6 +41,7 @@ def model_tables() -> dict[str, dict[str, str]]:
     ana = yaml.safe_load((ROOT / "contracts" / "analytics_contract.yml").read_text(encoding="utf-8"))["tables"]
     out = {t: {c: s["type"] for c, s in spec["columns"].items()} for t, spec in marts.items() if t not in EXCLUDE}
     out.update({f"analytics_{t}": {c: s["type"] for c, s in spec["columns"].items()} for t, spec in ana.items()})
+    out["dim_date"]["month_start"] = "date"  # dbt đã xuất cột này; dùng làm trục tháng cho biểu đồ xu hướng
     return out
 
 
@@ -157,6 +158,19 @@ def forecast_dax(col: str) -> str:
             f'RETURN CALCULATE(SUM(analytics_forecast[{col}]), analytics_forecast[level] = lvl, analytics_forecast[model] = mdl)')
 
 
+def full_month(measure: str) -> str:
+    """Chỉ trả giá trị cho tháng đã trọn dữ liệu: tháng cuối mới có vài ngày sẽ rơi giả trên đường xu hướng."""
+    return ('VAR last = CALCULATE(MAX(fct_order[order_ts_local]), REMOVEFILTERS())\n'
+            f'RETURN IF(EOMONTH(MAX(dim_date[date]), 0) <= last, [{measure}])')
+
+
+def transit_by_period(op: str) -> str:
+    """Ngày đi biển trước (<) hoặc từ (>=) mốc gián đoạn phát hiện được tại Bab el-Mandeb."""
+    return ('VAR d = MINX(FILTER(ALL(analytics_chokepoint_events), analytics_chokepoint_events[chokepoint_code] = "BAB_EL_MANDEB" '
+            '&& analytics_chokepoint_events[direction] = "drop"), analytics_chokepoint_events[start_date])\n'
+            f'RETURN CALCULATE([Inbound Ocean Transit Days], fct_inbound_shipment[booking_date] {op} d)')
+
+
 MEASURES: list[tuple[str, str, str, str]] = [  # (tên, DAX, format, thư mục)
     ("GMV", "CALCULATE(SUM(fct_order[gmv_vnd]), fct_order[is_cancelled] = FALSE())", FMT_VND, "Thương mại"),
     ("Orders", "CALCULATE(COUNTROWS(fct_order), fct_order[is_cancelled] = FALSE())", "#,0", "Thương mại"),
@@ -176,6 +190,16 @@ MEASURES: list[tuple[str, str, str, str]] = [  # (tên, DAX, format, thư mục)
     ("Cumulative GMV %",
      "VAR cur = [Product Sales]\nVAR tbl = ADDCOLUMNS(ALLSELECTED(dim_product[sku]), \"@g\", [Product Sales])\n"
      "RETURN DIVIDE(SUMX(FILTER(tbl, [@g] >= cur), [@g]), SUMX(tbl, [@g]))", "0.0%", "Thương mại"),
+    ("GMV (tháng trọn)", full_month("GMV"), FMT_VND, "Biểu đồ"),
+    ("GMV cùng kỳ (tháng trọn)", full_month("GMV LY"), FMT_VND, "Biểu đồ"),
+    ("OTD % (tháng trọn)", full_month("OTD %"), "0.0%", "Biểu đồ"),
+    ("Transit tuyến qua Biển Đỏ", "CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = TRUE())", "0.0", "Biểu đồ"),
+    ("Transit tuyến khác", "CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = FALSE())", "0.0", "Biểu đồ"),
+    ("Transit trước gián đoạn", transit_by_period("<"), "0.0", "Biểu đồ"),
+    ("Transit từ gián đoạn", transit_by_period(">="), "0.0", "Biểu đồ"),
+    ("Eo biển so với 2023 (90 ngày)",
+     "VAR last = CALCULATE(MAX(fct_chokepoint_daily[date]), REMOVEFILTERS())\n"
+     "RETURN CALCULATE([Chokepoint Transits vs 2023 %], DATESINPERIOD(dim_date[date], last, -90, DAY))", "0.0%", "Biểu đồ"),
     ("SKU GMV Rank", "RANKX(ALLSELECTED(dim_product[sku]), [Product Sales], , DESC, Dense)", "#,0", "Thương mại"),
     ("OTD %", "DIVIDE(CALCULATE(COUNTROWS(fct_parcel), fct_parcel[is_on_time] = TRUE()), "
               "CALCULATE(COUNTROWS(fct_parcel), fct_parcel[parcel_status] = \"delivered\"))", "0.0%", "Giao hàng"),
@@ -393,8 +417,14 @@ def visual(vid: str, vtype: str, pos: tuple[int, int, int, int], roles: dict[str
     extra = dict(extra or {})
     sort = extra.pop("sort", None)
     if sort:
+        ref, direction = sort if isinstance(sort, tuple) else (sort, "Descending")
         v["visual"]["query"]["sortDefinition"] = {
-            "sort": [{"field": _field(sort, tables, measures), "direction": "Descending"}], "isDefaultSort": False}
+            "sort": [{"field": _field(ref, tables, measures), "direction": direction}], "isDefaultSort": False}
+    filters = extra.pop("filters", None)
+    if filters:
+        v["filterConfig"] = {"filters": filters}
+    if vtype == "card":  # tiêu đề đã nêu tên chỉ số, bỏ nhãn lặp bên dưới
+        extra.setdefault("objects", {"categoryLabels": [{"properties": {"show": _lit("false")}}]})
     v["visual"].update(extra)
     return v
 
@@ -411,6 +441,51 @@ SINGLE_DROPDOWN = {"data": [{"properties": {"mode": {"expr": {"Literal": {"Value
                    "selection": [{"properties": {"strictSingleSelect": {"expr": {"Literal": {"Value": "true"}}}}}]}
 
 
+# màu gắn với thực thể (không theo thứ tự nạp); bảng 4 màu đã qua kiểm tra mù màu
+BLUE, ORANGE, VIOLET, CYAN, GRAY, INK = "#2563eb", "#ea580c", "#7c3aed", "#0891b2", "#94a3b8", "#111827"
+
+
+def _lit(value: str) -> dict:
+    return {"expr": {"Literal": {"Value": value}}}
+
+
+def _fill(color: str) -> dict:
+    return {"fill": {"solid": {"color": _lit(f"'{color}'")}}}
+
+
+def series_colors(column: str, colors: dict[str, str]) -> list[dict]:
+    """dataPoint cho biểu đồ có Series: column = 'bảng.cột', colors = {giá trị: màu}."""
+    t, c = column.split(".", 1)
+    ref = {"Column": {"Expression": {"SourceRef": {"Entity": t}}, "Property": c}}
+    return [{"properties": _fill(color), "selector": {"data": [{"scopeId": {"Comparison": {
+        "ComparisonKind": 0, "Left": ref, "Right": {"Literal": {"Value": f"'{value}'"}}}}}]}}
+        for value, color in colors.items()]
+
+
+def measure_colors(colors: dict[str, str]) -> list[dict]:
+    return [{"properties": _fill(color), "selector": {"metadata": f"_Measures.{m}"}} for m, color in colors.items()]
+
+
+def thin_dashed(*names: str) -> list[dict]:
+    """Đường tham chiếu (giới hạn, phân vị): mảnh, đứt nét để đường chính nổi lên."""
+    return [{"properties": {"lineStyle": _lit("'dashed'"), "strokeWidth": _lit("1L")},
+             "selector": {"metadata": f"_Measures.{m}"}} for m in names]
+
+
+def keep(column: str, values: list[str]) -> dict:
+    """Bộ lọc cấp visual: chỉ giữ các giá trị (literal DAX, vd. "'SUEZ'" hoặc "1L")."""
+    t, c = column.split(".", 1)
+    return {"name": tag("filter", column + "".join(values))[:20],
+            "field": {"Column": {"Expression": {"SourceRef": {"Entity": t}}, "Property": c}}, "type": "Categorical",
+            "filter": {"Version": 2, "From": [{"Name": "f", "Entity": t, "Type": 0}], "Where": [{"Condition": {"In": {
+                "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "f"}}, "Property": c}}],
+                "Values": [[{"Literal": {"Value": v}}] for v in values]}}}]}}
+
+
+DATA_LABELS = [{"properties": {"show": _lit("true")}}]
+THREE_CHOKEPOINTS = ["'BAB_EL_MANDEB'", "'SUEZ'", "'CAPE_GOOD_HOPE'"]
+
+
 def pages_spec() -> list[dict]:
     """Mỗi trang: id, displayName, visuals [(type, pos, roles, title)], binding tùy chọn."""
     G = lambda x, y, w, h: (x, y, w, h)  # noqa: E731
@@ -418,41 +493,60 @@ def pages_spec() -> list[dict]:
     return [
         {"id": "p01_executive", "name": "Executive Overview", "visuals": cards(
             ["GMV", "Orders", "OTD %", "Contribution Margin", "Avg Rating", "Revenue at Risk P95"]) + [
-            ("lineChart", G(10, 120, 820, 300), {"Category": ["dim_date.date"], "Y": ["GMV", "GMV LY"]}, "GMV so với cùng kỳ năm trước"),
+            ("lineChart", G(10, 120, 820, 300), {"Category": ["dim_date.month_start"], "Y": ["GMV (tháng trọn)", "GMV cùng kỳ (tháng trọn)"]},
+             "GMV theo tháng so với cùng kỳ năm trước",
+             {"objects": {"dataPoint": measure_colors({"GMV (tháng trọn)": BLUE, "GMV cùng kỳ (tháng trọn)": GRAY})}}),
             ("clusteredColumnChart", G(840, 120, 420, 220), {"Category": ["dim_date.year"], "Y": ["@_FieldParams.KPI"]}, "KPI theo năm (chọn KPI bằng field parameter)"),
             ("slicer", G(840, 345, 420, 75), {"Values": ["@_FieldParams.KPI"]}, "Chọn KPI", {"objects": SINGLE_DROPDOWN}),
             ("text", G(10, 430, 1250, 120), "Câu chuyện 'từ eo biển tới giỏ hàng': Biển Đỏ gián đoạn (dữ liệu thật PortWatch) làm hàng EU về chậm ~12 ngày "
                                             "(DiD), giao trễ làm khách mới ít mua lại hơn (RR ~0.77). Dùng bookmark để đi qua từng bước."),
         ]},
         {"id": "p02_disruption", "name": "Global Disruption Monitor", "visuals": [
-            ("lineChart", G(10, 10, 820, 300), {"Category": ["dim_date.date"], "Y": ["Chokepoint Transits vs 2023 %"], "Series": ["dim_chokepoint.chokepoint_name"]},
-             "Lượt tàu qua eo biển so với 2023 (bật Anomaly detection)"),
+            ("lineChart", G(10, 10, 820, 300), {"Category": ["dim_date.month_start"], "Y": ["Chokepoint Transits vs 2023 %"], "Series": ["dim_chokepoint.chokepoint_name"]},
+             "Ba tuyến bị ảnh hưởng: lượt tàu so với 2023 (theo tháng)",
+             {"filters": [keep("dim_chokepoint.chokepoint_code", THREE_CHOKEPOINTS)], "objects": {"dataPoint": series_colors(
+                 "dim_chokepoint.chokepoint_name", {"Bab el-Mandeb Strait": ORANGE, "Suez Canal": VIOLET, "Cape of Good Hope": BLUE})}}),
             ("tableEx", G(840, 10, 420, 300), {"Values": ["analytics_chokepoint_events.chokepoint_code", "analytics_chokepoint_events.start_date",
                                                           "analytics_chokepoint_events.direction", "analytics_chokepoint_events.magnitude_pct"]}, "Sự kiện phát hiện (PELT + STL)"),
-            ("lineChart", G(10, 320, 620, 280), {"Category": ["dim_date.date"], "Y": ["GSCPI"]}, "GSCPI (NY Fed)"),
-            ("lineChart", G(640, 320, 620, 280), {"Category": ["dim_date.date"], "Y": ["Port Calls 7D"], "Series": ["dim_port.port_name"]}, "Lượt tàu cảng VN (TB 7 ngày)"),
+            ("clusteredBarChart", G(10, 320, 410, 340), {"Category": ["dim_chokepoint.chokepoint_name"], "Y": ["Eo biển so với 2023 (90 ngày)"]},
+             "Cả 9 eo biển: 90 ngày gần nhất so với 2023", {"sort": ("Eo biển so với 2023 (90 ngày)", "Ascending"), "objects": {"labels": DATA_LABELS}}),
+            ("lineChart", G(430, 320, 410, 340), {"Category": ["dim_date.month_start"], "Y": ["GSCPI"]}, "GSCPI (NY Fed)"),
+            ("lineChart", G(850, 320, 410, 340), {"Category": ["dim_date.month_start"], "Y": ["Port Calls 7D"], "Series": ["dim_port.port_name"]},
+             "Lượt tàu 4 cảng Việt Nam (theo tháng)", {"filters": [keep("dim_port.country_iso3", ["'VNM'"])], "objects": {"dataPoint": series_colors(
+                 "dim_port.port_name", {"Cát Lái (TP.HCM)": BLUE, "Cái Mép - Thị Vải": ORANGE, "Hải Phòng": VIOLET, "Đà Nẵng (Tiên Sa)": CYAN})}}),
         ]},
         {"id": "p03_inbound", "name": "Inbound Supply", "visuals": cards(["Inbound Ocean Transit Days", "ETA Delay Days", "Freight Cost per TEU", "Avg Port Dwell Days", "Diversion-era Transit Delta"]) + [
-            ("lineChart", G(10, 120, 820, 300), {"Category": ["dim_date.date"], "Y": ["Inbound Ocean Transit Days"], "Series": ["dim_lane.lane_label"]}, "Transit theo lane trước/sau gián đoạn"),
+            ("lineChart", G(10, 120, 820, 300), {"Category": ["dim_date.month_start"], "Y": ["Transit tuyến qua Biển Đỏ", "Transit tuyến khác"]},
+             "Ngày đi biển theo tháng đặt chỗ: tuyến qua Biển Đỏ so với tuyến khác",
+             {"objects": {"dataPoint": measure_colors({"Transit tuyến qua Biển Đỏ": ORANGE, "Transit tuyến khác": GRAY})}}),
             ("clusteredBarChart", G(840, 120, 420, 300), {"Category": ["dim_lane.lane_label"], "Y": ["Freight Cost per TEU"]}, "Cước/TEU theo lane"),
-            ("lineChart", G(10, 430, 1250, 250), {"Category": ["dim_date.date"], "Y": ["Inbound Transit by Arrival"]}, "Transit theo ngày cập cảng (USERELATIONSHIP)"),
+            ("clusteredBarChart", G(10, 430, 820, 280), {"Category": ["dim_lane.lane_label"], "Y": ["Transit trước gián đoạn", "Transit từ gián đoạn"]},
+             "Ngày đi biển theo tuyến: trước và từ khi gián đoạn",
+             {"sort": "Transit từ gián đoạn", "objects": {"dataPoint": measure_colors({"Transit trước gián đoạn": GRAY, "Transit từ gián đoạn": ORANGE})}}),
+            ("lineChart", G(840, 430, 420, 280), {"Category": ["dim_date.month_start"], "Y": ["Inbound Transit by Arrival"]}, "Ngày đi biển theo tháng cập cảng"),
         ]},
         {"id": "p04_inventory", "name": "Inventory & Stockout", "visuals": cards(["Stockout Rate %", "Days of Cover", "Safety Stock Units", "Reorder Point Gap"]) + [
             ("pivotTable", G(10, 120, 600, 280), {"Rows": ["analytics_safety_stock.abc_class"], "Columns": ["analytics_safety_stock.xyz_class"], "Values": ["Safety Stock Units"]}, "Ma trận ABC-XYZ"),
             ("lineClusteredColumnComboChart", G(620, 120, 640, 280), {"Category": ["dim_product.sku"], "Y": ["Product Sales"], "Y2": ["Cumulative GMV %"]}, "Pareto SKU (Cumulative GMV %)",
              {"sort": "Product Sales"}),
-            ("lineChart", G(10, 410, 1250, 270), {"Category": ["dim_date.date"], "Y": ["Stockout Rate %"], "Series": ["dim_warehouse.warehouse_id"]}, "Tỷ lệ hết hàng theo kho"),
+            ("lineChart", G(10, 410, 1250, 270), {"Category": ["dim_date.month_start"], "Y": ["Stockout Rate %"], "Series": ["dim_warehouse.warehouse_id"]},
+             "Tỷ lệ hết hàng theo kho (theo tháng)",
+             {"objects": {"dataPoint": series_colors("dim_warehouse.warehouse_id", {"FC_HCM": BLUE, "FC_HN": VIOLET, "FC_DN": ORANGE})}}),
         ]},
         {"id": "p05_lastmile", "name": "Last-Mile Delivery", "visuals": cards(["OTD %", "Avg Last Mile Hours", "Late Parcels", "Failed Delivery %", "Happy Path Share"]) + [
             ("filledMap", G(10, 120, 400, 330), {"Category": ["dim_province.province_name"], "Values": ["OTD % by Dest Province"]}, "OTD theo tỉnh nhận"),
-            ("lineChart", G(420, 120, 840, 330), {"Category": ["dim_date.iso_week"], "Y": ["OTD %", "OTD UCL", "OTD LCL"]}, "SPC p-chart OTD theo tuần"),
+            ("lineChart", G(420, 120, 840, 330), {"Category": ["dim_date.iso_week"], "Y": ["OTD %", "OTD UCL", "OTD LCL"]}, "SPC p-chart OTD theo tuần",
+             {"objects": {"dataPoint": measure_colors({"OTD %": BLUE, "OTD UCL": GRAY, "OTD LCL": GRAY}), "lineStyles": thin_dashed("OTD UCL", "OTD LCL")}}),
             ("clusteredBarChart", G(10, 460, 620, 220), {"Category": ["dim_carrier.carrier_name"], "Y": ["OTD %"]}, "OTD theo hãng"),
             ("tableEx", G(640, 460, 620, 220), {"Values": ["analytics_process_variants.variant_path", "analytics_process_variants.case_share",
                                                           "analytics_process_variants.median_hours"]}, "Biến thể quy trình (happy path, MISROUTED)"),
         ]},
         {"id": "p06_customer", "name": "Customer Lifecycle & Funnel", "visuals": cards(["Retention Rate", "Session Conversion %", "Cart Rate %", "CLV 12M", "Churn Prob Avg"]) + [
             ("pivotTable", G(10, 120, 620, 300), {"Rows": ["agg_cohort_retention.cohort_month"], "Columns": ["agg_cohort_retention.months_since_first"], "Values": ["Retention Rate"]}, "Ma trận cohort"),
-            ("lineChart", G(640, 120, 620, 300), {"Category": ["agg_cohort_retention.months_since_first"], "Y": ["Retention Rate"], "Series": ["agg_cohort_retention.cohort_group"]}, "Retention: đơn đầu trễ vs đúng hạn"),
+            ("lineChart", G(640, 120, 620, 300), {"Category": ["agg_cohort_retention.months_since_first"], "Y": ["Retention Rate"], "Series": ["agg_cohort_retention.cohort_group"]}, "Retention tháng 1-24: đơn đầu trễ vs đúng hạn",
+             {"filters": [keep("agg_cohort_retention.cohort_group", ["'first_late'", "'first_on_time'"]),
+                          keep("agg_cohort_retention.months_since_first", [f"{m}L" for m in range(1, 25)])],
+              "objects": {"dataPoint": series_colors("agg_cohort_retention.cohort_group", {"first_late": ORANGE, "first_on_time": BLUE})}}),
             ("funnel", G(10, 430, 400, 250), {"Category": ["fct_funnel_daily.channel"], "Y": ["Session Conversion %"]}, "Phễu theo kênh"),
             ("clusteredBarChart", G(420, 430, 420, 250), {"Category": ["fct_funnel_daily.device"], "Y": ["Cart Rate %", "Stockout View Share %"]}, "Thêm giỏ & xem hàng hết theo thiết bị"),
             ("clusteredBarChart", G(850, 430, 410, 250), {"Category": ["analytics_customer_scores.cluster_name"], "Y": ["CLV 12M"]}, "CLV theo phân khúc"),
@@ -474,7 +568,9 @@ def pages_spec() -> list[dict]:
             ("clusteredBarChart", G(10, 430, 1250, 250), {"Category": ["analytics_lp_allocation.carrier_code"], "Y": ["LP Cost Current", "LP Cost Optimized"]}, "Phân bổ LP: hiện tại vs tối ưu"),
         ]},
         {"id": "p09_forecast", "name": "Forecasts", "visuals": [
-            ("lineChart", G(10, 10, 1250, 330), {"Category": ["analytics_forecast.target_date"], "Y": ["Forecast P10", "Forecast P50", "Forecast P90", "Forecast Actual"]}, "Dự báo đơn 28 ngày (P10-P90) vs thực tế (mặc định: toàn quốc, reconciled)"),
+            ("lineChart", G(10, 10, 1250, 330), {"Category": ["analytics_forecast.target_date"], "Y": ["Forecast P10", "Forecast P50", "Forecast P90", "Forecast Actual"]}, "Dự báo đơn 28 ngày (P10-P90) vs thực tế (mặc định: toàn quốc, reconciled)",
+             {"objects": {"dataPoint": measure_colors({"Forecast P10": GRAY, "Forecast P90": GRAY, "Forecast P50": BLUE, "Forecast Actual": INK}),
+                          "lineStyles": thin_dashed("Forecast P10", "Forecast P90"), "zoom": [{"properties": {"show": _lit("true")}}]}}),
             ("slicer", G(10, 350, 300, 120), {"Values": ["analytics_forecast.level"]}, "Cấp"),
             ("slicer", G(320, 350, 300, 120), {"Values": ["analytics_forecast.model"]}, "Mô hình"),
             ("slicer", G(630, 350, 300, 120), {"Values": ["analytics_forecast.series_id"]}, "Chuỗi"),
@@ -488,7 +584,7 @@ def pages_spec() -> list[dict]:
                                             "Lệch > 0.1% -> kiểm tra refresh/DataRoot trước khi chạy gate 8 --confirm-manual."),
         ]},
         {"id": "p11_province_drill", "name": "Province Detail (drill-through)", "binding": "Drillthrough", "visuals": cards(["GMV", "Orders", "OTD %", "Cost to Serve per Order"]) + [
-            ("lineChart", G(10, 120, 1250, 300), {"Category": ["dim_date.date"], "Y": ["OTD %"]}, "OTD theo thời gian"),
+            ("lineChart", G(10, 120, 1250, 300), {"Category": ["dim_date.month_start"], "Y": ["OTD % (tháng trọn)"]}, "OTD theo tháng"),
             ("clusteredBarChart", G(10, 430, 1250, 250), {"Category": ["dim_carrier.carrier_name"], "Y": ["Avg Last Mile Hours"]}, "Giờ giao theo hãng"),
         ]},
         {"id": "p12_map_tooltip", "name": "Map Tooltip", "binding": "Tooltip", "visuals": [

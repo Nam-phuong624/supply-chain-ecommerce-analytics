@@ -5,11 +5,11 @@
     "x": 10,
     "y": 320,
     "z": 0,
-    "width": 620,
-    "height": 280
+    "width": 410,
+    "height": 340
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
@@ -19,14 +19,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_date"
+                      "Entity": "dim_chokepoint"
                     }
                   },
-                  "Property": "date"
+                  "Property": "chokepoint_name"
                 }
               },
-              "queryRef": "dim_date.date",
-              "nativeQueryRef": "date"
+              "queryRef": "dim_chokepoint.chokepoint_name",
+              "nativeQueryRef": "chokepoint_name"
             }
           ]
         },
@@ -40,14 +40,32 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "GSCPI"
+                  "Property": "Eo biển so với 2023 (90 ngày)"
                 }
               },
-              "queryRef": "_Measures.GSCPI",
-              "nativeQueryRef": "GSCPI"
+              "queryRef": "_Measures.Eo biển so với 2023 (90 ngày)",
+              "nativeQueryRef": "Eo biển so với 2023 (90 ngày)"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Eo biển so với 2023 (90 ngày)"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "drillFilterOtherVisuals": true,
@@ -65,7 +83,22 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'GSCPI (NY Fed)'"
+                  "Value": "'Cả 9 eo biển: 90 ngày gần nhất so với 2023'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

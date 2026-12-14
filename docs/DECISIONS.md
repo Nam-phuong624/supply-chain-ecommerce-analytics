@@ -99,3 +99,9 @@ Mỗi quyết định là một mục `## ADR-XXX: <tiêu đề>` gồm: **Bối
 **Quyết định:** ghim schema PBIR 1.x và compatibility level 1600. Pareto dùng `Product Sales` từ `fct_order_item`. `Return Rate %` và `Freight Cost per TEU` theo định nghĩa KPI (khác DAX ghi ở spec 05 cho cước/TEU: loại `truck` vì không có TEU). Delta đi vòng là DiD trước/sau mốc `BAB_EL_MANDEB` phát hiện được. Dự báo mặc định toàn quốc, `reconciled`.
 **Phương án đã cân nhắc:** yêu cầu nâng cấp Desktop (người đọc portfolio không chắc có bản mới).
 **Hệ quả:** 111 file JSON kiểm tra bằng schema của microsoft/json-schemas; test đơn vị chặn các lỗi trên tái diễn.
+
+## ADR-017: Biểu đồ xu hướng theo tháng, ít đường, màu gắn với thực thể
+**Bối cảnh:** các biểu đồ đường vẽ theo ngày qua 5–8 năm, tới 12 đường chồng nhau, không đọc được; biểu đồ "cảng VN" lẫn cảng nước ngoài.
+**Quyết định:** xu hướng gom theo `month_start`; cột tổng bỏ tháng chưa trọn. Eo biển: 3 tuyến bị ảnh hưởng + thanh so sánh cả 9 tuyến. Lane: 2 đường (qua Biển Đỏ / khác) + thanh trước–sau theo từng tuyến. Retention: trễ và đúng hạn, tháng 1–24. Đường tham chiếu (UCL/LCL, P10/P90) xám đứt nét. Bảng 4 màu đã kiểm tra mù màu.
+**Phương án đã cân nhắc:** small multiples (chật trên trang 1280×720); giữ theo ngày và thêm thanh zoom (vẫn rối ở khung nhìn mặc định).
+**Hệ quả:** biến động trong tháng không còn thấy trên trang tổng quan; dự báo vẫn theo ngày (không cộng được phân vị theo tuần) và có thanh zoom.

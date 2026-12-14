@@ -121,3 +121,18 @@ def test_measures_match_kpi_definitions():
     for name in ("Forecast P10", "Forecast P50", "Forecast P90", "Forecast Actual"):
         dax = m[name][0]
         assert "analytics_forecast[level] = lvl" in dax and "analytics_forecast[model] = mdl" in dax, name
+
+
+def test_trend_lines_are_not_daily_spaghetti(tmp_path):
+    # theo ngày qua nhiều năm hoặc hàng chục đường chồng nhau thì không đọc được
+    pbip.build(tmp_path)
+    for f in (tmp_path / "LogiPulse.Report").rglob("visual.json"):
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        v = doc["visual"]
+        if v["visualType"] != "lineChart":
+            continue
+        qs = v["query"]["queryState"]
+        assert qs["Category"]["projections"][0]["queryRef"] != "dim_date.date", f
+        series = qs.get("Series", {}).get("projections", [])
+        if any(p["queryRef"] in ("dim_lane.lane_label", "dim_chokepoint.chokepoint_name", "dim_port.port_name") for p in series):
+            assert doc.get("filterConfig", {}).get("filters"), f

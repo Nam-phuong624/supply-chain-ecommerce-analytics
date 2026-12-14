@@ -5,11 +5,11 @@
     "x": 10,
     "y": 430,
     "z": 0,
-    "width": 1250,
-    "height": 250
+    "width": 820,
+    "height": 280
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
@@ -19,14 +19,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_date"
+                      "Entity": "dim_lane"
                     }
                   },
-                  "Property": "date"
+                  "Property": "lane_label"
                 }
               },
-              "queryRef": "dim_date.date",
-              "nativeQueryRef": "date"
+              "queryRef": "dim_lane.lane_label",
+              "nativeQueryRef": "lane_label"
             }
           ]
         },
@@ -40,14 +40,46 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Inbound Transit by Arrival"
+                  "Property": "Transit trước gián đoạn"
                 }
               },
-              "queryRef": "_Measures.Inbound Transit by Arrival",
-              "nativeQueryRef": "Inbound Transit by Arrival"
+              "queryRef": "_Measures.Transit trước gián đoạn",
+              "nativeQueryRef": "Transit trước gián đoạn"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Transit từ gián đoạn"
+                }
+              },
+              "queryRef": "_Measures.Transit từ gián đoạn",
+              "nativeQueryRef": "Transit từ gián đoạn"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Transit từ gián đoạn"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "drillFilterOtherVisuals": true,
@@ -65,10 +97,50 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Transit theo ngày cập cảng (USERELATIONSHIP)'"
+                  "Value": "'Ngày đi biển theo tuyến: trước và từ khi gián đoạn'"
                 }
               }
             }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#94a3b8'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Transit trước gián đoạn"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#ea580c'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Transit từ gián đoạn"
           }
         }
       ]
