@@ -11,7 +11,7 @@ import logging
 import pandas as pd
 
 from logipulse.config import load_reference, sources_config
-from logipulse.ingest.http import get_json
+from logipulse.ingest.http import SourceError, get_json
 
 log = logging.getLogger(__name__)
 
@@ -68,6 +68,9 @@ def fetch(start: dt.date, ingested_at: pd.Timestamp, today: dt.date | None = Non
                 df = pd.concat([keep, fc], ignore_index=True)
         df = df[df["precipitation_sum"].notna()] if not df.empty else df
         frames.append(df)
+    frames = [f for f in frames if not f.empty]
+    if not frames:
+        raise SourceError(f"weather: nguồn không trả dữ liệu cho tỉnh nào ({start} → {end})")
     out = pd.concat(frames, ignore_index=True)
     for c in cfg["daily_vars"]:
         out[c] = pd.to_numeric(out[c], errors="coerce").astype("float64")

@@ -69,7 +69,7 @@ def upsert_by_year(folder: Path, new: pd.DataFrame, key: list[str], vintage_col:
             inserted += len(new_keys - old_keys)
             merged = pd.concat([old, chunk], ignore_index=True, sort=False)
         else:
-            inserted += len(chunk)
+            inserted += len(chunk.drop_duplicates(subset=key))
             merged = chunk
         merged = (merged.sort_values(key + [vintage_col])
                   .drop_duplicates(subset=key, keep="last")
