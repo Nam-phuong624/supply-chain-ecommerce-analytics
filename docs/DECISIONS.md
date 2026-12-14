@@ -30,3 +30,54 @@ Mỗi quyết định là một mục `## ADR-XXX: <tiêu đề>` gồm: **Bối
 **Quyết định:** `raw/<source>/year=YYYY/part-0.parquet`; mỗi lần ingest kéo `watermark − lookback` rồi upsert theo `(entity_id, date)` giữ `_ingested_at` mới nhất; GSCPI tải lại toàn bộ + lưu vintage.
 **Phương án đã cân nhắc:** append file mới mỗi lần (phải dedupe khi đọc, dễ trùng khóa); Delta/Iceberg (quá nặng).
 **Hệ quả:** khóa luôn duy nhất trên đĩa; lần chạy hằng ngày chỉ viết lại phân vùng năm hiện tại.
+
+## ADR-005: Bộ sinh day-step có state snapshot, phân vùng tháng, lịch sử đóng băng
+**Bối cảnh:** dữ liệu vận hành phải chạy được incremental hằng ngày, tất định, idempotent, và nhất quán với backfill.
+**Quyết định:** mô phỏng từng ngày. Snapshot trạng thái (khách, tồn kho, đơn mở) được lưu cuối mỗi tháng và ngày cuối vào `generated/_state`. Mỗi dòng mang `_batch_date` (kiểu CDC). Sinh lại từ ngày `s` thì xóa các dòng có `_batch_date ≥ s` và khôi phục snapshot `s − 1`. Tháng đã đóng được compaction.
+**Phương án đã cân nhắc:** sinh lại toàn bộ mỗi ngày (≈ 9 phút, lịch sử thay đổi khi vĩ mô revision); sinh theo lô tháng (không đáp ứng freshness ngày).
+**Hệ quả:** unit test chứng minh incremental = backfill và chạy lại idempotent. Revision vĩ mô không làm đổi quá khứ đã sinh.
+
+## ADR-006: Khởi tạo khách "đang sống" với xác suất p0 theo nhu cầu đầu kỳ
+**Bối cảnh:** cold start với `n_customers_initial` khách, mỗi khách có tốc độ mua λ. Nếu tất cả đều đang sống thì đơn tháng đầu vọt lên gấp vài lần mức nền.
+**Quyết định:** `p0 = min(1, 0.72 · base_level(d0) · 365 / Σλ)` (≈ 0,42 với seed mặc định). Như vậy khách cũ tạo khoảng 72% nhu cầu đầu kỳ, phần còn lại đến từ khách mới.
+**Hệ quả:** chuỗi đơn ngày không có bước nhảy ở 2022-01. Tham số này được suy từ cấu hình chứ không phải sự thật ẩn mà phân tích cần khôi phục.
+
+## ADR-007: GSCPI → cước: chỉ số LCL bị loại khỏi mô hình khi không biến thiên
+**Bối cảnh:** toàn bộ 20.763 lô đường biển của LP Commerce là LCL (còn lại là xe tải), nên biến chỉ báo LCL hằng số và mô hình NLS `log(cước/nền) = a + log(1+γ·g) + δ·đi_vòng + λ·LCL` không xác định được.
+**Quyết định:** `gscpi_sensitivity` tự bỏ λ khi biến không đổi (trả `lcl_multiplier = None`), dùng bootstrap 200 lần để lấy CI.
+**Hệ quả:** γ = 0,179 nằm trong dung sai. Kịch bản GSCPI +2σ cho thêm cước nhỏ (≈ 21 nghìn USD), vì quy mô nhập khẩu bằng LCL nhỏ.
+
+## ADR-008: LP phân bổ bằng SciPy HiGHS thay vì PuLP/CBC
+**Bối cảnh:** `pulp` 4.x trên Windows không kèm solver CBC, và API `LpVariable(lowBound=…)` đã đổi.
+**Quyết định:** dựng ma trận ràng buộc thưa và giải bằng `scipy.optimize.linprog(method="highs")`. Biến được gộp theo (tỉnh, kho, hãng), với OTD/chi phí gán trọng số theo số kiện.
+**Phương án đã cân nhắc:** OR-Tools (thêm phụ thuộc nặng), cài CBC thủ công (không tái lập được trên CI).
+**Hệ quả:** giải trong < 1 giây, không cần binary ngoài. Các giới hạn được ghi trong `lp_allocation.json` (nghiệm là cận trên vì giả định kho được chọn luôn có hàng).
+
+## ADR-009: Churn: quần thể khách còn hoạt động 90 ngày + LightGBM điều chuẩn mạnh
+**Bối cảnh:** trong dữ liệu, tần suất mua không phụ thuộc thuộc tính khách, nên recency gần như là thống kê đủ. Trên toàn bộ khách, mô hình chỉ hơn baseline recency 0,014 AUC.
+**Quyết định:**
+- Chấm điểm trên khách có đơn trong 90 ngày trước mốc.
+- Churn = 210 ngày không mua (khoảng P80–P90 của khoảng cách giữa hai lần mua).
+- Chia dữ liệu theo thời gian, và loại snapshot huấn luyện có nhãn chồng lấn mốc test.
+- LightGBM `num_leaves=7, min_child_samples=500`, subsample/colsample 0,8.
+**Hệ quả:** AUC 0,603 so với 0,568 của baseline. Giới hạn này được ghi trong README và `churn.json`.
+
+## ADR-010: BG/NBD tự cài bằng SciPy, tham số log bị chặn [−7, 7]
+**Bối cảnh:** không dùng `lifetimes` (theo CLAUDE.md). Khi fit không chặn, a và b chạy tới hàng triệu, làm `hyp2f1` cực chậm (notebook treo hơn 8 phút).
+**Quyết định:** L-BFGS-B trên log-tham số với biên [−7, 7], `rfm_summary` được vector hóa, Gamma-Gamma fit riêng cho CLV.
+**Hệ quả:** notebook CLV chạy khoảng 2 phút. Holdout MAE 0,29 so với 1,23 của baseline.
+
+## ADR-011: Power BI — quan hệ tỉnh đích, ngày giao và ngày cập cảng để inactive
+**Bối cảnh:** `fct_parcel` có hai đường tới `dim_province` (qua đơn và trực tiếp) và hai khóa ngày. `fct_inbound_shipment` có ngày khởi hành và ngày cập cảng. Để tất cả active sẽ gây mơ hồ đường lọc.
+**Quyết định:** quan hệ `fct_parcel.dest_province_code`, `fct_parcel.delivered_date` và `fct_inbound_shipment.ata_port` để inactive. Measure gọi `USERELATIONSHIP` khi cần.
+**Hệ quả:** mô hình không còn đường lọc mơ hồ. PBIP được sinh tất định bằng `logipulse.export.pbip`, và bộ sinh tự kiểm tra mọi cột/measure được tham chiếu.
+
+## ADR-012: Pipeline chạy dbt trong tiến trình và đóng kết nối DuckDB sau mỗi lần
+**Bối cảnh:** gọi `dbtRunner` trong cùng tiến trình giữ kết nối DuckDB ở mức lớp. Bước `dq` mở file ở chế độ read-only thì gặp lỗi "different configuration".
+**Quyết định:** `run_dbt` gọi `DuckDBConnectionManager.close_all_connections()` trong `finally`. Mỗi bước pipeline tự mở và đóng kết nối riêng.
+**Hệ quả:** một tiến trình chạy hết ingest → export (khoảng 45 giây khi không có ngày mới), không vi phạm quy tắc một tiến trình ghi warehouse.
+
+## ADR-013: Trạng thái GitHub Actions lưu ở nhánh mồ côi `data-store`
+**Bối cảnh:** runner bị xóa sau mỗi lần chạy. `actions/cache` hết hạn sau 7 ngày, artifact có hạn, LFS có hạn mức thấp.
+**Quyết định:** mỗi lần chạy force-push một commit snapshot duy nhất (lake + exports + KPI + last_run) lên nhánh `data-store`. Thứ Hai backup thành Release asset (giữ 8 bản). Cổng DQ chạy trước khi publish.
+**Hệ quả:** `main` chỉ chứa code. Power BI đọc thẳng URL raw của `data-store`. Backfill đầy đủ qua `workflow_dispatch full_backfill=true`.
