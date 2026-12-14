@@ -1,0 +1,22 @@
+entity_type,entity_code,portwatch_id,portwatch_name
+port,VN_CATLAI,port2085,Cat Lai (Saigon New Port)
+port,VN_CAIMEP,port903,Cai Mep
+port,VN_HAIPHONG,port434,Hai Phong
+port,VN_DANANG,port269,Da Nang
+port,CN_SHANGHAI,port1188,Shanghai
+port,CN_NINGBO,port824,Ningbo
+port,CN_SHENZHEN,port1414,Yantian
+port,KR_BUSAN,port1065,Busan
+port,JP_YOKOHAMA,port1417,Yokohama
+port,US_LOSANGELES,port664,Los Angeles-Long Beach
+port,NL_ROTTERDAM,port1114,Rotterdam
+port,DE_HAMBURG,port446,Hamburg
+chokepoint,BAB_EL_MANDEB,chokepoint4,Bab el-Mandeb Strait
+chokepoint,SUEZ,chokepoint1,Suez Canal
+chokepoint,CAPE_GOOD_HOPE,chokepoint7,Cape of Good Hope
+chokepoint,MALACCA,chokepoint5,Malacca Strait
+chokepoint,TAIWAN_STRAIT,chokepoint11,Taiwan Strait
+chokepoint,GIBRALTAR,chokepoint8,Gibraltar Strait
+chokepoint,DOVER,chokepoint9,Dover Strait
+chokepoint,LUZON_STRAIT,chokepoint14,Luzon Strait
+chokepoint,KOREA_STRAIT,chokepoint12,Korea Strait
