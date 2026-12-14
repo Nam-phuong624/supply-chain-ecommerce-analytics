@@ -14,7 +14,7 @@ Cập nhật file này sau mỗi phase. `DONE` ghi nhận hạng mục đã tri�
 | Phase 7 — Dự báo, tối ưu, mô phỏng, process mining | PASSED 2026-12-14 | WAPE 16,8% so với 30,8%; LP −15,5% chi phí; delay AUC 0,832 |
 | Phase 8 — Power BI | PASSED 2026-12-14 | PBIP 12 trang, 86 visual, 76 measure; export 36 bảng |
 | Phase 9 — Tự động hóa | PASSED 2026-12-14 | pipeline incremental 43 giây; daily_pipeline.yml + ci.yml; 61 unit test |
-| Phase 10 — Đóng gói | DONE 2026-12-14 — chờ gate | README, 12 insight, DATA_DICTIONARY, 14 ADR, dbt docs |
+| Phase 10 — Đóng gói | PASSED 2026-12-14 | README, 12 insight, DATA_DICTIONARY, 14 ADR, dbt docs |
 
 ## Nhật ký
 
@@ -26,7 +26,7 @@ Cập nhật file này sau mỗi phase. `DONE` ghi nhận hạng mục đã tri�
 - [x] Git: repo-local identity + credential helper `gh auth git-credential` (không lưu token)
 
 ### Trạng thái gate (2026-12-14)
-- B-002 đã gỡ: lock mới `3efeee55078a`. Gate 0–9 PASSED (tag `gate-0`…`gate-9`).
+- B-002 đã gỡ: lock mới `3efeee55078a`. Gate 0–10 PASSED (tag `gate-0`…`gate-10`).
 - Trước mỗi gate làm thêm ≥ 3 tác vụ `(pN)`. Các lỗi đã sửa đáng chú ý: cold start xóa lịch sử (ADR-014), ghi dở làm hỏng state,
   daily-pipeline cold start khi fetch `data-store` lỗi, LP vô nghiệm trả phân bổ 0, kết quả phân tích không tái lập (ADR-015).
 - Sự cố khi sửa: commit `f6c84c0` chứa `generator/writer.py` rỗng do script sửa file lỗi; `b138311` khôi phục ngay sau đó.

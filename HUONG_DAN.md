@@ -4,7 +4,7 @@ Thư mục này là **bộ khởi tạo (kickoff kit)**. Nó chưa có code. B�
 Claude Code tự lên kế hoạch, viết code và kiểm thử. Mỗi tác vụ xong được **commit và push tự động** lên
 `https://github.com/Nam-phuong624/logipulse-vn` bằng email `tranphuongnam932004@gmail.com`. Mỗi phase PASS được gắn tag `gate-N`.
 
-**Lock fingerprint của bộ kit: `b9ec4f842766`**
+**Lock fingerprint của bộ kit: `3efeee55078a`**
 
 ---
 
@@ -35,7 +35,7 @@ git branch -M main
 git remote add origin https://github.com/Nam-phuong624/logipulse-vn.git
 git push -u origin main --tags                   # lần đầu: cửa sổ đăng nhập GitHub mở ra -> đăng nhập
 py -3.12 -m pip install pyyaml
-py -3.12 run.py gate status                      # phải thấy: lock: OK (b9ec4f842766) và đúng email/origin
+py -3.12 run.py gate status                      # phải thấy: lock: OK (3efeee55078a) và đúng email/origin
 ```
 
 Sau lần đăng nhập này, Git Credential Manager lưu thông tin trong Windows Credential Manager. Mọi lệnh push về sau (do Claude hoặc gate thực hiện) chạy **tự động, không hỏi lại**.
@@ -55,7 +55,7 @@ Trong Claude Code:
 2. Dán **nguyên văn** lệnh sau:
 
 ```
-/goal Hoàn thành toàn bộ dự án LogiPulse VN theo CLAUDE.md (Phase 0→10). Mỗi tác vụ xong phải commit dạng "<type>(pN): ..." và push lên origin main; mỗi phase chỉ sang bước sau khi "python run.py gate N" PASSED. Điều kiện hoàn thành: ở lượt gần nhất, lệnh ".venv\Scripts\python.exe run.py gate all" đã được chạy và output in nguyên văn trong hội thoại có dòng bắt đầu bằng "ALL GATES PASSED 0-10 lock=b9ec4f842766", và "git status" cho thấy cây làm việc sạch, nhánh main không ahead so với origin/main.
+/goal Hoàn thành toàn bộ dự án LogiPulse VN theo CLAUDE.md (Phase 0→10). Mỗi tác vụ xong phải commit dạng "<type>(pN): ..." và push lên origin main; mỗi phase chỉ sang bước sau khi "python run.py gate N" PASSED. Điều kiện hoàn thành: ở lượt gần nhất, lệnh ".venv\Scripts\python.exe run.py gate all" đã được chạy và output in nguyên văn trong hội thoại có dòng bắt đầu bằng "ALL GATES PASSED 0-10 lock=3efeee55078a", và "git status" cho thấy cây làm việc sạch, nhánh main không ahead so với origin/main.
 ```
 
 Cách bộ kit chặn việc tuyên bố "xong" sai:
@@ -64,7 +64,7 @@ Cách bộ kit chặn việc tuyên bố "xong" sai:
 
 ### Phương án an toàn hơn: chạy từng phase
 ```
-/goal Thực hiện Phase 2 theo CLAUDE.md (commit + push sau mỗi tác vụ). Điều kiện: output nguyên văn của "python run.py gate 2" trong lượt gần nhất có dòng "GATE 2 PASSED | lock=b9ec4f842766"
+/goal Thực hiện Phase 2 theo CLAUDE.md (commit + push sau mỗi tác vụ). Điều kiện: output nguyên văn của "python run.py gate 2" trong lượt gần nhất có dòng "GATE 2 PASSED | lock=3efeee55078a"
 ```
 Lặp lại cho các phase 0 → 10. Nếu phiên bị ngắt, chạy `claude --continue`; goal còn dang dở sẽ được khôi phục.
 
