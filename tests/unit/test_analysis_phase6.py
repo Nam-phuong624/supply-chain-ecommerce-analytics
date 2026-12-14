@@ -138,3 +138,11 @@ def test_rfm_summary_repeat_value():
     s = K.rfm_summary(o, pd.Timestamp("2024-03-04"))
     assert s.loc["a", "x"] == 2 and s.loc["a", "m"] == 30.0 and s.loc["a", "tx"] == 6.0 and s.loc["a", "T"] == 9.0
     assert s.loc["b", "x"] == 0 and np.isnan(s.loc["b", "m"])
+
+
+def test_detect_events_on_stable_series_returns_empty_frame_with_columns():
+    dates = pd.date_range("2019-01-01", "2024-12-31", freq="D")
+    y = 70 + np.random.default_rng(9).normal(0, 2, len(dates))
+    ev = C.detect_events(pd.DataFrame({"chokepoint_code": "X", "date": dates, "n_total": y}))
+    assert ev.empty
+    assert list(ev.columns) == C.EVENT_COLUMNS

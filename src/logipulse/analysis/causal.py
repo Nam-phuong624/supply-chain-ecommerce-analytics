@@ -9,6 +9,8 @@ import statsmodels.formula.api as smf
 from scipy import optimize, stats
 
 # ---------------------------------------------------------------- C1: sự kiện chokepoint
+EVENT_COLUMNS = ["chokepoint_code", "start_date", "end_date", "direction", "magnitude_pct", "method",
+                 "stl_abs_z_first4w"]
 
 
 def detect_events(df: pd.DataFrame, min_pct: float = 25.0, min_weeks: int = 4, pen: float | None = None) -> pd.DataFrame:
@@ -45,7 +47,7 @@ def detect_events(df: pd.DataFrame, min_pct: float = 25.0, min_weeks: int = 4, p
                         "stl_abs_z_first4w": float(zz) if pd.notna(zz) else None,
                     })
             start = end
-    return pd.DataFrame(out)
+    return pd.DataFrame(out, columns=EVENT_COLUMNS)
 
 
 # ---------------------------------------------------------------- C2: DiD Biển Đỏ
