@@ -81,6 +81,9 @@ def run_ingest(args: argparse.Namespace) -> int:
         except SourceError as e:
             log.error("ingest %s THẤT BẠI: %s", s, e)
             res = {"source": s, "status": "failed", "error": str(e)}
+        except Exception as e:  # noqa: BLE001 - lỗi ngoài dự kiến (schema nguồn đổi...) vẫn phải được ghi lại
+            log.exception("ingest %s LỖI NGOÀI DỰ KIẾN", s)
+            res = {"source": s, "status": "failed", "error": f"{type(e).__name__}: {e}"}
         results.append(res)
     out = REPORTS_DIR / "pipeline" / "ingest_status.json"
     out.parent.mkdir(parents=True, exist_ok=True)
