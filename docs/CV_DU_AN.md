@@ -40,17 +40,36 @@ Khủng hoảng Biển Đỏ buộc tàu đi vòng Mũi Hảo Vọng. Một nhà
 - Cấu hình GitHub Actions chạy hằng ngày: khôi phục dữ liệu từ nhánh lưu trữ, chặn công bố nếu kiểm tra dữ liệu không đạt, sao lưu hằng tuần, tự tạo issue khi lỗi.
 - **173 unit test** chạy offline, CI chạy ruff và unit test mỗi lần push; 11 cổng nghiệm thu theo giai đoạn, đạt mới được gắn tag.
 
+## Dashboard Power BI: kỹ thuật phân tích và kết quả
+
+Trừ số liệu eo biển và GSCPI, các con số dưới đây đến từ dữ liệu giả lập.
+
+| Trang | Kỹ thuật phân tích | Kết quả |
+|---|---|---|
+| Executive Overview | So sánh cùng kỳ (time intelligence), KPI theo tháng và năm, field parameter đổi chỉ số | GMV 531 tỷ, 501 nghìn đơn không hủy, OTD 82,6%, điểm đánh giá 4,17; GMV tăng từ 71 tỷ (2022) lên 141 tỷ (2026, đến 04/12) |
+| Global Disruption | Phát hiện điểm gãy (PELT + STL), so với đường cơ sở 2023 | 90 ngày gần nhất: Bab el-Mandeb **−64%**, Suez **−42%**, Mũi Hảo Vọng **+70%** |
+| Inbound Supply | So sánh trước/sau theo tuyến, difference-in-differences đơn giản, `USERELATIONSHIP` | Tuyến châu Âu chậm thêm khoảng **12 ngày**, tuyến khác gần như không đổi; cước 1.245 USD/TEU |
+| Inventory & Stockout | ABC-XYZ, Pareto, safety stock và điểm đặt hàng | **103/420 SKU** (25%) tạo 80% doanh số; tỷ lệ hết hàng 13,5%, kho Đà Nẵng cao nhất |
+| Last-Mile Delivery | Biểu đồ kiểm soát SPC (p-chart ±3σ), process mining, so sánh hãng | OTD tụt dưới giới hạn kiểm soát, thấp nhất 72% quanh tuần 34; hãng tốt nhất và kém nhất 84% so với 78%; 77% kiện đi đúng luồng chuẩn |
+| Customer & Funnel | Cohort retention (tô nhiệt), phễu chuyển đổi, phân khúc K-means, CLV | Chuyển đổi 2,82% (app 4,47%, social 1,29%); quay lại tháng đầu **14%** nếu đơn đầu trễ, **17%** nếu đúng hạn |
+| Root Cause & What-if | Decomposition Tree, Key Influencers, tham số what-if, Monte Carlo (P05/P50/P95) | Đơn không hư hỏng được chấm cao hơn 1,89 sao, không trễ cao hơn 0,89 sao; Cái Mép tắc kèm mùa mưa làm OTD giảm 8,5 điểm % |
+| Cost to Serve | Cost-to-serve, waterfall lợi nhuận góp, quy hoạch tuyến tính | Doanh thu thuần 516 tỷ còn lợi nhuận góp 185 tỷ (35,8%); 15,6% đơn lỗ; phân bổ tối ưu giảm **17,2%** chi phí giao (15,5% khi tính cả phạt trễ) |
+| Forecasts | Dự báo phân cấp có khoảng P10–P90, backtest | WAPE **16,8%** so với 30,8% của seasonal naive; khoảng dự báo phủ 79% giá trị thực |
+| Data Quality | Nhật ký lỗi, cách ly dữ liệu, đối chiếu KPI | 252 nghìn vấn đề dữ liệu được ghi nhận và xử lý, 1.725 dòng bị cách ly |
+
+Ngoài ra có trang drill-through theo tỉnh và tooltip bản đồ.
+
 ## Kết quả nổi bật
 
-| Câu hỏi | Phát hiện | Dữ liệu |
-|---|---|---|
-| Biển Đỏ gián đoạn mức nào? | Lượt tàu qua Bab el-Mandeb **giảm 55%** từ 01/2024 | Thật |
-| Hàng châu Âu chậm bao lâu? | **+12,1 ngày** vận chuyển (DiD, CI95 11,8–12,5) | Giả lập + thật |
-| Giao trễ đơn đầu có sao không? | Khả năng mua lại trong 180 ngày còn **0,77 lần** | Giả lập |
-| Dự báo đơn 28 ngày chính xác đến đâu? | WAPE **16,8%**, so với 30,8% của seasonal naive | Giả lập |
-| Chính sách tồn kho nào tốt hơn? | Fill rate **87% → 99%**, đổi lại giá trị tồn gấp đôi | Giả lập |
-| Tiết kiệm chi phí giao ở đâu? | Phân bổ tối ưu giảm **15,5%** chi phí kỳ vọng (mức trần) | Giả lập |
-| Kiện nào sẽ giao trễ? | LightGBM đạt **AUC 0,83**; 10% rủi ro nhất trễ 78,5% | Giả lập + thật |
+| Câu hỏi | Kỹ thuật | Phát hiện | Dữ liệu |
+|---|---|---|---|
+| Biển Đỏ gián đoạn mức nào? | PELT, STL | Lượt tàu qua Bab el-Mandeb **giảm 55%** từ 01/2024 | Thật |
+| Hàng châu Âu chậm bao lâu? | DiD, event study, placebo | **+12,1 ngày** vận chuyển (CI95 11,8–12,5) | Giả lập + thật |
+| Giao trễ đơn đầu có sao không? | Modified Poisson, Cox | Khả năng mua lại trong 180 ngày còn **0,77 lần** | Giả lập |
+| Dự báo đơn 28 ngày chính xác đến đâu? | GLM Poisson, hòa hợp phân cấp | WAPE **16,8%**, so với 30,8% của seasonal naive | Giả lập |
+| Chính sách tồn kho nào tốt hơn? | Mô phỏng Monte Carlo | Fill rate **87% → 99%**, đổi lại giá trị tồn gấp đôi | Giả lập |
+| Tiết kiệm chi phí giao ở đâu? | Quy hoạch tuyến tính (HiGHS) | Giảm **15,5%** chi phí kỳ vọng (mức trần) | Giả lập |
+| Kiện nào sẽ giao trễ? | LightGBM, SHAP | **AUC 0,83**; 10% rủi ro nhất trễ 78,5% | Giả lập + thật |
 
 ## Công nghệ
 
