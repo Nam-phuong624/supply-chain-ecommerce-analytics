@@ -1,0 +1,89 @@
+# Test lớp staging (viết tay): khóa duy nhất sau khử trùng và tỉnh đã chuẩn hóa.
+version: 2
+models:
+- name: stg_orders
+  columns:
+  - name: order_id
+    data_tests: [unique, not_null]
+  - name: order_ts_local
+    data_tests: [not_null]
+  - name: ship_to_province_code
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_province_lookup')
+          field: province_code
+- name: stg_customers
+  columns:
+  - name: customer_id
+    data_tests: [unique, not_null]
+  - name: province_code
+    data_tests: [not_null]
+- name: stg_products
+  columns:
+  - name: sku
+    data_tests: [unique, not_null]
+  - name: weight_kg
+    data_tests: [not_null]
+- name: stg_order_items
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns: [order_id, item_no]
+  columns:
+  - name: sku
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_products')
+          field: sku
+- name: stg_parcels
+  columns:
+  - name: parcel_id
+    data_tests: [unique, not_null]
+  - name: carrier_code
+    data_tests: [not_null]
+  - name: weight_kg
+    data_tests: [not_null]
+  - name: dest_province_code
+    data_tests: [not_null]
+- name: stg_parcel_events
+  columns:
+  - name: event_id
+    data_tests: [unique, not_null]
+  - name: event_ts_local
+    data_tests: [not_null]
+- name: stg_inbound_shipments
+  columns:
+  - name: shipment_id
+    data_tests: [unique, not_null]
+  - name: freight_cost_usd
+    data_tests: [not_null]
+- name: stg_inbound_events
+  columns:
+  - name: event_id
+    data_tests: [unique, not_null]
+  - name: event_ts_local
+    data_tests: [not_null]
+- name: stg_weather
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns: [entity_id, date]
+- name: stg_gscpi
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns: [entity_id, date]
+- name: stg_portwatch_ports
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns: [entity_id, date]
+- name: stg_portwatch_chokepoints
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns: [entity_id, date]
