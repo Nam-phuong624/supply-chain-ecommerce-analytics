@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T09:53:00",
+  "generated_at": "2026-12-14T12:38:36",
   "ops_cutoff_date": "2026-12-04",
   "issues_by_type": {
     "currency_mismatch": 84,
@@ -86,7 +86,7 @@
     "marts.fct_review": 175506,
     "marts.fct_session_sample": 383063,
     "marts.fct_weather_daily": 61472,
-    "marts.pipeline_run_log": 2,
+    "marts.pipeline_run_log": 4,
     "staging.quarantine_order_items": 1725,
     "staging.stg_customers": 211403,
     "staging.stg_gscpi": 347,
