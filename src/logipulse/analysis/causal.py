@@ -81,7 +81,8 @@ def event_study(df: pd.DataFrame, event_date: pd.Timestamp, y: str = "ocean_tran
             continue
         nm = f"ev_{'m' if k < 0 else 'p'}{abs(k)}"
         d[nm] = ((d["k"] == k) & (d["treated"] == 1)).astype(int)
-        terms.append((k, nm))
+        if d[nm].any():  # quý không có quan sát -> không báo hệ số 0 giả
+            terms.append((k, nm))
     f = f"{y} ~ " + " + ".join(n for _, n in terms) + " + C(lane_id) + C(month)" + (f" + {controls}" if controls else "")
     m = smf.ols(f, data=d).fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(d["cluster"])[0]})
     ci = m.conf_int()

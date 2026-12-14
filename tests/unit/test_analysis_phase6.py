@@ -146,3 +146,29 @@ def test_detect_events_on_stable_series_returns_empty_frame_with_columns():
     ev = C.detect_events(pd.DataFrame({"chokepoint_code": "X", "date": dates, "n_total": y}))
     assert ev.empty
     assert list(ev.columns) == C.EVENT_COLUMNS
+
+
+def test_disruption_flag_uses_threshold_and_treats_missing_as_normal():
+    pct = pd.Series([-0.1, -0.5, -0.4], index=pd.to_datetime(["2024-01-01", "2024-01-02", "2024-01-03"]))
+    dates = pd.Series(pd.to_datetime(["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-04"]), index=[10, 11, 12, 13])
+    flag = C.disruption_flag(dates, pct)
+    assert flag.tolist() == [0, 1, 0, 0] and flag.index.tolist() == [10, 11, 12, 13]
+
+
+def test_event_study_flat_before_and_jump_after():
+    rng = np.random.default_rng(10)
+    event = pd.Timestamp("2024-01-01")
+    rows = []
+    for lane in ["A", "B", "C", "D"]:
+        treated = int(lane in ("C", "D"))
+        for atd in pd.date_range("2022-07-01", "2025-06-30", freq="3D"):
+            y = 20 + rng.normal(0, 1) + (8 if treated and atd >= event else 0)
+            rows.append({"lane_id": lane, "treated": treated, "atd": atd, "month": str(atd.to_period("M")),
+                         "cluster": f"{lane}|{atd.to_period('M')}", "ocean_transit_days": y})
+    coefs, pretrend_p = C.event_study(pd.DataFrame(rows), event)
+    before = coefs[coefs.period < -1].estimate
+    after = coefs[coefs.period >= 0].estimate
+    assert before.abs().max() < 1.0 and pretrend_p > 0.01
+    assert after.between(7, 9).all()
+    assert -1 not in coefs.period.tolist()  # quý tham chiếu
+    assert coefs.period.max() == 5          # dữ liệu dừng ở quý +5: không có hệ số 0 giả cho +6
