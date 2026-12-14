@@ -31,3 +31,6 @@ Cập nhật file này sau mỗi phase. `DONE` ghi nhận hạng mục đã tri�
   daily-pipeline cold start khi fetch `data-store` lỗi, LP vô nghiệm trả phân bổ 0, kết quả phân tích không tái lập (ADR-015).
 - Sự cố khi sửa: commit `f6c84c0` chứa `generator/writer.py` rỗng do script sửa file lỗi; `b138311` khôi phục ngay sau đó.
 - Còn lại: xác nhận thủ công Power BI (`gate 8 --confirm-manual`) do chủ repo làm.
+
+## Kiểm tra Power BI trên Desktop 2.144 (2026-12-14)
+Mở, Refresh và xem 11/12 trang; sửa các lỗi ở ADR-016. GATE 8 PASSED (phần tự động), 170 unit test. Còn chờ người dùng: xem bản đồ, rồi `gate 8 --confirm-manual`.
