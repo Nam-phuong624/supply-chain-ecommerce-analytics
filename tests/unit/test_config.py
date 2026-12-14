@@ -1,3 +1,7 @@
+import logging
+
+import pytest
+
 from logipulse import config
 
 
@@ -20,3 +24,35 @@ def test_sources_config_lists_all_raw_sources():
 def test_contract_loader_reads_marts():
     c = config.contract("marts")
     assert c["schema"] == "marts" and "fct_order" in c["tables"]
+
+
+def test_load_yaml_resolves_relative_paths_from_root(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    assert config.load_yaml("config/sources.yaml") == config.load_yaml(config.CONFIG_DIR / "sources.yaml")
+
+
+def test_load_reference_accepts_name_with_or_without_suffix():
+    assert config.load_reference("carriers").equals(config.load_reference("carriers.csv"))
+
+
+@pytest.mark.parametrize("name", ["raw", "generated", "marts", "analytics"])
+def test_every_contract_loads(name):
+    assert config.contract(name)["tables"]
+
+
+@pytest.mark.parametrize(("level", "env", "expected"), [
+    ("debug", None, logging.DEBUG),
+    (None, "warning", logging.WARNING),
+    (None, None, logging.INFO),
+    ("khong-co-muc-nay", None, logging.INFO),
+])
+def test_setup_logging_level(monkeypatch, level, env, expected):
+    root = logging.getLogger()
+    monkeypatch.setattr(root, "level", root.level)
+    monkeypatch.setattr(root, "handlers", [logging.NullHandler()])
+    if env:
+        monkeypatch.setenv("LOGIPULSE_LOG_LEVEL", env)
+    else:
+        monkeypatch.delenv("LOGIPULSE_LOG_LEVEL", raising=False)
+    assert config.setup_logging(level).name == "logipulse"
+    assert root.level == expected
