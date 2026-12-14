@@ -172,3 +172,15 @@ def test_event_study_flat_before_and_jump_after():
     assert after.between(7, 9).all()
     assert -1 not in coefs.period.tolist()  # quý tham chiếu
     assert coefs.period.max() == 5          # dữ liệu dừng ở quý +5: không có hệ số 0 giả cho +6
+
+
+def test_campaign_glm_recovers_multiplier():
+    rng = np.random.default_rng(11)
+    dates = pd.date_range("2022-01-01", "2024-12-31", freq="D")
+    code = np.where(dates.month == dates.day, "DD", None)
+    mu = 100 * np.where(code == "DD", 3.0, 1.0) * np.where(dates.dayofweek == 6, 1.2, 1.0)
+    orders = rng.poisson(mu * rng.gamma(50, 1 / 50, len(dates)))
+    table, _ = C.campaign_glm(pd.DataFrame({"date": dates, "orders": orders, "campaign_code": code}))
+    row = table.set_index("campaign_code").loc["DD"]
+    assert row.ci_low < 3.0 < row.ci_high and abs(row.multiplier - 3.0) < 0.3
+    assert row.n_days == 36
