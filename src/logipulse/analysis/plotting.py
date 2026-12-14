@@ -60,3 +60,23 @@ def compile_findings(phase: int, title: str) -> Path:
     out = REPORTS_DIR / f"phase{phase}" / ("eda_findings.md" if phase == 5 else "findings.md")
     out.write_text("\n".join(lines), encoding="utf-8")
     return out
+
+
+def save_param(name: str, estimate: float, ci_low: float, ci_high: float, method: str, notebook: str, **extra) -> dict:
+    """Ghi tham số ước lượng lại (Phase 6) -> reports/phase6/params/<name>.json."""
+    d = REPORTS_DIR / "phase6" / "params"
+    d.mkdir(parents=True, exist_ok=True)
+    rec = {"estimate": float(estimate), "ci_low": float(ci_low), "ci_high": float(ci_high), "method": method,
+           "notebook": notebook, **{k: (float(v) if isinstance(v, (int, float)) else v) for k, v in extra.items()}}
+    (d / f"{name}.json").write_text(json.dumps(rec, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"{name}: {estimate:.4f} [{ci_low:.4f}, {ci_high:.4f}] ({method})")
+    return rec
+
+
+def compile_params() -> Path:
+    d = REPORTS_DIR / "phase6" / "params"
+    params = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted(d.glob("*.json"))}
+    out = REPORTS_DIR / "phase6" / "param_recovery.json"
+    out.write_text(json.dumps({"description": "Tham số vận hành ẩn được ước lượng lại hoàn toàn từ dữ liệu (marts)",
+                               "params": params}, indent=2, ensure_ascii=False), encoding="utf-8")
+    return out

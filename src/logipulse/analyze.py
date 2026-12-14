@@ -59,5 +59,9 @@ def run_analyze(args: argparse.Namespace) -> int:
     titles = {5: "Phase 5 - Phát hiện EDA", 6: "Phase 6 - Phát hiện nhân quả & khách hàng",
               7: "Phase 7 - Phát hiện nâng cao"}
     out = compile_findings(phase, titles[phase])
+    if phase == 6:
+        from logipulse.analysis.plotting import compile_params
+
+        log.info("Tham số ước lượng -> %s", compile_params().relative_to(ROOT))
     log.info("Tổng hợp phát hiện -> %s", out.relative_to(ROOT))
     return rc
