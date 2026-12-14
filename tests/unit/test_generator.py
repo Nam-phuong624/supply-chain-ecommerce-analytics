@@ -214,3 +214,31 @@ def test_start_at_beginning_of_history_still_regenerates(tmp_path, macro_lake):
     _gen(tmp_path, macro_lake, dt.date(2024, 1, 3), dt.date(2024, 1, 6))
     s = _gen(tmp_path, macro_lake, dt.date(2024, 1, 1), dt.date(2024, 1, 4))
     assert s["days_generated"] == 4
+
+
+def test_interrupted_write_keeps_previous_state_and_output(tmp_path, monkeypatch):
+    W.save_state(tmp_path, {"seed": 7, "v": 1}, dt.date(2024, 1, 1))
+    w = W.Writer(tmp_path, dt.date(2024, 1, 1), dt.date(2024, 1, 2))
+    for i, d in enumerate([dt.date(2024, 1, 1), dt.date(2024, 1, 2)]):
+        w.add("reviews", {"review_id": f"R{i}", "order_id": "O", "customer_id": "C", "rating": 5,
+                          "review_date": d, "review_tags": None}, d)
+    w.flush()
+
+    def half_write(path, data):
+        with open(path, "wb") as f:
+            f.write(data[: len(data) // 2])
+        raise OSError("đĩa đầy")
+
+    def half_table(table, path, **kw):
+        half_write(path, b"PAR1-dang-do")
+
+    monkeypatch.setattr(Path, "write_bytes", half_write)
+    monkeypatch.setattr(W.pq, "write_table", half_table)
+    with pytest.raises(OSError):
+        W.save_state(tmp_path, {"seed": 7, "v": 2}, dt.date(2024, 1, 2))
+    with pytest.raises(OSError):
+        W.delete_from(tmp_path, dt.date(2024, 1, 2))
+    monkeypatch.undo()
+
+    assert W.load_state(tmp_path) == {"seed": 7, "v": 1}
+    assert _q(tmp_path, "reviews", "select count(*) from t")[0][0] == 2
