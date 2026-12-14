@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 from logipulse.config import REPORTS_DIR
 
 FIG_DIR = REPORTS_DIR / "figures"
+DATA_LABELS = ("thật", "giả lập", "giả lập + thật")
 PALETTE = ["#2563eb", "#f97316", "#16a34a", "#dc2626", "#7c3aed", "#0891b2", "#ca8a04", "#db2777"]
 
 
@@ -29,7 +30,9 @@ def savefig(name: str, fig=None) -> Path:
 
 
 def finding(notebook: str, text: str, source: str, data: str = "giả lập") -> str:
-    """Ghi 1 phát hiện (có số) vào reports/<phase>/findings/<notebook>.jsonl. data: 'thật' | 'giả lập'."""
+    """Ghi 1 phát hiện (có số) vào reports/<phase>/findings/<notebook>.jsonl. data: một trong DATA_LABELS."""
+    if data not in DATA_LABELS:
+        raise ValueError(f"Loại dữ liệu {data!r} không hợp lệ, phải là một trong {DATA_LABELS}")
     phase = f"phase{notebook[:2].lstrip('0')}"
     d = REPORTS_DIR / phase / "findings"
     d.mkdir(parents=True, exist_ok=True)

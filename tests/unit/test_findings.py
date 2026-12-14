@@ -21,3 +21,10 @@ def test_finding_is_traceable_in_compiled_report():
     assert "- Tăng 12% _(nguồn: fct_order; dữ liệu thật)_" in text
     plotting.reset_findings("06_demo")
     assert "Tăng 12%" not in plotting.compile_findings(6, "t").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("label", ["", "that", "real", "Thật"])
+def test_finding_rejects_unknown_data_label(label, tmp_path):
+    with pytest.raises(ValueError, match="thật"):
+        plotting.finding("06_demo", "x = 1", "fct_order", label)
+    assert not (tmp_path / "phase6").exists()
