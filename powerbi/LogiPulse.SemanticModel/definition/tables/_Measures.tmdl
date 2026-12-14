@@ -417,15 +417,21 @@ table _Measures
 		displayFolder: Chi phí
 		lineageTag: a63d8874-ae0c-534a-bc09-ddaf3ca60ad3
 
-	measure 'Revenue at Risk P50' = CALCULATE(SUM(analytics_scenario_results[p50]), analytics_scenario_results[metric] = "revenue_at_risk_vnd")
+	measure 'Revenue at Risk P50' = CALCULATE(MAX(analytics_scenario_results[p50]), analytics_scenario_results[metric] = "revenue_at_risk_vnd")
 		formatString: #,0 "₫"
 		displayFolder: Kịch bản
 		lineageTag: d2610a3f-649d-5f5c-a8da-b551c6638483
 
-	measure 'Revenue at Risk P95' = CALCULATE(SUM(analytics_scenario_results[p95]), analytics_scenario_results[metric] = "revenue_at_risk_vnd")
+	measure 'Revenue at Risk P95' = CALCULATE(MAX(analytics_scenario_results[p95]), analytics_scenario_results[metric] = "revenue_at_risk_vnd")
 		formatString: #,0 "₫"
 		displayFolder: Kịch bản
 		lineageTag: 6f5a19ee-bdec-55f8-8007-1985d686bfcf
+
+	measure 'Revenue at Risk Title' =
+			VAR worst = [Revenue at Risk P95]
+			RETURN "P95: " & MAXX(FILTER(analytics_scenario_results, analytics_scenario_results[metric] = "revenue_at_risk_vnd" && analytics_scenario_results[p95] = worst), analytics_scenario_results[scenario_name])
+		displayFolder: Kịch bản
+		lineageTag: 58260fc7-3ce3-5f8c-80d5-2930d70d5eb0
 
 	measure 'Daily GMV Avg' = AVERAGEX(VALUES(dim_date[date]), [GMV])
 		formatString: #,0 "₫"

@@ -22,11 +22,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Retention Rate"
+                  "Property": "Session Conversion %"
                 }
               },
-              "queryRef": "_Measures.Retention Rate",
-              "nativeQueryRef": "Retention Rate"
+              "queryRef": "_Measures.Session Conversion %",
+              "nativeQueryRef": "Session Conversion %"
             }
           ]
         }
@@ -47,7 +47,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Retention Rate'"
+                  "Value": "'Session Conversion %'"
                 }
               }
             }

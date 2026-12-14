@@ -22,11 +22,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "CLV 12M"
+                  "Property": "Churn Prob Avg"
                 }
               },
-              "queryRef": "_Measures.CLV 12M",
-              "nativeQueryRef": "CLV 12M"
+              "queryRef": "_Measures.Churn Prob Avg",
+              "nativeQueryRef": "Churn Prob Avg"
             }
           ]
         }
@@ -47,7 +47,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'CLV 12M'"
+                  "Value": "'Churn Prob Avg'"
                 }
               }
             }

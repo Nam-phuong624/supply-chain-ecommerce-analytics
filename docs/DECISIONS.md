@@ -106,3 +106,9 @@ Mỗi quyết định là một mục `## ADR-XXX: <tiêu đề>` gồm: **Bối
 **Phương án đã cân nhắc:** small multiples (chật trên trang 1280×720); giữ theo ngày và thêm thanh zoom (vẫn rối ở khung nhìn mặc định).
 **Hệ quả:** biến động trong tháng không còn thấy trên trang tổng quan; dự báo vẫn theo ngày (không cộng được phân vị theo tuần) và có thanh zoom.
 **Bổ sung cùng ngày:** so sánh kênh dùng thanh xếp hạng, phễu chỉ dùng cho các bước phiên → đơn; waterfall là cầu doanh thu thuần → lợi nhuận góp (bảng `_MarginSteps`); ma trận cohort tô nhiệt, tháng 1–12, bỏ tháng chưa trọn; chi phí theo tỉnh chỉ hiện 10 tỉnh cao nhất.
+
+## ADR-018: Thẻ tổng không cộng các dòng loại trừ nhau hoặc khác nền
+**Bối cảnh:** thẻ "Revenue at Risk P95" cộng P95 của 3 kịch bản (706 triệu), trong đó "đóng thêm 3 tháng" và "đóng thêm 6 tháng" loại trừ nhau. Thẻ "Retention Rate" (8,4%) gộp ba nhóm cohort chồng nhau và cả tháng 0.
+**Quyết định:** `Revenue at Risk P50/P95` lấy kịch bản lớn nhất trong ngữ cảnh lọc (410 triệu), tiêu đề thẻ nêu tên kịch bản. Trang Customer dùng `Retention Rate (tháng trọn)` lọc nhóm `all`, tháng 1 (16,8%), tiêu đề "Quay lại tháng đầu". Measure `Retention Rate` giữ đúng DAX của spec 05.
+**Phương án đã cân nhắc:** cộng phân vị của kịch bản kết hợp (không có mô phỏng chung, không suy ra được từ từng phân vị).
+**Hệ quả:** khi chọn một kịch bản, thẻ hiện đúng kịch bản đó; dòng tổng trong bảng theo kịch bản là giá trị lớn nhất, không phải tổng.

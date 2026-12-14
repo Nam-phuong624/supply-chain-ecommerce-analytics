@@ -284,8 +284,12 @@ MEASURES: list[tuple[str, str, str, str]] = [  # (tên, DAX, format, thư mục)
     ("LP Cost Current", "CALCULATE(SUMX(analytics_lp_allocation, analytics_lp_allocation[parcels_per_day] * analytics_lp_allocation[cost_per_parcel_vnd]), analytics_lp_allocation[scenario] = \"current\")", FMT_VND, "Chi phí"),
     ("LP Cost Optimized", "CALCULATE(SUMX(analytics_lp_allocation, analytics_lp_allocation[parcels_per_day] * analytics_lp_allocation[cost_per_parcel_vnd]), analytics_lp_allocation[scenario] = \"optimized\")", FMT_VND, "Chi phí"),
     ("Optimized Cost Saving %", "DIVIDE([LP Cost Current] - [LP Cost Optimized], [LP Cost Current])", "0.0%", "Chi phí"),
-    ("Revenue at Risk P50", "CALCULATE(SUM(analytics_scenario_results[p50]), analytics_scenario_results[metric] = \"revenue_at_risk_vnd\")", FMT_VND, "Kịch bản"),
-    ("Revenue at Risk P95", "CALCULATE(SUM(analytics_scenario_results[p95]), analytics_scenario_results[metric] = \"revenue_at_risk_vnd\")", FMT_VND, "Kịch bản"),
+    ("Revenue at Risk P50", "CALCULATE(MAX(analytics_scenario_results[p50]), analytics_scenario_results[metric] = \"revenue_at_risk_vnd\")", FMT_VND, "Kịch bản"),
+    ("Revenue at Risk P95", "CALCULATE(MAX(analytics_scenario_results[p95]), analytics_scenario_results[metric] = \"revenue_at_risk_vnd\")", FMT_VND, "Kịch bản"),
+    ("Revenue at Risk Title",
+     "VAR worst = [Revenue at Risk P95]\n"
+     "RETURN \"P95: \" & MAXX(FILTER(analytics_scenario_results, analytics_scenario_results[metric] = \"revenue_at_risk_vnd\" "
+     "&& analytics_scenario_results[p95] = worst), analytics_scenario_results[scenario_name])", None, "Kịch bản"),
     ("Daily GMV Avg", "AVERAGEX(VALUES(dim_date[date]), [GMV])", FMT_VND, "Kịch bản"),
     ("Scenario Revenue Impact",
      "VAR months = [Diversion Months Value]\nVAR sens = [Stockout Sensitivity Value]\n"
@@ -317,7 +321,7 @@ def measures_tmdl() -> str:
         else:
             lines.append(f"\tmeasure {q(name)} =")
             lines += [f"\t\t\t{b}" for b in body]
-        lines += [f"\t\tformatString: {fmt}", f"\t\tdisplayFolder: {folder}", f"\t\tlineageTag: {tag('measure', name)}", ""]
+        lines += [*([f"\t\tformatString: {fmt}"] if fmt else []), f"\t\tdisplayFolder: {folder}", f"\t\tlineageTag: {tag('measure', name)}", ""]
     lines += ["\tcolumn Dummy", "\t\tdataType: string", "\t\tisHidden", f"\t\tlineageTag: {tag('col', '_Measures', 'Dummy')}",
               "\t\tsummarizeBy: none", "\t\tisNameInferred", "\t\tsourceColumn: [Dummy]", "",
               "\tpartition _Measures = calculated", "\t\tmode: import", '\t\tsource = ROW("Dummy", BLANK())', ""]
@@ -552,6 +556,11 @@ def labels_in(unit: int, decimals: int = 1) -> list[dict]:
     return [{"properties": {"show": _lit("true"), "labelDisplayUnits": _lit(f"{unit}D"), "labelPrecision": _lit(f"{decimals}L")}}]
 
 
+def dynamic_title(measure: str) -> dict:
+    ref = {"Measure": {"Expression": {"SourceRef": {"Entity": "_Measures"}}, "Property": measure}}
+    return {"title": [{"properties": {"show": _lit("true"), "text": {"expr": ref}, "titleWrap": _lit("true")}}]}
+
+
 DATA_LABELS = [{"properties": {"show": _lit("true")}}]
 THREE_CHOKEPOINTS = ["'BAB_EL_MANDEB'", "'SUEZ'", "'CAPE_GOOD_HOPE'"]
 
@@ -562,7 +571,9 @@ def pages_spec() -> list[dict]:
     cards = lambda ms, y=10: [("card", G(10 + i * 210, y, 200, 100), {"Values": [m]}, m) for i, m in enumerate(ms)]  # noqa: E731
     return [
         {"id": "p01_executive", "name": "Executive Overview", "visuals": cards(
-            ["GMV", "Orders", "OTD %", "Contribution Margin", "Avg Rating", "Revenue at Risk P95"]) + [
+            ["GMV", "Orders", "OTD %", "Contribution Margin", "Avg Rating"]) + [
+            ("card", G(1060, 10, 210, 100), {"Values": ["Revenue at Risk P95"]}, None,
+             {"visualContainerObjects": dynamic_title("Revenue at Risk Title")}),
             ("lineChart", G(10, 120, 820, 300), {"Category": ["dim_date.month_start"], "Y": ["GMV (tháng trọn)", "GMV cùng kỳ (tháng trọn)"]},
              "GMV theo tháng so với cùng kỳ năm trước",
              {"objects": {"dataPoint": measure_colors({"GMV (tháng trọn)": BLUE, "GMV cùng kỳ (tháng trọn)": GRAY})}}),
@@ -611,7 +622,10 @@ def pages_spec() -> list[dict]:
             ("tableEx", G(640, 460, 620, 220), {"Values": ["analytics_process_variants.variant_path", "analytics_process_variants.case_share",
                                                           "analytics_process_variants.median_hours"]}, "Biến thể quy trình (happy path, MISROUTED)"),
         ]},
-        {"id": "p06_customer", "name": "Customer Lifecycle & Funnel", "visuals": cards(["Retention Rate", "Session Conversion %", "Cart Rate %", "CLV 12M", "Churn Prob Avg"]) + [
+        {"id": "p06_customer", "name": "Customer Lifecycle & Funnel", "visuals": cards(["Session Conversion %", "Cart Rate %", "CLV 12M", "Churn Prob Avg"]) + [
+            ("card", G(850, 10, 200, 100), {"Values": ["Retention Rate (tháng trọn)"]}, "Quay lại tháng đầu",
+             {"filters": [keep("agg_cohort_retention.cohort_group", ["'all'"]),
+                          keep("agg_cohort_retention.months_since_first", ["1L"])]}),
             ("pivotTable", G(10, 120, 620, 300), {"Rows": ["agg_cohort_retention.cohort_month"], "Columns": ["agg_cohort_retention.months_since_first"], "Values": ["Retention Rate (tháng trọn)"]},
              "Tỷ lệ quay lại theo cohort, tháng 1-12 (ô đậm hơn = cao hơn)",
              {"filters": [keep("agg_cohort_retention.cohort_group", ["'all'"]),

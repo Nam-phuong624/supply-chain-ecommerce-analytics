@@ -115,7 +115,7 @@ Một số con số (chi tiết và khuyến nghị ở `docs/INSIGHTS.md`):
 7/7 tham số ẩn của bộ sinh được ước lượng lại nằm trong dung sai (`reports/phase6/param_recovery.json`).
 
 ## 6. Kiểm thử
-- **Unit test:** `pytest tests/unit` gồm 173 test, chạy offline trên fixture tổng hợp nhỏ. Các test kiểm tra:
+- **Unit test:** `pytest tests/unit` gồm 174 test, chạy offline trên fixture tổng hợp nhỏ. Các test kiểm tra:
   - Generator tất định, incremental = backfill, chạy lại idempotent.
   - Bảo toàn tồn kho.
   - Manifest lỗi khớp dữ liệu.

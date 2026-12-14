@@ -22,11 +22,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Session Conversion %"
+                  "Property": "Cart Rate %"
                 }
               },
-              "queryRef": "_Measures.Session Conversion %",
-              "nativeQueryRef": "Session Conversion %"
+              "queryRef": "_Measures.Cart Rate %",
+              "nativeQueryRef": "Cart Rate %"
             }
           ]
         }
@@ -47,7 +47,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Session Conversion %'"
+                  "Value": "'Cart Rate %'"
                 }
               }
             }

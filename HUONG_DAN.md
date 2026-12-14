@@ -65,7 +65,7 @@ Cách bộ kit chặn việc tuyên bố "xong" sai:
 ### Phương án an toàn hơn: chạy từng phase
 ```
 /goal Thực hiện Phase 2 theo CLAUDE.md (commit + push sau mỗi tác vụ). Điều kiện: output nguyên văn của "python run.py gate 2" trong lượt gần nhất có dòng "GATE 2 PASSED | lock=3efeee55078a"
-```
+tôi```
 Lặp lại cho các phase 0 → 10. Nếu phiên bị ngắt, chạy `claude --continue`; goal còn dang dở sẽ được khôi phục.
 
 ## 4. Theo dõi

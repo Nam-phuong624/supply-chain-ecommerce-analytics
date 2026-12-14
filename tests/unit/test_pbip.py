@@ -165,3 +165,20 @@ def test_cohort_visuals_skip_incomplete_month(tmp_path):
             assert "Retention Rate (tháng trọn)" in text, f
             seen += 1
     assert seen == 2
+
+
+def test_headline_cards_do_not_add_incompatible_rows(tmp_path):
+    m = _measures()
+    for name in ("Revenue at Risk P50", "Revenue at Risk P95"):
+        assert "SUM(" not in m[name][0], f"{name}: kịch bản loại trừ nhau, không cộng phân vị"
+    pbip.build(tmp_path)
+    cards = []
+    for f in (tmp_path / "LogiPulse.Report").rglob("visual.json"):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if d["visual"]["visualType"] == "card":
+            cards.append(d)
+    refs = {c["visual"]["query"]["queryState"]["Values"]["projections"][0]["queryRef"]: c for c in cards}
+    assert "_Measures.Retention Rate" not in refs
+    assert len(refs["_Measures.Retention Rate (tháng trọn)"]["filterConfig"]["filters"]) == 2
+    title = refs["_Measures.Revenue at Risk P95"]["visual"]["visualContainerObjects"]["title"][0]["properties"]["text"]
+    assert title["expr"]["Measure"]["Property"] == "Revenue at Risk Title"
