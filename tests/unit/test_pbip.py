@@ -47,3 +47,17 @@ def test_export_tables_cover_contracts():
     names = {n for _, _, n in export_tables()}
     assert "pipeline_run_log" not in names
     assert {"fct_order", "dim_date", "analytics_forecast", "analytics_customer_scores"} <= names
+
+
+def test_committed_pbip_matches_generator(tmp_path):
+    """powerbi/ trong repo phải đúng bằng đầu ra của pbip.build (không sửa tay, không quên sinh lại)."""
+    def files(root):
+        return {p.relative_to(root).as_posix(): p.read_bytes().replace(b"\r\n", b"\n")
+                for p in root.rglob("*") if p.is_file() and ".pbi" not in p.relative_to(root).parts}
+
+    pbip.build(tmp_path)
+    generated, committed = files(tmp_path), files(pbip.PBI)
+    committed.pop("README_POWERBI.md", None)  # viết tay
+    assert sorted(generated) == sorted(committed), "Chạy lại bộ sinh PBIP rồi commit"
+    stale = [k for k in generated if generated[k] != committed[k]]
+    assert not stale, f"File PBIP lệch bộ sinh: {stale[:5]}"
