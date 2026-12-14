@@ -22,6 +22,8 @@ def mase(actual: np.ndarray, fc: np.ndarray, insample: np.ndarray, season: int) 
 
 def seasonal_naive(history: np.ndarray, h: int, season: int) -> np.ndarray:
     last = np.asarray(history, float)[-season:]
+    if len(last) < season:
+        raise ValueError(f"Lịch sử quá ngắn: {len(last)} điểm, cần >= 1 chu kỳ ({season})")
     return np.array([last[i % season] for i in range(h)])
 
 
@@ -98,6 +100,8 @@ def glm_forecast(y: pd.Series, campaigns: pd.Series, origin: pd.Timestamp, h: in
 def ses_forecast(y: np.ndarray, h: int, alpha: float | None = None) -> dict:
     """Simple exponential smoothing; alpha tối ưu SSE 1 bước. Phân vị theo sai số h bước trong mẫu."""
     y = np.asarray(y, float)
+    if len(y) <= max(h, 8):
+        raise ValueError(f"Chuỗi quá ngắn: {len(y)} điểm, cần > {max(h, 8)} để khởi tạo và đo sai số {h} bước")
 
     def levels(a):
         lv = np.empty_like(y)

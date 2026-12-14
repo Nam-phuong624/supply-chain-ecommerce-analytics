@@ -126,3 +126,12 @@ def test_simulate_policy_is_reproducible_and_handles_zero_demand():
     assert O.simulate_policy(**args, seed=3) == O.simulate_policy(**args, seed=3)
     assert O.simulate_policy(0, 0, 20, 4, rop=0, order_qty=1, unit_cost=1.0) == {
         "fill_rate": 1.0, "avg_inventory_value": 0.0}
+
+
+@pytest.mark.parametrize("call", [
+    lambda: F.seasonal_naive(np.arange(5.0), 3, 7),       # ít hơn 1 chu kỳ
+    lambda: F.ses_forecast(np.arange(8.0), 8),            # không đủ để đo sai số h bước
+])
+def test_too_short_history_gives_clear_error(call):
+    with pytest.raises(ValueError, match="quá ngắn"):
+        call()
