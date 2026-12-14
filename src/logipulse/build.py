@@ -44,12 +44,25 @@ def run_dbt(command: str, select: list[str] | None = None, extra: list[str] | No
         args += ["--select", *select]
     args += extra or []
     t0 = time.time()
-    res = dbtRunner().invoke(args)
+    try:
+        res = dbtRunner().invoke(args)
+    finally:
+        _release_duckdb()
     log.info("dbt %s %s -> %s (%.0fs)", command, " ".join(select or ["<all>"]),
              "OK" if res.success else "FAILED", time.time() - t0)
     if res.exception:
         log.error("dbt exception: %s", res.exception)
     return 0 if res.success else 1
+
+
+def _release_duckdb() -> None:
+    """dbt-duckdb giữ kết nối ở mức lớp sau khi chạy trong tiến trình -> đóng để bước sau (dq/export) mở được file."""
+    try:
+        from dbt.adapters.duckdb.connections import DuckDBConnectionManager
+
+        DuckDBConnectionManager.close_all_connections()
+    except Exception as e:  # noqa: BLE001 - chỉ là dọn dẹp
+        log.warning("Không đóng được kết nối dbt-duckdb: %s", e)
 
 
 def run_build(args: argparse.Namespace) -> int:
