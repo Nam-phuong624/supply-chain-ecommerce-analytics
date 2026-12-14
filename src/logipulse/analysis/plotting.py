@@ -58,6 +58,7 @@ def compile_findings(phase: int, title: str) -> Path:
             lines.append(f"- {r['text']} _(nguồn: {r['source']}; dữ liệu {r['data']})_")
         lines.append("")
     out = REPORTS_DIR / f"phase{phase}" / ("eda_findings.md" if phase == 5 else "findings.md")
+    out.parent.mkdir(parents=True, exist_ok=True)  # mọi notebook lỗi sớm thì thư mục chưa có
     out.write_text("\n".join(lines), encoding="utf-8")
     return out
 
