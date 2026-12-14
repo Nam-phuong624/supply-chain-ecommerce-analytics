@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T08:29:36",
+  "generated_at": "2026-12-14T09:53:00",
   "ops_cutoff_date": "2026-12-04",
   "issues_by_type": {
     "currency_mismatch": 84,
@@ -50,6 +50,14 @@
     }
   },
   "row_counts": {
+    "analytics.chokepoint_events": 5,
+    "analytics.customer_scores": 194791,
+    "analytics.forecast": 21744,
+    "analytics.lp_allocation": 490,
+    "analytics.process_variants": 43,
+    "analytics.safety_stock": 1260,
+    "analytics.scenario_results": 12,
+    "analytics.shap_importance": 16,
     "marts.agg_cohort_retention": 5490,
     "marts.dim_campaign": 16,
     "marts.dim_carrier": 10,
@@ -78,7 +86,7 @@
     "marts.fct_review": 175506,
     "marts.fct_session_sample": 383063,
     "marts.fct_weather_daily": 61472,
-    "marts.pipeline_run_log": 1,
+    "marts.pipeline_run_log": 2,
     "staging.quarantine_order_items": 1725,
     "staging.stg_customers": 211403,
     "staging.stg_gscpi": 347,
