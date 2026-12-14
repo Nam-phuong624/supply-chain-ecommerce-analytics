@@ -42,3 +42,11 @@ def test_run_pipeline_writes_last_run_and_runlog(tmp_path, monkeypatch, fail):
     assert rec["incremental"] is True and rec["ops_cutoff_date"] == "2024-01-31"
     assert list((tmp_path / "lake" / "_meta" / "pipeline_run_log").glob("*.parquet"))
     assert bool(calls) is (not fail)  # chỉ build lại pipeline_run_log khi thành công
+
+
+def test_run_pipeline_fails_when_run_log_mart_cannot_be_rebuilt(tmp_path, monkeypatch):
+    monkeypatch.setattr(P, "REPORTS_DIR", tmp_path / "reports")
+    monkeypatch.setattr("logipulse.build.run_dbt", lambda *a, **k: 1)
+    monkeypatch.setattr(P, "STEPS", [("generate", lambda c: {})])
+    args = argparse.Namespace(trigger="local", skip_analyze=False, lake=str(tmp_path / "lake"))
+    assert P.run_pipeline(args) == 1

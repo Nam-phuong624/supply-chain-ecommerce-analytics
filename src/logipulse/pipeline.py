@@ -151,6 +151,8 @@ def run_pipeline(args: argparse.Namespace) -> int:
     if status == "success":
         from logipulse.build import run_dbt
 
-        run_dbt("build", ["pipeline_run_log"])
+        if run_dbt("build", ["pipeline_run_log"]) != 0:
+            log.error("Không cập nhật được marts.pipeline_run_log - bảng chưa phản ánh lần chạy %s", run_id)
+            return 1
     log.info("Pipeline %s (%s, %.0fs) -> reports/pipeline/last_run.json", status, run_id, rec["seconds"])
     return 0 if status == "success" else 1
