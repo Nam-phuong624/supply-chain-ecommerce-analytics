@@ -1,0 +1,110 @@
+name: daily-pipeline
+
+on:
+  schedule:
+    - cron: "17 23 * * *"          # 06:17 giờ VN (UTC+7); phút lẻ tránh giờ cao điểm :00
+  workflow_dispatch:
+    inputs:
+      full_backfill:
+        description: "Dựng lại toàn bộ lake (ingest --full + generate từ 2022-01-01)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write                  # push nhánh data-store, tạo release backup
+  issues: write                    # tạo issue khi pipeline lỗi
+
+concurrency:
+  group: daily-pipeline
+  cancel-in-progress: false
+
+env:
+  PYTHONUTF8: "1"
+  DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install
+        run: pip install -e .
+
+      - name: Restore lake from data-store
+        if: ${{ !inputs.full_backfill }}
+        run: |
+          if git fetch --depth=1 origin data-store; then
+            git worktree add --detach _store FETCH_HEAD
+            mkdir -p data
+            [ -d _store/lake ] && cp -r _store/lake data/lake
+            git worktree remove --force _store
+          else
+            echo "data-store chưa tồn tại -> lần chạy đầu (cold start)"
+          fi
+
+      - name: Full backfill
+        if: ${{ inputs.full_backfill }}
+        run: |
+          python run.py ingest --source all --full
+          python run.py generate --start 2022-01-01
+
+      - name: Pipeline (incremental)
+        run: python run.py pipeline --trigger ${{ inputs.full_backfill && 'backfill' || 'github_actions' }}
+
+      - name: DQ gate trước khi publish
+        run: python -m pytest -q -c gates/pytest_acceptance.ini tests/acceptance/test_phase3_cleaning.py tests/acceptance/test_phase4_marts.py
+
+      - name: Publish snapshot to data-store
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf _publish && mkdir -p _publish/exports _publish/reports/pipeline _publish/reports/kpis
+          cp -r data/lake _publish/lake
+          cp -r exports/powerbi _publish/exports/powerbi
+          cp reports/pipeline/last_run.json _publish/reports/pipeline/
+          cp reports/kpis/expected_kpis.csv _publish/reports/kpis/
+          big=$(find _publish -type f -size +50M)
+          if [ -n "$big" ]; then echo "File > 50 MB: $big"; exit 1; fi
+          cd _publish
+          git init -q
+          git checkout -q --orphan data-store
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "snapshot $(date -u +%FT%TZ) run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data-store
+
+      - name: Weekly backup (Release asset, giữ 8 bản)
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$(date -u +%u)" = "1" ]; then
+            tag="snapshot-$(date -u +%G-%V)"
+            tar -czf "${tag}.tar.gz" -C _publish lake exports reports
+            gh release create "$tag" "${tag}.tar.gz" --title "$tag" --notes "Backup data-store tự động" || true
+            gh release list --limit 100 | awk '$1 ~ /^snapshot-/ {print $1}' | tail -n +9 | xargs -r -n1 gh release delete -y --cleanup-tag
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: reports
+          path: reports/
+          retention-days: 14
+
+      - name: Alert on failure
+        if: ${{ failure() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create pipeline-failure --color B60205 --force || true
+          gh issue create --title "Pipeline failed $(date -u +%F)" \
+            --body "Run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --label pipeline-failure
