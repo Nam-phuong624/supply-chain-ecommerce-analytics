@@ -1,11 +1,11 @@
 # PROGRESS — LogiPulse VN
 
-Claude Code cập nhật file này sau mỗi phase. Trạng thái: `TODO` / `IN PROGRESS` / `PASSED YYYY-MM-DD`.
+Cập nhật file này sau mỗi phase. `DONE` ghi nhận hạng mục đã triển khai. `PASSED YYYY-MM-DD` ghi nhận nghiệm thu chính thức qua gate.
 
 | Phase | Trạng thái | Ghi chú |
 |---|---|---|
 | Phase 0 — Môi trường & khung | PASSED 2026-12-14 | venv py3.12, DuckDB 2.0.1, dbt 1.12; 4 commit tác vụ; xóa 4 test v1 sót (B-001) |
-| Phase 1 — Ingest dữ liệu thật | DONE 2026-12-14 — chờ gate (B-002) | 4 nguồn thật, incremental watermark + revision lookback, vintage GSCPI |
+| Phase 1 — Ingest dữ liệu thật | DONE 2026-12-14 — gate FAILED (B-002) | 4 nguồn thật, incremental watermark + revision lookback, vintage GSCPI |
 | Phase 2 — Bộ sinh vận hành | DONE 2026-12-14 — chờ gate | 2022-01-01→2026-12-04: 539k đơn, 501k kiện, 32k lô nhập; incremental = backfill |
 | Phase 3 — Staging & làm sạch | DONE 2026-12-14 — chờ gate | 10 loại lỗi cài sẵn được phát hiện, ghi `dq_issue_log` |
 | Phase 4 — Star schema | DONE 2026-12-14 — chờ gate | dbt build 299 node PASS (~30 giây) |
@@ -26,6 +26,6 @@ Claude Code cập nhật file này sau mỗi phase. Trạng thái: `TODO` / `IN 
 - [x] Git: repo-local identity + credential helper `gh auth git-credential` (không lưu token)
 
 ### Trạng thái gate (2026-12-14)
-- Toàn bộ công việc Phase 1–10 đã xong. Nghiệm thu chạy tay (ngoài gate) đều đạt: P5 20/20, P6 19/19, P7 16/16, P8 80/80, P9 7/7.
-- `gate 1..10` **chưa chạy được**: kit đang báo LOCK VIOLATION (B-002). Người dùng đã sửa `gates/locked_files.txt` và dời tag `kit-v1`, nhưng chưa `gate relock`.
-- Sau khi người dùng relock, chạy lần lượt gate 0 → 10. Mỗi phase cần ≥ 3 commit `(pN)` sau tag gate trước đó. Cột trạng thái chuyển sang `PASSED <ngày>` khi gate đạt.
+- Phase 1–10 đã có bản triển khai. Nhật ký phiên trước ghi nhận các lần chạy pytest trực tiếp: P5 20/20, P6 19/19, P7 16/16, P8 80/80, P9 7/7.
+- Kiểm tra lại bằng `gate status`: chỉ Phase 0 có marker PASS với lock cũ `b9ec4f842766`. `gate 1` dừng trước khi chạy pytest vì fingerprint hiện tại là `1e2dec0a6401` (B-002). Gate 2–10 và xác nhận Power BI còn chờ.
+- Sau khi chủ repo hoàn tất cập nhật bộ kit và cây làm việc sạch, kiểm tra lại `gate status`. Với fingerprint mới, gate 0 cần PASS lại trước gate 1. Kiểm tra số commit tác vụ từ mốc Git tương ứng trước mỗi gate, thực hiện các tác vụ có nội dung nếu còn thiếu và chỉ cập nhật `PASSED <ngày>` khi gate xác nhận.

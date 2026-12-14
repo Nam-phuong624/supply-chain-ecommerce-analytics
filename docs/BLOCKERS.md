@@ -39,3 +39,13 @@ nếu không sửa kit. Không có cách hợp lệ nào khác (mọi cách "gi�
 **Đề xuất (người dùng quyết định):** trong `gates/locked_files.txt` thay dòng `config/reference/*.csv` bằng danh sách
 16 file tham chiếu gốc (không gồm `portwatch_id_map.csv`), rồi người dùng `python run.py gate relock`, commit,
 `git tag -f kit-v1`, `git push -f origin kit-v1`, và cập nhật fingerprint mới trong lệnh `/goal`.
+
+### Kiểm tra lại ngày 2026-12-14
+
+```text
+GATE 1 FAILED | LOCK VIOLATION: fingerprint=1e2dec0a6401 != expected=b9ec4f842766. File khóa đã bị sửa.
+```
+
+Cây làm việc đã có thay đổi tại `gates/locked_files.txt` liệt kê 16 CSV gốc và loại `portwatch_id_map.csv` khỏi danh sách khóa. Thay đổi này chưa được commit. `gates/LOCK` vẫn là `b9ec4f842766`. Tag `kit-v1` tại máy và trên `origin` cùng trỏ tới `8d307ac`, nơi danh sách khóa vẫn dùng `config/reference/*.csv`. Git đồng thời ghi nhận `CLAUDE.md` đã bị xóa và `AGENTS.md` là file mới chưa được theo dõi.
+
+Chủ repo cần hoàn tất cập nhật bộ kit để fingerprint trong `gates/LOCK` và file khóa tại `kit-v1` khớp với cây làm việc. Gate 1 yêu cầu marker Phase 0 mang fingerprint mới. Gate 0 đếm tối thiểu ba commit tác vụ `(p0)` kể từ `kit-v1`. Các gate sau đếm tối thiểu ba commit `(pN)` kể từ `gate-(N-1)`, nên commit triển khai đã nằm trong lịch sử tag trước đó sẽ không được tính.
