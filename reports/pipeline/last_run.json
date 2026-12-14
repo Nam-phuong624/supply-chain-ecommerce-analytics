@@ -1,7 +1,7 @@
 {
-  "run_id": "20261214T025221-6b515c",
-  "started_at": "2026-12-14T02:52:21+00:00",
-  "finished_at": "2026-12-14T02:53:04+00:00",
+  "run_id": "20261214T060043-ad67e8",
+  "started_at": "2026-12-14T06:00:43+00:00",
+  "finished_at": "2026-12-14T06:01:29+00:00",
   "status": "success",
   "trigger": "local",
   "incremental": true,
@@ -10,7 +10,7 @@
     {
       "name": "ingest",
       "status": "success",
-      "seconds": 14.4,
+      "seconds": 15.3,
       "rows": 1270
     },
     {
@@ -27,7 +27,7 @@
     {
       "name": "build",
       "status": "success",
-      "seconds": 24.5
+      "seconds": 25.5
     },
     {
       "name": "dq",
@@ -46,7 +46,7 @@
     {
       "name": "export",
       "status": "success",
-      "seconds": 3.1,
+      "seconds": 3.9,
       "rows": 9463613,
       "tables": 36
     }
@@ -57,5 +57,5 @@
     "gscpi": "2026-11-01",
     "weather": "2026-12-13"
   },
-  "seconds": 43.0
+  "seconds": 46.0
 }
