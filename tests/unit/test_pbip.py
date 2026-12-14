@@ -68,3 +68,15 @@ def test_pbir_schema_readable_by_older_desktop(tmp_path):
     pbip.build(tmp_path)
     doc = json.loads((tmp_path / "LogiPulse.Report" / "definition.pbir").read_text(encoding="utf-8"))
     assert re.fullmatch(r".*/report/definitionProperties/1\.\d+\.\d+/schema\.json", doc["$schema"])
+
+
+def test_report_required_properties_present(tmp_path):
+    # thuộc tính bắt buộc theo schema Microsoft; thiếu thì Desktop không mở được dự án
+    pbip.build(tmp_path)
+    r = tmp_path / "LogiPulse.Report" / "definition"
+    assert "layoutOptimization" in json.loads((r / "report.json").read_text(encoding="utf-8"))
+    marks = list((r / "bookmarks").glob("*.bookmark.json"))
+    assert marks
+    for f in marks:
+        sections = json.loads(f.read_text(encoding="utf-8"))["explorationState"]["sections"]
+        assert all("visualContainers" in s for s in sections.values()), f.name

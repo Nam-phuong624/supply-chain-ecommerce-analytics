@@ -513,7 +513,8 @@ def build(out: Path = PBI) -> dict:
                                "themeCollection": {"customTheme": {"name": "LogiPulseTheme.json", "reportVersionAtImport": "5.59", "type": "RegisteredResources"}},
                                "resourcePackages": [{"name": "RegisteredResources", "type": "RegisteredResources",
                                                      "items": [{"name": "LogiPulseTheme.json", "path": "LogiPulseTheme.json", "type": "CustomTheme"}]}],
-                               "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True}})
+                               "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True},
+                               "layoutOptimization": "None"})
     _write(rpt / "StaticResources" / "RegisteredResources" / "LogiPulseTheme.json", THEME)
     pages = pages_spec()
     _write(r / "pages" / "pages.json", {"$schema": f"{SCHEMA}/item/report/definition/pagesMetadata/1.0.0/schema.json",
@@ -544,7 +545,7 @@ def build(out: Path = PBI) -> dict:
     for name, disp, page in BOOKMARKS:
         _write(r / "bookmarks" / f"{name}.bookmark.json", {
             "$schema": f"{SCHEMA}/item/report/definition/bookmark/1.0.0/schema.json", "displayName": disp, "name": name,
-            "explorationState": {"version": "1.3", "activeSection": page, "sections": {page: {}}}, "options": {"targetVisualNames": []}})
+            "explorationState": {"version": "1.3", "activeSection": page, "sections": {page: {"visualContainers": {}}}}, "options": {"targetVisualNames": []}})
     return {"tables": len(tables), "measures": len(measures), "relationships": len(RELATIONSHIPS), "pages": len(pages), "visuals": n_vis}
 
 
