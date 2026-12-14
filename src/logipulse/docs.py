@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import re
 
@@ -45,6 +46,41 @@ def data_dictionary() -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+def _vn(value: float, digits: int, pct: bool = False) -> str:
+    """Số kiểu Việt Nam như trong INSIGHTS.md: 0.98937, pct -> '98,9%'."""
+    return f"{value * 100 if pct else value:.{digits}f}".replace(".", ",") + ("%" if pct else "")
+
+
+# File bằng chứng -> các số mà insight dẫn file đó phải nêu đúng (đối chiếu chống số cũ sau khi chạy lại phân tích).
+INSIGHT_NUMBERS = {
+    "reports/phase6/redsea_did.json": lambda d: [_vn(d["estimate_days"], 1)],
+    "reports/phase6/params/rain_lastmile_delay_hours_per_10mm.json": lambda d: [_vn(d["estimate"], 2)],
+    "reports/phase6/churn.json": lambda d: [_vn(d["repurchase_180d_risk_ratio_late_first_order"]["estimate"], 3)],
+    "reports/phase7/inventory_policy.json": lambda d: [
+        _vn(d["simulated_fill_rate_recommended"], 1, pct=True), _vn(d["simulated_fill_rate_current"], 1, pct=True),
+        _vn(d["avg_inventory_value_current_vnd"] / 1e9, 2), _vn(d["avg_inventory_value_recommended_vnd"] / 1e9, 2)],
+    "reports/phase7/lp_allocation.json": lambda d: [
+        _vn(d["current_cost_per_day_vnd"] / 1e6, 1), _vn(d["optimized_cost_per_day_vnd"] / 1e6, 1)],
+    "reports/phase7/delay_model.json": lambda d: [_vn(d["auc_model"], 3)],
+}
+
+
+def check_insight_numbers() -> list[str]:
+    ins = ROOT / "docs" / "INSIGHTS.md"
+    if not ins.exists():
+        return []
+    problems = []
+    for block in re.split(r"^##\s+", ins.read_text(encoding="utf-8"), flags=re.M)[1:]:
+        for rel, expected in INSIGHT_NUMBERS.items():
+            report = ROOT / rel
+            if rel not in block or not report.exists():
+                continue
+            missing = [v for v in expected(json.loads(report.read_text(encoding="utf-8"))) if v not in block]
+            if missing:
+                problems.append(f"Insight '{block.splitlines()[0]}' lệch {rel}: thiếu {', '.join(missing)}")
+    return problems
+
+
 def check_docs() -> list[str]:
     problems = []
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -61,7 +97,7 @@ def check_docs() -> list[str]:
             problems.append(f"Insight thiếu số liệu/khuyến nghị/bằng chứng: {head}")
         if not re.search(r"(thật|giả lập)", b):
             problems.append(f"Insight chưa ghi loại dữ liệu (thật/giả lập): {head}")
-    return problems
+    return problems + check_insight_numbers()
 
 
 def run_docs(args: argparse.Namespace) -> int:
