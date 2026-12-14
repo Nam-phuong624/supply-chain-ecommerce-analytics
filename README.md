@@ -115,13 +115,13 @@ Một số con số (chi tiết và khuyến nghị ở `docs/INSIGHTS.md`):
 7/7 tham số ẩn của bộ sinh được ước lượng lại nằm trong dung sai (`reports/phase6/param_recovery.json`).
 
 ## 6. Kiểm thử
-- **Unit test:** `pytest tests/unit` gồm 59 test, chạy offline trên fixture tổng hợp nhỏ. Các test kiểm tra:
+- **Unit test:** `pytest tests/unit` gồm 164 test, chạy offline trên fixture tổng hợp nhỏ. Các test kiểm tra:
   - Generator tất định, incremental = backfill, chạy lại idempotent.
   - Bảo toàn tồn kho.
   - Manifest lỗi khớp dữ liệu.
   - Các bộ ước lượng (RDD, DiD, BG/NBD, LP…) khôi phục được tham số biết trước.
   - Bộ sinh PBIP tham chiếu đúng cột/measure.
-- **dbt tests:** 299 node, sinh từ `contracts/marts_contract.yml` (unique, not_null, relationships, accepted_values, range).
+- **dbt tests:** 279 test cho staging và marts (phần marts sinh từ `contracts/marts_contract.yml`: unique, not_null, relationships, accepted_values, range), thêm đẳng thức chi phí và đối soát GMV.
 - **Nghiệm thu:** `tests/acceptance/test_phase*.py` (khóa), chạy qua `python run.py gate N`. Mỗi cổng PASS sẽ commit `gate(pN)` và gắn tag `gate-N`.
 - **CI:** `.github/workflows/ci.yml` chạy ruff + unit test trên mỗi lần push.
 

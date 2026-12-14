@@ -35,7 +35,7 @@
 ## 4. Mưa làm chậm giao khoảng 5 giờ mỗi 10 mm
 - Ước lượng có kiểm soát (fixed effects zone × dịch vụ × hãng, chỉ xét kiện giao lần 1, mưa ≤ 80 mm): mỗi **10 mm** mưa tại tỉnh nhận làm last-mile chậm thêm **4,95 giờ** (CI95 4,91–5,00; n = 475.166 kiện).
 - Khi mưa trên 60 mm, last-mile trung bình **92,8 giờ**, so với 52,5 giờ ngày khô.
-- Kịch bản mùa mưa kéo dài 60 ngày kèm Cái Mép tắc 2 tuần làm OTD giảm khoảng **8 điểm %** (P5–P95: 6–11).
+- Kịch bản mùa mưa kéo dài 60 ngày kèm Cái Mép tắc 2 tuần làm OTD giảm khoảng **8,5 điểm %** (P5–P95: 6–11).
 - **Loại dữ liệu:** giả lập + thật (mưa thật từ Open-Meteo).
 - **Bằng chứng:** `reports/notebooks/06_lastmile_experience_rdd.ipynb`, `reports/phase6/params/rain_lastmile_delay_hours_per_10mm.json`, `analytics.scenario_results` (S3_CAIMEP_RAIN).
 - **Khuyến nghị:** khi dự báo mưa lớn tại tỉnh nhận, nới ngày cam kết giao thêm 1 ngày cho miền Trung (tháng 10–11) và miền Nam (tháng 9). Ưu tiên hãng có OTD mùa mưa tốt hơn.
@@ -72,11 +72,11 @@
 - **Bằng chứng:** `reports/phase7/forecast_backtest.json`, `analytics.forecast`, `reports/phase6/params/campaign_1111_demand_multiplier.json`.
 - **Khuyến nghị:** dùng dự báo đã hòa hợp làm đầu vào cho công suất hãng và nhân sự kho. Đặt trước công suất hãng ×3–4 cho tuần ngày đôi, và mở rộng ca kho FC_HCM từ 2 ngày trước chiến dịch.
 
-## 9. Chính sách safety stock theo ABC nâng fill rate từ 85% lên 99%, đổi lại gấp đôi tồn kho
+## 9. Chính sách safety stock theo ABC nâng fill rate từ 87% lên 99%, đổi lại gấp đôi tồn kho
 - Mô phỏng Monte Carlo (200 lần × 122 SKU-kho, 365 ngày, nhu cầu và lead time ngẫu nhiên) so sánh hai chính sách:
-  - Điểm đặt hàng đề xuất, với SS = z·√((L+R)σd² + d²σL²) và mức phục vụ A 98% / B 95% / C 90%: fill rate **99,1%**.
-  - Điểm đặt hàng hiện tại, ước tính từ hành vi đặt PO thực tế: fill rate **85,3%**.
-- Giá trị tồn trung bình của nhóm mô phỏng tăng từ **0,31 lên 0,67 tỷ VND**.
+  - Điểm đặt hàng đề xuất, với SS = z·√((L+R)σd² + d²σL²) và mức phục vụ A 98% / B 95% / C 90%: fill rate **98,9%**.
+  - Điểm đặt hàng hiện tại, ước tính từ hành vi đặt PO thực tế: fill rate **87,2%**.
+- Giá trị tồn trung bình của nhóm mô phỏng tăng từ **0,30 lên 0,60 tỷ VND**.
 - 41% SKU-kho có nhu cầu rất biến động (nhóm Z).
 - **Loại dữ liệu:** giả lập.
 - **Bằng chứng:** `reports/phase7/inventory_policy.json`, `analytics.safety_stock`, hình `reports/figures/07_inventory_policy_sim.png`.
@@ -92,7 +92,7 @@
 
 ## 11. Rủi ro trễ có thể dự báo ngay lúc bàn giao: 10% kiện rủi ro nhất trễ tới 78%
 - Mô hình LightGBM chỉ dùng thông tin có tại thời điểm bàn giao (độ dư thời gian tới hạn cam kết, tải của hãng, mưa dự báo, zone…). Trên dữ liệu năm 2026, mô hình đạt AUC **0,832**, so với **0,666** của mô hình logistic chỉ dùng zone + dịch vụ. Brier score 0,086.
-- Nhóm 10% kiện có rủi ro cao nhất bị trễ thực tế **78,4%**, so với 16,5% bình quân.
+- Nhóm 10% kiện có rủi ro cao nhất bị trễ thực tế **78,5%**, so với 16,5% bình quân.
 - Theo SHAP, yếu tố mạnh nhất là `slack_hours`.
 - **Loại dữ liệu:** giả lập + thật (mưa).
 - **Bằng chứng:** `reports/phase7/delay_model.json`, `analytics.shap_importance`, hình `reports/figures/07_delay_shap.png`.
