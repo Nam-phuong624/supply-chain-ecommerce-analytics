@@ -15,11 +15,12 @@ import logging
 import time
 from pathlib import Path
 
-from logipulse.config import CONFIG_DIR, REPORTS_DIR, load_yaml
+from logipulse.config import CONFIG_DIR, LAKE_DIR, REPORTS_DIR, load_yaml
 from logipulse.generator import entities as E
 from logipulse.generator import writer as W
 from logipulse.generator.macro import load_signals, ops_cutoff_date
 from logipulse.generator.sim import Sim
+from logipulse.io.runlog import append_run, new_run_id
 
 log = logging.getLogger(__name__)
 
@@ -65,7 +66,8 @@ def generate(lake: Path, macro_lake: Path, start: dt.date | None, end: dt.date |
 
     if start > end:
         log.info("Không có ngày mới để sinh (start=%s > end=%s)", start, end)
-        return {"start": str(start), "end": str(end), "days_generated": 0, "rows": {}, "seed": seed}
+        return {"start": str(start), "end": str(end), "days_generated": 0, "rows": {}, "seed": seed,
+                "ops_cutoff_date": str(cutoff)}
 
     t0 = time.time()
     refs = E.load_refs()
@@ -102,10 +104,17 @@ def generate(lake: Path, macro_lake: Path, start: dt.date | None, end: dt.date |
 def run_generate(args: argparse.Namespace) -> int:
     start = dt.date.fromisoformat(args.start) if args.start else None
     end = dt.date.fromisoformat(args.end) if args.end else None
+    started = dt.datetime.now().replace(microsecond=0)
     summary = generate(Path(args.lake), Path(args.macro_lake), start, end, args.seed)
-    out = REPORTS_DIR / "pipeline"
-    out.mkdir(parents=True, exist_ok=True)
-    default_lake = (Path(args.lake).resolve() == (REPORTS_DIR.parent / "data" / "lake").resolve())
-    if default_lake:
+    default_lake = Path(args.lake).resolve() == LAKE_DIR.resolve()
+    if default_lake and not getattr(args, "_in_pipeline", False):
+        out = REPORTS_DIR / "pipeline"
+        out.mkdir(parents=True, exist_ok=True)
         (out / "generate_status.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+        append_run({"run_id": new_run_id(started), "started_at": started,
+                    "finished_at": dt.datetime.now().replace(microsecond=0), "status": "success",
+                    "trigger": "backfill" if start is not None else "local",
+                    "ops_cutoff_date": dt.date.fromisoformat(summary["ops_cutoff_date"]),
+                    "rows_ingested": None, "rows_generated": int(sum(summary["rows"].values())),
+                    "steps": "generate"})
     return 0

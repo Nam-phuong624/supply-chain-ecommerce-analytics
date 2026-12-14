@@ -1,0 +1,1406 @@
+# TỰ SINH từ contracts/marts_contract.yml bởi logipulse.dq.schema_gen - không sửa tay.
+version: 2
+models:
+- name: dim_date
+  description: 1 dòng / ngày từ 2019-01-01 tới ops_cutoff_date + 60 ngày
+  columns:
+  - name: date_key
+    description: YYYYMMDD
+    data_tests:
+    - unique
+    - not_null
+  - name: date
+    description: ''
+    data_tests:
+    - not_null
+  - name: year
+    description: ''
+    data_tests:
+    - not_null
+  - name: quarter
+    description: ''
+  - name: month
+    description: ''
+    data_tests:
+    - not_null
+    - value_between:
+        arguments:
+          min_value: 1
+          max_value: 12
+  - name: month_name
+    description: Tháng 1..Tháng 12
+  - name: iso_week
+    description: ''
+  - name: day_of_week
+    description: 1=Thứ 2 ... 7=Chủ nhật
+    data_tests:
+    - not_null
+    - value_between:
+        arguments:
+          min_value: 1
+          max_value: 7
+  - name: is_weekend
+    description: ''
+    data_tests:
+    - not_null
+  - name: is_vn_holiday
+    description: Ngày lễ cố định + các ngày Tết (tet-1..tet+3)
+    data_tests:
+    - not_null
+  - name: is_tet_period
+    description: Thuộc cửa sổ TETOFF
+    data_tests:
+    - not_null
+  - name: campaign_code
+    description: Chiến dịch có multiplier cao nhất trong ngày (null nếu không)
+- name: dim_province
+  description: 34 tỉnh/thành sau 01/07/2025
+  columns:
+  - name: province_code
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: province_name
+    description: ''
+    data_tests:
+    - not_null
+  - name: region
+    description: north | central | south
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - north
+          - central
+          - south
+  - name: serving_warehouse_id
+    description: ''
+    data_tests:
+    - not_null
+  - name: lat
+    description: ''
+    data_tests:
+    - not_null
+  - name: lon
+    description: ''
+    data_tests:
+    - not_null
+  data_tests:
+  - row_count_equals:
+      arguments:
+        expected: 34
+- name: dim_warehouse
+  description: ''
+  columns:
+  - name: warehouse_id
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: warehouse_name
+    description: ''
+    data_tests:
+    - not_null
+  - name: province_code
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_province')
+          field: province_code
+  - name: region
+    description: ''
+    data_tests:
+    - not_null
+  - name: lat
+    description: ''
+  - name: lon
+    description: ''
+  - name: daily_capacity_orders
+    description: ''
+    data_tests:
+    - not_null
+  data_tests:
+  - row_count_equals:
+      arguments:
+        expected: 3
+- name: dim_customer
+  description: ''
+  columns:
+  - name: customer_id
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: customer_since
+    description: ''
+    data_tests:
+    - not_null
+  - name: province_code
+    description: Đã chuẩn hóa về 34 tỉnh
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_province')
+          field: province_code
+  - name: district_type
+    description: ''
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - urban
+          - suburban
+          - rural
+  - name: acquisition_channel
+    description: ''
+  - name: is_member
+    description: ''
+  - name: first_order_date
+    description: ''
+  - name: lifetime_orders
+    description: Số đơn không hủy
+  - name: lifetime_gmv_vnd
+    description: ''
+  - name: cohort_month
+    description: Ngày đầu tháng của đơn đầu tiên (null nếu chưa mua)
+  - name: first_order_is_late
+    description: Đơn đầu tiên giao trễ (null nếu chưa giao xong)
+  - name: first_order_is_damaged
+    description: ''
+  - name: last_order_date
+    description: ''
+  - name: days_since_last_order
+    description: Tính tới ops_cutoff_date
+- name: dim_supplier
+  description: ''
+  columns:
+  - name: supplier_id
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: supplier_name
+    description: ''
+  - name: country_code
+    description: ''
+    data_tests:
+    - not_null
+  - name: supply_mode
+    description: ''
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - domestic_truck
+          - ocean_import
+  - name: origin_port_code
+    description: ''
+  - name: default_lane_id
+    description: ''
+- name: dim_product
+  description: ''
+  columns:
+  - name: sku
+    description: Đã chuẩn hóa chữ hoa, không khoảng trắng
+    data_tests:
+    - unique
+    - not_null
+  - name: product_name
+    description: ''
+  - name: category
+    description: ''
+    data_tests:
+    - not_null
+  - name: subcategory
+    description: ''
+  - name: brand
+    description: ''
+  - name: supplier_id
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_supplier')
+          field: supplier_id
+  - name: origin_country
+    description: ''
+  - name: unit_cost_usd
+    description: ''
+    data_tests:
+    - not_null
+  - name: list_price_vnd
+    description: ''
+    data_tests:
+    - not_null
+  - name: weight_kg
+    description: Đã điền khuyết (impute) nếu thiếu
+    data_tests:
+    - not_null
+    - value_between:
+        arguments:
+          min_value: 0.01
+          max_value: 200
+  - name: volume_cm3
+    description: ''
+  - name: is_fragile
+    description: ''
+  - name: is_bulky
+    description: ''
+- name: dim_carrier
+  description: ''
+  columns:
+  - name: carrier_code
+    description: Gồm cả 'UNKNOWN' cho kiện thiếu hãng
+    data_tests:
+    - unique
+    - not_null
+  - name: carrier_name
+    description: ''
+    data_tests:
+    - not_null
+  - name: carrier_type
+    description: last_mile | ocean | unknown
+    data_tests:
+    - not_null
+- name: dim_port
+  description: ''
+  columns:
+  - name: port_code
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: port_name
+    description: ''
+    data_tests:
+    - not_null
+  - name: country_iso3
+    description: ''
+    data_tests:
+    - not_null
+  - name: role
+    description: origin | destination
+    data_tests:
+    - not_null
+  - name: portwatch_id
+    description: ''
+  - name: lat
+    description: ''
+  - name: lon
+    description: ''
+- name: dim_chokepoint
+  description: ''
+  columns:
+  - name: chokepoint_code
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: chokepoint_name
+    description: ''
+    data_tests:
+    - not_null
+  - name: portwatch_id
+    description: ''
+- name: dim_lane
+  description: ''
+  columns:
+  - name: lane_id
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: origin_port_code
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_port')
+          field: port_code
+  - name: dest_port_code
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_port')
+          field: port_code
+  - name: origin_region
+    description: ''
+    data_tests:
+    - not_null
+  - name: base_transit_days
+    description: ''
+    data_tests:
+    - not_null
+  - name: base_cost_usd_per_teu
+    description: ''
+    data_tests:
+    - not_null
+  - name: is_redsea_exposed
+    description: ''
+    data_tests:
+    - not_null
+  - name: lane_label
+    description: Ví dụ 'Rotterdam → Cái Mép'
+- name: dim_campaign
+  description: ''
+  columns:
+  - name: campaign_code
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: campaign_name
+    description: ''
+    data_tests:
+    - not_null
+  - name: campaign_type
+    description: ''
+    data_tests:
+    - not_null
+  - name: discount_pct
+    description: ''
+- name: fct_order
+  description: 1 dòng / đơn hàng (đã khử trùng lặp)
+  columns:
+  - name: order_id
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: order_date_key
+    description: Theo ngày giờ VN
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: date_key
+  - name: order_ts_local
+    description: Giờ VN (naive, đã chuẩn hóa)
+    data_tests:
+    - not_null
+  - name: customer_id
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: channel
+    description: ''
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - web
+          - app
+          - marketplace_a
+          - marketplace_b
+          - social_commerce
+  - name: campaign_code
+    description: ''
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_campaign')
+          field: campaign_code
+  - name: payment_method
+    description: ''
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - cod
+          - ewallet
+          - card
+          - bank_transfer
+          - bnpl
+  - name: ship_to_province_code
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_province')
+          field: province_code
+  - name: ship_to_district_type
+    description: ''
+  - name: warehouse_id
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_warehouse')
+          field: warehouse_id
+  - name: service_level
+    description: ''
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - standard
+          - express
+          - same_day
+  - name: promised_delivery_date
+    description: ''
+    data_tests:
+    - not_null
+  - name: order_status
+    description: ''
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - placed
+          - packed
+          - shipped
+          - delivered
+          - cancelled
+          - returned
+          - failed_delivery
+  - name: cancel_reason
+    description: ''
+  - name: items_count
+    description: ''
+  - name: units
+    description: ''
+  - name: subtotal_vnd
+    description: ''
+  - name: discount_vnd
+    description: ''
+  - name: shipping_fee_vnd
+    description: ''
+  - name: gmv_vnd
+    description: = subtotal_vnd - discount_vnd (giá trị hàng hóa)
+    data_tests:
+    - not_null
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1000000000
+  - name: is_cancelled
+    description: order_status = 'cancelled'
+  - name: is_returned
+    description: Có ít nhất 1 return
+  - name: is_first_order
+    description: Đơn đầu tiên của khách
+  - name: device
+    description: ''
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - mobile
+          - desktop
+  - name: order_hour_local
+    description: 0..23
+  - name: minutes_from_cutoff
+    description: Phút so với 16:00 cùng ngày (âm = trước cutoff) - biến chạy cho RDD
+  - name: is_after_cutoff
+    description: Đặt từ 16:00 trở đi
+  - name: cogs_vnd
+    description: Σ qty*unit_cost_usd*fx (dòng không hủy)
+  - name: landed_freight_vnd
+    description: Cước inbound phân bổ cho các đơn vị bán
+  - name: pick_pack_vnd
+    description: ''
+  - name: last_mile_cost_vnd
+    description: shipping_cost_vnd + chi phí giao thất bại + hoàn
+  - name: payment_fee_vnd
+    description: ''
+  - name: cod_fee_vnd
+    description: ''
+  - name: return_cost_vnd
+    description: Hoàn tiền + xử lý trả hàng
+  - name: cost_to_serve_vnd
+    description: pick_pack + last_mile + payment + cod + return_handling (không gồm COGS/freight)
+  - name: net_revenue_vnd
+    description: 0 nếu hủy; ngược lại gmv_vnd + shipping_fee_vnd - refund_vnd
+  - name: contribution_margin_vnd
+    description: net_revenue_vnd - cogs_vnd - landed_freight_vnd - cost_to_serve_vnd
+- name: fct_order_item
+  description: 1 dòng / dòng hàng
+  columns:
+  - name: order_id
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('fct_order')
+          field: order_id
+  - name: item_no
+    description: ''
+    data_tests:
+    - not_null
+  - name: order_date_key
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: date_key
+  - name: sku
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_product')
+          field: sku
+  - name: qty
+    description: '> 0 sau làm sạch (dòng lỗi bị loại vào quarantine)'
+    data_tests:
+    - not_null
+    - value_between:
+        arguments:
+          min_value: 1
+          max_value: 100
+  - name: unit_price_vnd
+    description: ''
+    data_tests:
+    - not_null
+  - name: discount_vnd
+    description: ''
+  - name: line_amount_vnd
+    description: = qty*unit_price_vnd - discount_vnd
+    data_tests:
+    - not_null
+  - name: cogs_usd
+    description: = qty*unit_cost_usd
+  - name: item_status
+    description: ''
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - fulfilled
+          - backordered
+          - cancelled_stockout
+          - cancelled_other
+          - returned
+          - pending
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns:
+        - order_id
+        - item_no
+- name: fct_parcel
+  description: 1 dòng / kiện giao
+  columns:
+  - name: parcel_id
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: order_id
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('fct_order')
+          field: order_id
+  - name: carrier_code
+    description: '''UNKNOWN'' nếu thiếu'
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_carrier')
+          field: carrier_code
+  - name: service_level
+    description: ''
+    data_tests:
+    - not_null
+  - name: warehouse_id
+    description: Kho xuất thực tế
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_warehouse')
+          field: warehouse_id
+  - name: is_cross_warehouse
+    description: ''
+  - name: dest_province_code
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_province')
+          field: province_code
+  - name: zone
+    description: ''
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - intra_city
+          - intra_region
+          - inter_region
+          - remote
+  - name: distance_km
+    description: ''
+  - name: weight_kg
+    description: ''
+    data_tests:
+    - not_null
+  - name: shipping_cost_vnd
+    description: ''
+  - name: cod_amount_vnd
+    description: ''
+  - name: order_ts_local
+    description: ''
+  - name: handover_ts_local
+    description: ''
+  - name: out_for_delivery_date
+    description: Ngày OUT_FOR_DELIVERY cuối cùng
+  - name: delivered_ts_local
+    description: ''
+  - name: delivered_date
+    description: ''
+  - name: promised_delivery_date
+    description: ''
+    data_tests:
+    - not_null
+  - name: attempts
+    description: ''
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 3
+  - name: parcel_status
+    description: ''
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - created
+          - in_transit
+          - delivered
+          - failed
+          - returned_to_sender
+  - name: fail_reason
+    description: ''
+  - name: is_damaged
+    description: ''
+  - name: order_to_delivery_hours
+    description: delivered - order_ts
+  - name: last_mile_hours
+    description: delivered - handover
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 2000
+  - name: is_on_time
+    description: delivered_date <= promised_delivery_date; null nếu chưa giao
+  - name: days_late
+    description: max(0, delivered_date - promised); null nếu chưa giao
+  - name: rain_mm_delivery_day
+    description: precipitation_sum tại tỉnh đích ngày out_for_delivery
+- name: fct_parcel_event
+  description: 1 dòng / sự kiện tracking (khử trùng, timestamp đã chuẩn hóa giờ VN)
+  columns:
+  - name: event_id
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: parcel_id
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('fct_parcel')
+          field: parcel_id
+  - name: event_type
+    description: ''
+    data_tests:
+    - not_null
+  - name: event_ts_local
+    description: ''
+    data_tests:
+    - not_null
+  - name: hub_code
+    description: ''
+  - name: resource
+    description: ''
+  - name: event_seq
+    description: Thứ tự sự kiện sau khi sửa out-of-order
+  - name: is_ts_corrected
+    description: Timestamp đã bị sửa (thiếu tz hoặc sai thứ tự)
+- name: fct_inbound_shipment
+  description: 1 dòng / lô inbound
+  columns:
+  - name: shipment_id
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: po_id
+    description: ''
+    data_tests:
+    - not_null
+  - name: supplier_id
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_supplier')
+          field: supplier_id
+  - name: mode
+    description: ''
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - ocean_fcl
+          - ocean_lcl
+          - truck
+  - name: lane_id
+    description: ''
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_lane')
+          field: lane_id
+  - name: ocean_carrier_code
+    description: ''
+  - name: container_type
+    description: ''
+  - name: teu
+    description: ''
+  - name: origin_port_code
+    description: ''
+  - name: dest_port_code
+    description: ''
+  - name: dest_warehouse_id
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_warehouse')
+          field: warehouse_id
+  - name: booking_date
+    description: ''
+    data_tests:
+    - not_null
+  - name: atd
+    description: ''
+  - name: eta_planned
+    description: ''
+  - name: ata_port
+    description: ''
+  - name: customs_release_date
+    description: ''
+  - name: wh_arrival_date
+    description: ''
+  - name: ocean_transit_days
+    description: ata_port - atd
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 120
+  - name: eta_delay_days
+    description: ata_port - eta_planned
+  - name: port_dwell_days
+    description: customs_release_date - ata_port
+  - name: booking_to_wh_days
+    description: wh_arrival_date - booking_date
+  - name: freight_cost_usd
+    description: Đã chuẩn hóa về USD
+  - name: freight_cost_per_teu_usd
+    description: ''
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 20000
+  - name: surcharge_usd
+    description: ''
+  - name: gscpi_at_booking
+    description: GSCPI as-of booking_date
+  - name: shipment_status
+    description: ''
+    data_tests:
+    - not_null
+- name: fct_po_line
+  description: 1 dòng / dòng PO
+  columns:
+  - name: po_id
+    description: ''
+    data_tests:
+    - not_null
+  - name: line_no
+    description: ''
+    data_tests:
+    - not_null
+  - name: sku
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_product')
+          field: sku
+  - name: supplier_id
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_supplier')
+          field: supplier_id
+  - name: warehouse_id
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_warehouse')
+          field: warehouse_id
+  - name: po_date
+    description: ''
+    data_tests:
+    - not_null
+  - name: po_status
+    description: ''
+  - name: qty_ordered
+    description: ''
+    data_tests:
+    - not_null
+  - name: qty_received
+    description: ''
+  - name: unit_cost_usd
+    description: ''
+  - name: fill_rate
+    description: qty_received/qty_ordered (null nếu chưa nhận)
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns:
+        - po_id
+        - line_no
+- name: fct_inventory_daily
+  description: 1 dòng / ngày / kho / SKU
+  columns:
+  - name: snapshot_date
+    description: ''
+    data_tests:
+    - not_null
+  - name: date_key
+    description: ''
+  - name: warehouse_id
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_warehouse')
+          field: warehouse_id
+  - name: sku
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_product')
+          field: sku
+  - name: on_hand_qty
+    description: ''
+    data_tests:
+    - not_null
+  - name: reserved_qty
+    description: ''
+  - name: available_qty
+    description: on_hand - reserved
+    data_tests:
+    - not_null
+  - name: inbound_open_qty
+    description: ''
+  - name: backorder_qty
+    description: ''
+  - name: avg_daily_demand_28d
+    description: ''
+  - name: days_of_cover
+    description: available / avg_daily_demand_28d
+  - name: is_stockout
+    description: available_qty <= 0
+    data_tests:
+    - not_null
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns:
+        - snapshot_date
+        - warehouse_id
+        - sku
+- name: fct_return
+  description: ''
+  columns:
+  - name: return_id
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: order_id
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('fct_order')
+          field: order_id
+  - name: sku
+    description: ''
+  - name: qty
+    description: ''
+  - name: return_reason
+    description: ''
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - damaged
+          - late_delivery
+          - wrong_item
+          - not_as_described
+          - changed_mind
+  - name: requested_date
+    description: ''
+    data_tests:
+    - not_null
+  - name: received_date
+    description: ''
+  - name: refund_vnd
+    description: ''
+  - name: return_status
+    description: ''
+- name: fct_review
+  description: ''
+  columns:
+  - name: review_id
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: order_id
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('fct_order')
+          field: order_id
+  - name: customer_id
+    description: ''
+  - name: rating
+    description: ''
+    data_tests:
+    - not_null
+    - value_between:
+        arguments:
+          min_value: 1
+          max_value: 5
+  - name: review_date
+    description: ''
+    data_tests:
+    - not_null
+  - name: is_late_order
+    description: Join từ fct_parcel.is_on_time = false
+  - name: is_damaged_order
+    description: ''
+  - name: review_tags
+    description: ''
+- name: fct_funnel_daily
+  description: 1 dòng / ngày x kênh x thiết bị x ngành x vùng
+  columns:
+  - name: session_date
+    description: ''
+    data_tests:
+    - not_null
+  - name: date_key
+    description: ''
+  - name: channel
+    description: ''
+    data_tests:
+    - not_null
+  - name: device
+    description: ''
+    data_tests:
+    - not_null
+  - name: category
+    description: ''
+    data_tests:
+    - not_null
+  - name: region
+    description: ''
+    data_tests:
+    - not_null
+  - name: sessions
+    description: ''
+    data_tests:
+    - not_null
+  - name: product_views
+    description: ''
+    data_tests:
+    - not_null
+  - name: stockout_views
+    description: ''
+  - name: add_to_cart
+    description: ''
+    data_tests:
+    - not_null
+  - name: checkout_start
+    description: ''
+    data_tests:
+    - not_null
+  - name: orders_placed
+    description: ''
+    data_tests:
+    - not_null
+  - name: avg_shipping_fee_shown_vnd
+    description: ''
+  - name: avg_promised_days_shown
+    description: ''
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns:
+        - session_date
+        - channel
+        - device
+        - category
+        - region
+- name: fct_session_sample
+  description: Mẫu 2% session
+  columns:
+  - name: session_id
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: session_ts_local
+    description: ''
+    data_tests:
+    - not_null
+  - name: customer_id
+    description: ''
+  - name: channel
+    description: ''
+    data_tests:
+    - not_null
+  - name: device
+    description: ''
+    data_tests:
+    - not_null
+  - name: region
+    description: ''
+  - name: category
+    description: ''
+  - name: viewed_sku
+    description: ''
+  - name: saw_stockout
+    description: ''
+  - name: shipping_fee_shown_vnd
+    description: ''
+  - name: promised_days_shown
+    description: ''
+  - name: reached_step
+    description: ''
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - session
+          - product_view
+          - add_to_cart
+          - checkout_start
+          - purchase
+  - name: order_id
+    description: ''
+- name: agg_cohort_retention
+  description: 1 dòng / tháng cohort x nhóm cohort x số tháng kể từ đơn đầu
+  columns:
+  - name: cohort_month
+    description: ''
+    data_tests:
+    - not_null
+  - name: cohort_group
+    description: all | first_late | first_on_time
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - all
+          - first_late
+          - first_on_time
+  - name: months_since_first
+    description: 0..n
+    data_tests:
+    - not_null
+  - name: cohort_size
+    description: ''
+    data_tests:
+    - not_null
+  - name: active_customers
+    description: Khách có >=1 đơn không hủy trong tháng đó
+    data_tests:
+    - not_null
+  - name: retention_rate
+    description: active_customers / cohort_size
+    data_tests:
+    - not_null
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1
+  - name: gmv_vnd
+    description: ''
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns:
+        - cohort_month
+        - cohort_group
+        - months_since_first
+- name: fct_port_daily
+  description: 1 dòng / cảng / ngày
+  columns:
+  - name: port_code
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_port')
+          field: port_code
+  - name: date
+    description: ''
+    data_tests:
+    - not_null
+  - name: date_key
+    description: ''
+  - name: portcalls
+    description: ''
+    data_tests:
+    - not_null
+  - name: portcalls_container
+    description: ''
+  - name: import_volume
+    description: Theo đơn vị nguồn (metric tons)
+  - name: export_volume
+    description: ''
+  - name: portcalls_7d_avg
+    description: ''
+  - name: portcalls_z
+    description: z-score 7d avg so với 365 ngày trước (theo generator.yaml)
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns:
+        - port_code
+        - date
+- name: fct_chokepoint_daily
+  description: 1 dòng / chokepoint / ngày
+  columns:
+  - name: chokepoint_code
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_chokepoint')
+          field: chokepoint_code
+  - name: date
+    description: ''
+    data_tests:
+    - not_null
+  - name: date_key
+    description: ''
+  - name: n_total
+    description: ''
+    data_tests:
+    - not_null
+  - name: n_container
+    description: ''
+  - name: capacity
+    description: ''
+  - name: n_total_7d_avg
+    description: ''
+  - name: pct_vs_2023_baseline
+    description: n_total_14d_avg / mean(2023-01-01..2023-10-31) - 1
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns:
+        - chokepoint_code
+        - date
+- name: fct_weather_daily
+  description: ''
+  columns:
+  - name: province_code
+    description: ''
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_province')
+          field: province_code
+  - name: date
+    description: ''
+    data_tests:
+    - not_null
+  - name: date_key
+    description: ''
+  - name: precipitation_mm
+    description: ''
+    data_tests:
+    - not_null
+  - name: rain_mm
+    description: ''
+  - name: temp_max_c
+    description: ''
+  - name: temp_min_c
+    description: ''
+  - name: wind_max_kmh
+    description: ''
+  - name: weather_code
+    description: ''
+  - name: is_heavy_rain
+    description: precipitation_mm >= 30
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns:
+        - province_code
+        - date
+- name: fct_gscpi_monthly
+  description: ''
+  columns:
+  - name: month_start
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: gscpi
+    description: ''
+    data_tests:
+    - not_null
+  - name: gscpi_mom_change
+    description: ''
+- name: dq_issue_log
+  description: 1 dòng / (bảng nguồn, khóa bản ghi, loại lỗi) được phát hiện
+  columns:
+  - name: issue_id
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: source_table
+    description: Tên bảng generated
+    data_tests:
+    - not_null
+  - name: record_key
+    description: Cùng định dạng với manifest
+    data_tests:
+    - not_null
+  - name: defect_type
+    description: ''
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - duplicate_record
+          - legacy_province_name
+          - province_alias_variant
+          - timestamp_missing_tz
+          - out_of_order_event
+          - non_positive_qty
+          - missing_weight
+          - sku_format
+          - currency_mismatch
+          - missing_carrier
+  - name: column_name
+    description: ''
+  - name: action
+    description: fixed | quarantined | dropped | imputed
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - fixed
+          - quarantined
+          - dropped
+          - imputed
+  - name: detected_at
+    description: ''
+    data_tests:
+    - not_null
+- name: pipeline_run_log
+  description: 1 dòng / lần chạy pipeline
+  columns:
+  - name: run_id
+    description: ''
+    data_tests:
+    - unique
+    - not_null
+  - name: started_at
+    description: ''
+    data_tests:
+    - not_null
+  - name: finished_at
+    description: ''
+  - name: status
+    description: success | failed
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - success
+          - failed
+  - name: trigger
+    description: local | github_actions | backfill
+  - name: ops_cutoff_date
+    description: ''
+    data_tests:
+    - not_null
+  - name: rows_ingested
+    description: ''
+  - name: rows_generated
+    description: ''
