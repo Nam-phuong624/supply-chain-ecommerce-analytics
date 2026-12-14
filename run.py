@@ -11,7 +11,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "src"))
+# ROOT cho package gates/, src cho logipulse (cả khi run.py được import, không chỉ khi chạy trực tiếp).
+for _path in (ROOT, ROOT / "src"):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 PHASE_OF = {"ingest": 1, "generate": 2, "build": 3, "dq": 4, "analyze": 5, "export": 8, "pipeline": 9, "docs": 10}
 
@@ -73,5 +76,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.path.insert(0, str(ROOT))
     sys.exit(main())
