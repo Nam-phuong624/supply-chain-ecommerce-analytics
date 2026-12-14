@@ -44,6 +44,10 @@ def export_all(con: duckdb.DuckDBPyConnection, out_dir: Path = EXPORT_DIR) -> di
         n = con.execute(f"select count(*) from read_parquet('{path.as_posix()}')").fetchone()[0]
         tables[name] = {"rows": int(n), "source": f"{schema}.{src}", "bytes": path.stat().st_size}
         log.info("  %-40s %10d dòng", name, n)
+    for f in [*out_dir.glob("*.parquet"), *out_dir.glob("*.parquet.tmp")]:  # bảng đã bỏ khỏi contract / ghi dở
+        if f.name.endswith(".tmp") or f.stem not in tables:
+            f.unlink()
+            log.warning("Xóa file xuất cũ: %s", f.name)
     cutoff = None
     try:
         cutoff = con.execute("select max(order_ts_local)::date from marts.fct_order").fetchone()[0]
@@ -59,7 +63,11 @@ def export_all(con: duckdb.DuckDBPyConnection, out_dir: Path = EXPORT_DIR) -> di
 def run_export(args: argparse.Namespace) -> int:
     from logipulse.analysis import kpis
 
-    con = duckdb.connect(str(db_path()), read_only=True)
+    db = db_path()
+    if not db.exists():
+        log.error("Chưa có warehouse %s - chạy `run.py build` trước", db)
+        return 1
+    con = duckdb.connect(str(db), read_only=True)
     try:
         m = export_all(con)
         kpis.write(con)
