@@ -18,3 +18,15 @@ Mỗi quyết định là một mục `## ADR-XXX: <tiêu đề>` gồm: **Bối
 **Quyết định:** `git config --local credential.https://github.com.helper '!gh auth git-credential'` (reset helper hệ thống cho github.com).
 **Phương án đã cân nhắc:** `gh auth setup-git` (sửa cấu hình global — tránh), lưu token vào remote URL (cấm).
 **Hệ quả:** push tự động, không token nào nằm trong repo; người dùng có thể gỡ bằng `git config --local --unset-all credential.https://github.com.helper`.
+
+## ADR-003: Đổi endpoint PortWatch cảng sang `Daily_Ports_Data`; GSCPI đọc bằng xlrd
+**Bối cảnh:** `Daily_Trade_Data` trong `config/sources.yaml` trả lỗi ArcGIS 499 (không tồn tại). File GSCPI `.xlsx` thực chất là `.xls`.
+**Quyết định:** dùng `Daily_Ports_Data` (cùng schema: portcalls*, import*, export*); thêm `xlrd>=2.0.1`.
+**Phương án đã cân nhắc:** `Daily_Trade_Data_WLD/REG` (dữ liệu tổng hợp theo quốc gia/vùng, không theo cảng) — loại.
+**Hệ quả:** contract raw giữ nguyên; endpoint và mapping ghi ở `docs/SOURCE_NOTES.md`.
+
+## ADR-004: Lake raw phân vùng theo năm, upsert ghi lại phân vùng bị ảnh hưởng
+**Bối cảnh:** nguồn bị điều chỉnh (revision) và cần incremental rẻ.
+**Quyết định:** `raw/<source>/year=YYYY/part-0.parquet`; mỗi lần ingest kéo `watermark − lookback` rồi upsert theo `(entity_id, date)` giữ `_ingested_at` mới nhất; GSCPI tải lại toàn bộ + lưu vintage.
+**Phương án đã cân nhắc:** append file mới mỗi lần (phải dedupe khi đọc, dễ trùng khóa); Delta/Iceberg (quá nặng).
+**Hệ quả:** khóa luôn duy nhất trên đĩa; lần chạy hằng ngày chỉ viết lại phân vùng năm hiện tại.
