@@ -111,3 +111,18 @@ def _two_carriers(cap_c1: float, cap_c2: float, penalty: float = 0.0):
 def test_infeasible_allocation_raises_instead_of_returning_zeros():
     with pytest.raises(RuntimeError, match="LP"):
         _two_carriers(30.0, 30.0)  # công suất 60 < nhu cầu 100
+
+
+def test_late_penalty_moves_volume_to_the_more_punctual_carrier():
+    cheap, info = _two_carriers(200.0, 200.0, penalty=0.0)
+    careful, _ = _two_carriers(200.0, 200.0, penalty=1000.0)
+    assert info["status"] == "Optimal"
+    assert cheap.set_index("carrier_code").parcels_per_day.to_dict() == pytest.approx({"C1": 100.0, "C2": 0.0})
+    assert careful.set_index("carrier_code").parcels_per_day.to_dict() == pytest.approx({"C1": 0.0, "C2": 100.0})
+
+
+def test_simulate_policy_is_reproducible_and_handles_zero_demand():
+    args = dict(d_mean=10, d_sd=4, lt_mean=20, lt_sd=4, rop=260, order_qty=300, unit_cost=2.0, n_sims=30)
+    assert O.simulate_policy(**args, seed=3) == O.simulate_policy(**args, seed=3)
+    assert O.simulate_policy(0, 0, 20, 4, rop=0, order_qty=1, unit_cost=1.0) == {
+        "fill_rate": 1.0, "avg_inventory_value": 0.0}
