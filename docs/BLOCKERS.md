@@ -23,3 +23,19 @@ Không cần relock, không cần di chuyển tag `kit-v1`.
 
 **Giải quyết (2026-12-14):** người dùng cho phép xóa 4 file trên (trả lời trong phiên /goal). Đã `git rm` đúng 4 file,
 không relock, không đụng tag `kit-v1`.
+
+## B-002 (2026-12-14): `config/reference/portwatch_id_map.csv` (bắt buộc ở Phase 1) bị tính vào fingerprint khóa
+
+**Triệu chứng:** `python run.py gate 1` → `LOCK VIOLATION: fingerprint=3efeee55078a != expected=b9ec4f842766`.
+
+**Nguyên nhân:** `gates/locked_files.txt` khóa `config/reference/*.csv`; `gate_runner._locked_files()` không có ngoại lệ,
+nên file `portwatch_id_map.csv` do Phase 1 tạo (test `test_portwatch_id_map_exists_and_complete` **bắt buộc** file tồn tại
+đúng đường dẫn này; CLAUDE.md mục 3 ghi rõ file này *không* khóa) làm đổi fingerprint.
+Bỏ riêng file đó khỏi phép tính → `b9ec4f842766`; có file → `3efeee55078a`.
+
+**Hệ quả:** với bộ kit hiện tại, không thể vừa qua test Phase 1 vừa giữ `lock=b9ec4f842766` → điều kiện `/goal` không thể đạt
+nếu không sửa kit. Không có cách hợp lệ nào khác (mọi cách "giấu" file khỏi phép tính khóa đều là lách kiểm tra).
+
+**Đề xuất (người dùng quyết định):** trong `gates/locked_files.txt` thay dòng `config/reference/*.csv` bằng danh sách
+16 file tham chiếu gốc (không gồm `portwatch_id_map.csv`), rồi người dùng `python run.py gate relock`, commit,
+`git tag -f kit-v1`, `git push -f origin kit-v1`, và cập nhật fingerprint mới trong lệnh `/goal`.
