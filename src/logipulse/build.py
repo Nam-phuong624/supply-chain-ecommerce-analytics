@@ -38,7 +38,7 @@ def run_dbt(command: str, select: list[str] | None = None, extra: list[str] | No
     db = db_path()
     db.parent.mkdir(parents=True, exist_ok=True)
     os.environ["LOGIPULSE_DB_PATH"] = db.resolve().as_posix()
-    args = [command, "--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR),
+    args = [*command.split(), "--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR),
             "--vars", json.dumps(dbt_vars())]
     if select:
         args += ["--select", *select]
