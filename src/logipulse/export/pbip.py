@@ -1,0 +1,552 @@
+"""Sinh dự án Power BI dạng văn bản (PBIP: TMDL semantic model + PBIR report) từ data contract.
+
+Chạy: python -m logipulse.export.pbip  -> ghi powerbi/ (tất định: lineageTag = uuid5 theo tên).
+Mọi cột/measure mà visual tham chiếu được kiểm tra tồn tại trước khi ghi.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import uuid
+from pathlib import Path
+
+import yaml
+
+from logipulse.config import ROOT
+
+PBI = ROOT / "powerbi"
+SM = PBI / "LogiPulse.SemanticModel"
+RPT = PBI / "LogiPulse.Report"
+NS = uuid.UUID("6f1c1d2e-8a51-4f0b-9b38-3c3f5b0e7a11")
+SCHEMA = "https://developer.microsoft.com/json-schemas/fabric"
+EXCLUDE = {"fct_parcel_event", "fct_session_sample", "pipeline_run_log"}
+TYPE = {"string": "string", "int": "int64", "float": "double", "bool": "boolean", "date": "dateTime", "timestamp": "dateTime"}
+FMT_VND = '#,0 "₫"'
+
+
+def tag(*parts: str) -> str:
+    return str(uuid.uuid5(NS, "|".join(parts)))
+
+
+def q(name: str) -> str:
+    """Trích dẫn tên TMDL khi cần."""
+    return name if name.replace("_", "").isalnum() and not name[0].isdigit() else "'" + name.replace("'", "''") + "'"
+
+
+# ---------------------------------------------------------------- bảng
+
+
+def model_tables() -> dict[str, dict[str, str]]:
+    marts = yaml.safe_load((ROOT / "contracts" / "marts_contract.yml").read_text(encoding="utf-8"))["tables"]
+    ana = yaml.safe_load((ROOT / "contracts" / "analytics_contract.yml").read_text(encoding="utf-8"))["tables"]
+    out = {t: {c: s["type"] for c, s in spec["columns"].items()} for t, spec in marts.items() if t not in EXCLUDE}
+    out.update({f"analytics_{t}": {c: s["type"] for c, s in spec["columns"].items()} for t, spec in ana.items()})
+    return out
+
+
+KEY_COLS = {"order_date_key", "date_key", "customer_id", "order_id", "sku", "supplier_id", "lane_id", "parcel_id",
+            "shipment_id", "po_id", "review_id", "return_id", "issue_id", "event_id"}
+
+
+def fmt_for(col: str, typ: str) -> str | None:
+    if col.endswith("_vnd"):
+        return FMT_VND
+    if col.endswith("_usd"):
+        return '"$"#,0'
+    if typ == "date":
+        return "dd/mm/yyyy"
+    if typ == "timestamp":
+        return "dd/mm/yyyy hh:nn"
+    if col.endswith(("_pct", "_rate", "_share")) or col in ("pct_vs_2023_baseline", "retention_rate", "fill_rate"):
+        return "0.0%"
+    if typ == "float":
+        return "#,0.00"
+    return None
+
+
+def table_tmdl(name: str, cols: dict[str, str]) -> str:
+    lines = [f"table {q(name)}", f"\tlineageTag: {tag('table', name)}"]
+    if name == "dim_date":
+        lines.append("\tdataCategory: Time")
+    lines.append("")
+    is_fact = name.startswith(("fct_", "analytics_", "agg_", "dq_"))
+    for c, t in cols.items():
+        lines += [f"\tcolumn {q(c)}", f"\t\tdataType: {TYPE[t]}"]
+        f = fmt_for(c, t)
+        if f:
+            lines.append(f"\t\tformatString: {f}")
+        if name == "dim_date" and c == "date":
+            lines.append("\t\tisKey")
+        if is_fact and c in KEY_COLS:
+            lines.append("\t\tisHidden")
+        lines += [f"\t\tlineageTag: {tag('col', name, c)}",
+                  f"\t\tsummarizeBy: {'sum' if t in ('int', 'float') and not c.endswith(('_key', '_id')) else 'none'}",
+                  f"\t\tsourceColumn: {c}", "", "\t\tannotation SummarizationSetBy = Automatic", ""]
+    src = name if not name.startswith("analytics_") else name
+    col_list = ", ".join(f'"{c}"' for c in cols)
+    lines += [f"\tpartition {q(name)} = m", "\t\tmode: import", "\t\tsource =", "\t\t\t\tlet",
+              f'\t\t\t\t    Source = fnLoad("{src}"),',
+              f"\t\t\t\t    Selected = Table.SelectColumns(Source, {{{col_list}}})", "\t\t\t\tin", "\t\t\t\t    Selected", ""]
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------- quan hệ
+
+RELATIONSHIPS = [  # (from_table, from_col, to_table, to_col, active)
+    ("fct_order", "order_date_key", "dim_date", "date_key", True),
+    ("fct_order", "customer_id", "dim_customer", "customer_id", True),
+    ("fct_order", "ship_to_province_code", "dim_province", "province_code", True),
+    ("fct_order", "warehouse_id", "dim_warehouse", "warehouse_id", True),
+    ("fct_order", "campaign_code", "dim_campaign", "campaign_code", True),
+    ("fct_order_item", "order_id", "fct_order", "order_id", True),
+    ("fct_order_item", "sku", "dim_product", "sku", True),
+    ("fct_parcel", "order_id", "fct_order", "order_id", True),
+    ("fct_parcel", "carrier_code", "dim_carrier", "carrier_code", True),
+    # tỉnh nhận của kiện trùng tỉnh giao của đơn: quan hệ trực tiếp để inactive (tránh đường lọc mơ hồ) -> USERELATIONSHIP
+    ("fct_parcel", "dest_province_code", "dim_province", "province_code", False),
+    ("fct_parcel", "delivered_date", "dim_date", "date", False),
+    ("fct_inbound_shipment", "lane_id", "dim_lane", "lane_id", True),
+    ("fct_inbound_shipment", "supplier_id", "dim_supplier", "supplier_id", True),
+    ("fct_inbound_shipment", "dest_warehouse_id", "dim_warehouse", "warehouse_id", True),
+    ("fct_inbound_shipment", "booking_date", "dim_date", "date", True),
+    ("fct_inbound_shipment", "ata_port", "dim_date", "date", False),
+    ("fct_po_line", "sku", "dim_product", "sku", True),
+    ("fct_inventory_daily", "date_key", "dim_date", "date_key", True),
+    ("fct_inventory_daily", "sku", "dim_product", "sku", True),
+    ("fct_inventory_daily", "warehouse_id", "dim_warehouse", "warehouse_id", True),
+    ("fct_port_daily", "port_code", "dim_port", "port_code", True),
+    ("fct_port_daily", "date_key", "dim_date", "date_key", True),
+    ("fct_chokepoint_daily", "chokepoint_code", "dim_chokepoint", "chokepoint_code", True),
+    ("fct_chokepoint_daily", "date_key", "dim_date", "date_key", True),
+    ("fct_weather_daily", "province_code", "dim_province", "province_code", True),
+    ("fct_weather_daily", "date_key", "dim_date", "date_key", True),
+    ("fct_review", "order_id", "fct_order", "order_id", True),
+    ("fct_return", "order_id", "fct_order", "order_id", True),
+    ("fct_funnel_daily", "date_key", "dim_date", "date_key", True),
+    ("fct_gscpi_monthly", "month_start", "dim_date", "date", True),
+    ("dim_product", "supplier_id", "dim_supplier", "supplier_id", True),
+    ("analytics_customer_scores", "customer_id", "dim_customer", "customer_id", True),
+    ("analytics_safety_stock", "sku", "dim_product", "sku", True),
+    ("analytics_safety_stock", "warehouse_id", "dim_warehouse", "warehouse_id", True),
+    ("analytics_chokepoint_events", "chokepoint_code", "dim_chokepoint", "chokepoint_code", True),
+    ("analytics_lp_allocation", "province_code", "dim_province", "province_code", True),
+    ("analytics_lp_allocation", "carrier_code", "dim_carrier", "carrier_code", True),
+]
+
+
+def relationships_tmdl() -> str:
+    out = []
+    for ft, fc, tt, tc, active in RELATIONSHIPS:
+        out += [f"relationship {tag('rel', ft, fc, tt, tc)}"]
+        if not active:
+            out.append("\tisActive: false")
+        out += [f"\tfromColumn: {q(ft)}.{q(fc)}", f"\ttoColumn: {q(tt)}.{q(tc)}", ""]
+    return "\n".join(out) + "\n"
+
+
+# ---------------------------------------------------------------- measure
+
+MEASURES: list[tuple[str, str, str, str]] = [  # (tên, DAX, format, thư mục)
+    ("GMV", "CALCULATE(SUM(fct_order[gmv_vnd]), fct_order[is_cancelled] = FALSE())", FMT_VND, "Thương mại"),
+    ("Orders", "CALCULATE(COUNTROWS(fct_order), fct_order[is_cancelled] = FALSE())", "#,0", "Thương mại"),
+    ("AOV", "DIVIDE([GMV], [Orders])", FMT_VND, "Thương mại"),
+    ("Cancel Rate %", "DIVIDE(CALCULATE(COUNTROWS(fct_order), fct_order[is_cancelled] = TRUE()), COUNTROWS(fct_order))", "0.0%", "Thương mại"),
+    ("Units", "CALCULATE(SUM(fct_order[units]), fct_order[is_cancelled] = FALSE())", "#,0", "Thương mại"),
+    ("Orders LY", "CALCULATE([Orders], SAMEPERIODLASTYEAR(dim_date[date]))", "#,0", "Thương mại"),
+    ("GMV LY", "CALCULATE([GMV], SAMEPERIODLASTYEAR(dim_date[date]))", FMT_VND, "Thương mại"),
+    ("GMV YoY %", "VAR ly = [GMV LY] RETURN DIVIDE([GMV] - ly, ly)", "0.0%", "Thương mại"),
+    ("GMV MTD", "TOTALMTD([GMV], dim_date[date])", FMT_VND, "Thương mại"),
+    ("GMV YTD", "TOTALYTD([GMV], dim_date[date])", FMT_VND, "Thương mại"),
+    ("COD Share %", "DIVIDE(CALCULATE([Orders], fct_order[payment_method] = \"cod\"), [Orders])", "0.0%", "Thương mại"),
+    ("Express Share %", "DIVIDE(CALCULATE([Orders], fct_order[service_level] = \"express\"), [Orders])", "0.0%", "Thương mại"),
+    ("Return Rate %", "DIVIDE(CALCULATE([Orders], fct_order[is_returned] = TRUE()), [Orders])", "0.0%", "Thương mại"),
+    ("Cumulative GMV %",
+     "VAR cur = [GMV]\nVAR tbl = ADDCOLUMNS(ALLSELECTED(dim_product[sku]), \"@g\", [GMV])\n"
+     "VAR rk = RANKX(tbl, [@g], cur, DESC, Dense)\n"
+     "VAR cum = SUMX(FILTER(tbl, RANKX(tbl, [@g], [@g], DESC, Dense) <= rk), [@g])\n"
+     "RETURN DIVIDE(cum, SUMX(tbl, [@g]))", "0.0%", "Thương mại"),
+    ("SKU GMV Rank", "RANKX(ALLSELECTED(dim_product[sku]), [GMV], , DESC, Dense)", "#,0", "Thương mại"),
+    ("OTD %", "DIVIDE(CALCULATE(COUNTROWS(fct_parcel), fct_parcel[is_on_time] = TRUE()), "
+              "CALCULATE(COUNTROWS(fct_parcel), fct_parcel[parcel_status] = \"delivered\"))", "0.0%", "Giao hàng"),
+    ("OTD % LY", "CALCULATE([OTD %], SAMEPERIODLASTYEAR(dim_date[date]))", "0.0%", "Giao hàng"),
+    ("OTD % by Delivery Date", "CALCULATE([OTD %], USERELATIONSHIP(fct_parcel[delivered_date], dim_date[date]))", "0.0%", "Giao hàng"),
+    ("OTD % by Dest Province", "CALCULATE([OTD %], USERELATIONSHIP(fct_parcel[dest_province_code], dim_province[province_code]), "
+                               "CROSSFILTER(fct_parcel[order_id], fct_order[order_id], None))", "0.0%", "Giao hàng"),
+    ("Delivered Parcels", "CALCULATE(COUNTROWS(fct_parcel), fct_parcel[parcel_status] = \"delivered\")", "#,0", "Giao hàng"),
+    ("Avg Last Mile Hours", "CALCULATE(AVERAGE(fct_parcel[last_mile_hours]), fct_parcel[parcel_status] = \"delivered\")", "0.0", "Giao hàng"),
+    ("Late Parcels", "CALCULATE(COUNTROWS(fct_parcel), fct_parcel[is_on_time] = FALSE())", "#,0", "Giao hàng"),
+    ("Failed Delivery %", "DIVIDE(CALCULATE(COUNTROWS(fct_parcel), fct_parcel[parcel_status] IN {\"failed\", \"returned_to_sender\"}), "
+                          "CALCULATE(COUNTROWS(fct_parcel), fct_parcel[parcel_status] IN {\"delivered\", \"failed\", \"returned_to_sender\"}))", "0.0%", "Giao hàng"),
+    ("OTD Weekly Parcels", "[Delivered Parcels]", "#,0", "Giao hàng"),
+    ("OTD Center Line", "CALCULATE([OTD %], ALLSELECTED(dim_date))", "0.0%", "Giao hàng"),
+    ("OTD UCL", "VAR p = [OTD Center Line] VAR n = [Delivered Parcels] RETURN IF(n > 0, MIN(1, p + 3 * SQRT(p * (1 - p) / n)))", "0.0%", "Giao hàng"),
+    ("OTD LCL", "VAR p = [OTD Center Line] VAR n = [Delivered Parcels] RETURN IF(n > 0, MAX(0, p - 3 * SQRT(p * (1 - p) / n)))", "0.0%", "Giao hàng"),
+    ("Avg Rating", "AVERAGE(fct_review[rating])", "0.00", "Khách hàng"),
+    ("Low Rating Share %", "DIVIDE(CALCULATE(COUNTROWS(fct_review), fct_review[rating] <= 2), COUNTROWS(fct_review))", "0.0%", "Khách hàng"),
+    ("Retention Rate", "DIVIDE(SUM(agg_cohort_retention[active_customers]), SUM(agg_cohort_retention[cohort_size]))", "0.0%", "Khách hàng"),
+    ("Customers Active 90D", "CALCULATE(DISTINCTCOUNT(fct_order[customer_id]), DATESINPERIOD(dim_date[date], MAX(dim_date[date]), -90, DAY))", "#,0", "Khách hàng"),
+    ("Churn Prob Avg", "AVERAGE(analytics_customer_scores[churn_prob_180d])", "0.0%", "Khách hàng"),
+    ("CLV 12M", "SUM(analytics_customer_scores[clv_12m_vnd])", FMT_VND, "Khách hàng"),
+    ("Session Conversion %", "DIVIDE(SUM(fct_funnel_daily[orders_placed]), SUM(fct_funnel_daily[sessions]))", "0.00%", "Phễu"),
+    ("Cart Rate %", "DIVIDE(SUM(fct_funnel_daily[add_to_cart]), SUM(fct_funnel_daily[product_views]))", "0.0%", "Phễu"),
+    ("Checkout Rate %", "DIVIDE(SUM(fct_funnel_daily[checkout_start]), SUM(fct_funnel_daily[add_to_cart]))", "0.0%", "Phễu"),
+    ("Stockout View Share %", "DIVIDE(SUM(fct_funnel_daily[stockout_views]), SUM(fct_funnel_daily[product_views]))", "0.0%", "Phễu"),
+    ("Stockout Rate %", "DIVIDE(CALCULATE(COUNTROWS(fct_inventory_daily), fct_inventory_daily[is_stockout] = TRUE()), COUNTROWS(fct_inventory_daily))", "0.0%", "Tồn kho"),
+    ("Days of Cover", "AVERAGE(fct_inventory_daily[days_of_cover])", "0.0", "Tồn kho"),
+    ("Safety Stock Units", "SUM(analytics_safety_stock[safety_stock_units])", "#,0", "Tồn kho"),
+    ("Reorder Point Gap", "SUM(analytics_safety_stock[reorder_point_units]) - SUM(analytics_safety_stock[current_reorder_point_units])", "#,0", "Tồn kho"),
+    ("Inbound Ocean Transit Days", "CALCULATE(AVERAGE(fct_inbound_shipment[ocean_transit_days]), fct_inbound_shipment[mode] <> \"truck\")", "0.0", "Nhập khẩu"),
+    ("Inbound Transit by Arrival", "CALCULATE([Inbound Ocean Transit Days], USERELATIONSHIP(fct_inbound_shipment[ata_port], dim_date[date]))", "0.0", "Nhập khẩu"),
+    ("ETA Delay Days", "AVERAGE(fct_inbound_shipment[eta_delay_days])", "0.0", "Nhập khẩu"),
+    ("Avg Port Dwell Days", "AVERAGE(fct_inbound_shipment[port_dwell_days])", "0.0", "Nhập khẩu"),
+    ("Freight Cost per TEU", "DIVIDE(SUM(fct_inbound_shipment[freight_cost_usd]), SUM(fct_inbound_shipment[teu]))", '"$"#,0', "Nhập khẩu"),
+    ("Diversion-era Transit Delta",
+     "CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = TRUE()) - CALCULATE([Inbound Ocean Transit Days], dim_lane[is_redsea_exposed] = FALSE())",
+     "0.0", "Nhập khẩu"),
+    ("Chokepoint Transits vs 2023 %", "AVERAGE(fct_chokepoint_daily[pct_vs_2023_baseline])", "0.0%", "Vĩ mô"),
+    ("Chokepoint Transits", "SUM(fct_chokepoint_daily[n_total])", "#,0", "Vĩ mô"),
+    ("Port Calls 7D", "AVERAGE(fct_port_daily[portcalls_7d_avg])", "0.0", "Vĩ mô"),
+    ("GSCPI", "AVERAGE(fct_gscpi_monthly[gscpi])", "0.00", "Vĩ mô"),
+    ("Heavy Rain Days", "CALCULATE(COUNTROWS(fct_weather_daily), fct_weather_daily[is_heavy_rain] = TRUE())", "#,0", "Vĩ mô"),
+    ("Contribution Margin", "SUM(fct_order[contribution_margin_vnd])", FMT_VND, "Chi phí"),
+    ("Net Revenue", "SUM(fct_order[net_revenue_vnd])", FMT_VND, "Chi phí"),
+    ("Margin %", "DIVIDE([Contribution Margin], [Net Revenue])", "0.0%", "Chi phí"),
+    ("Cost to Serve per Order", "DIVIDE(CALCULATE(SUM(fct_order[cost_to_serve_vnd]), fct_order[is_cancelled] = FALSE()), [Orders])", FMT_VND, "Chi phí"),
+    ("Last Mile Cost per Order", "DIVIDE(CALCULATE(SUM(fct_order[last_mile_cost_vnd]), fct_order[is_cancelled] = FALSE()), [Orders])", FMT_VND, "Chi phí"),
+    ("Loss-making Orders %", "DIVIDE(CALCULATE([Orders], fct_order[contribution_margin_vnd] < 0), [Orders])", "0.0%", "Chi phí"),
+    ("LP Cost Current", "CALCULATE(SUMX(analytics_lp_allocation, analytics_lp_allocation[parcels_per_day] * analytics_lp_allocation[cost_per_parcel_vnd]), analytics_lp_allocation[scenario] = \"current\")", FMT_VND, "Chi phí"),
+    ("LP Cost Optimized", "CALCULATE(SUMX(analytics_lp_allocation, analytics_lp_allocation[parcels_per_day] * analytics_lp_allocation[cost_per_parcel_vnd]), analytics_lp_allocation[scenario] = \"optimized\")", FMT_VND, "Chi phí"),
+    ("Optimized Cost Saving %", "DIVIDE([LP Cost Current] - [LP Cost Optimized], [LP Cost Current])", "0.0%", "Chi phí"),
+    ("Revenue at Risk P50", "CALCULATE(SUM(analytics_scenario_results[p50]), analytics_scenario_results[metric] = \"revenue_at_risk_vnd\")", FMT_VND, "Kịch bản"),
+    ("Revenue at Risk P95", "CALCULATE(SUM(analytics_scenario_results[p95]), analytics_scenario_results[metric] = \"revenue_at_risk_vnd\")", FMT_VND, "Kịch bản"),
+    ("Daily GMV Avg", "AVERAGEX(VALUES(dim_date[date]), [GMV])", FMT_VND, "Kịch bản"),
+    ("Scenario Revenue Impact",
+     "VAR months = [Diversion Months Value]\nVAR sens = [Stockout Sensitivity Value]\n"
+     "RETURN -[Daily GMV Avg] * 30 * months * sens * (1 + [Freight Increase Value])",
+     FMT_VND, "Kịch bản"),
+    ("Forecast P10", "SUM(analytics_forecast[yhat_p10])", "#,0", "Dự báo"),
+    ("Forecast P50", "SUM(analytics_forecast[yhat_p50])", "#,0", "Dự báo"),
+    ("Forecast P90", "SUM(analytics_forecast[yhat_p90])", "#,0", "Dự báo"),
+    ("Forecast Actual", "SUM(analytics_forecast[actual])", "#,0", "Dự báo"),
+    ("Happy Path Share", "CALCULATE(SUM(analytics_process_variants[case_share]), analytics_process_variants[is_happy_path] = TRUE())", "0.0%", "Quy trình"),
+    ("Data As Of", "MAX(fct_order[order_ts_local])", "dd/mm/yyyy hh:nn", "Chất lượng dữ liệu"),
+    ("Rows Quarantined", "CALCULATE(COUNTROWS(dq_issue_log), dq_issue_log[action] = \"quarantined\")", "#,0", "Chất lượng dữ liệu"),
+    ("DQ Issues", "COUNTROWS(dq_issue_log)", "#,0", "Chất lượng dữ liệu"),
+]
+
+WHATIF = [  # (bảng, cột, GENERATESERIES args, mặc định, measure, format, kiểu)
+    ("_WhatIf_DiversionMonths", "Diversion Months", "0, 12, 1", "3", "Diversion Months Value", "0", "int64"),
+    ("_WhatIf_FreightIncrease", "Freight Increase", "0, 1, 0.05", "0.2", "Freight Increase Value", "0%", "double"),
+    ("_WhatIf_StockoutSensitivity", "Stockout Sensitivity", "0, 0.2, 0.01", "0.02", "Stockout Sensitivity Value", "0%", "double"),
+]
+
+
+def measures_tmdl() -> str:
+    lines = ["table _Measures", f"\tlineageTag: {tag('table', '_Measures')}", ""]
+    for name, dax, fmt, folder in MEASURES:
+        body = dax.split("\n")
+        if len(body) == 1:
+            lines.append(f"\tmeasure {q(name)} = {dax}")
+        else:
+            lines.append(f"\tmeasure {q(name)} =")
+            lines += [f"\t\t\t{b}" for b in body]
+        lines += [f"\t\tformatString: {fmt}", f"\t\tdisplayFolder: {folder}", f"\t\tlineageTag: {tag('measure', name)}", ""]
+    lines += ["\tcolumn Dummy", "\t\tdataType: string", "\t\tisHidden", f"\t\tlineageTag: {tag('col', '_Measures', 'Dummy')}",
+              "\t\tsummarizeBy: none", "\t\tisNameInferred", "\t\tsourceColumn: [Dummy]", "",
+              "\tpartition _Measures = calculated", "\t\tmode: import", '\t\tsource = ROW("Dummy", BLANK())', ""]
+    return "\n".join(lines) + "\n"
+
+
+def whatif_tmdl(table: str, col: str, series: str, default: str, measure: str, fmt: str, dtype: str) -> str:
+    return "\n".join([
+        f"table {q(table)}", f"\tlineageTag: {tag('table', table)}", "",
+        f"\tmeasure {q(measure)} = SELECTEDVALUE({q(table)}[{col}], {default})", f"\t\tformatString: {fmt}",
+        f"\t\tlineageTag: {tag('measure', measure)}", "",
+        f"\tcolumn {q(col)}", f"\t\tdataType: {dtype}", f"\t\tformatString: {fmt}", f"\t\tlineageTag: {tag('col', table, col)}",
+        "\t\tsummarizeBy: none", "\t\tsourceColumn: [Value]", "", "\t\textendedProperty ParameterMetadata =", "\t\t\t\t{", '\t\t\t\t  "version": 0',
+        "\t\t\t\t}", "",
+        f"\tpartition {q(table)} = calculated", "\t\tmode: import", f"\t\tsource = GENERATESERIES({series})", ""]) + "\n"
+
+
+def timecalc_tmdl() -> str:
+    items = [("Current", "SELECTEDMEASURE()"),
+             ("LY", "CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR(dim_date[date]))"),
+             ("YoY", "SELECTEDMEASURE() - CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR(dim_date[date]))"),
+             ("YoY %", "VAR ly = CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR(dim_date[date])) RETURN DIVIDE(SELECTEDMEASURE() - ly, ly)"),
+             ("MTD", "CALCULATE(SELECTEDMEASURE(), DATESMTD(dim_date[date]))"),
+             ("YTD", "CALCULATE(SELECTEDMEASURE(), DATESYTD(dim_date[date]))")]
+    lines = ["table _TimeCalc", f"\tlineageTag: {tag('table', '_TimeCalc')}", "", "\tcalculationGroup", "\t\tprecedence: 1", ""]
+    for i, (n, e) in enumerate(items):
+        lines += [f"\t\tcalculationItem {q(n)} = {e}", f"\t\t\tordinal: {i}", ""]
+        if n == "YoY %":
+            lines[-1:-1] = ['\t\t\tformatStringDefinition = "0.0%"']
+    lines += ["\tcolumn 'Time Calc'", "\t\tdataType: string", f"\t\tlineageTag: {tag('col', '_TimeCalc', 'Time Calc')}",
+              "\t\tsummarizeBy: none", "\t\tsourceColumn: Name", "\t\tsortByColumn: Ordinal", "",
+              "\tcolumn Ordinal", "\t\tdataType: int64", "\t\tisHidden", f"\t\tlineageTag: {tag('col', '_TimeCalc', 'Ordinal')}",
+              "\t\tsummarizeBy: sum", "\t\tsourceColumn: Ordinal", ""]
+    return "\n".join(lines) + "\n"
+
+
+FIELD_PARAM = ["GMV", "Orders", "OTD %", "Avg Rating", "Contribution Margin", "Cost to Serve per Order", "Stockout Rate %",
+               "Inbound Ocean Transit Days"]
+
+
+def fieldparams_tmdl() -> str:
+    rows = ",\n".join(f'\t\t\t\t    ("{m}", NAMEOF(\'_Measures\'[{m}]), {i})' for i, m in enumerate(FIELD_PARAM))
+    t = "_FieldParams"
+    return "\n".join([
+        f"table {t}", f"\tlineageTag: {tag('table', t)}", "",
+        "\tcolumn 'KPI'", "\t\tdataType: string", f"\t\tlineageTag: {tag('col', t, 'KPI')}", "\t\tsummarizeBy: none",
+        "\t\tsourceColumn: [Value1]", "\t\tsortByColumn: 'KPI Order'", "", "\t\trelatedColumnDetails", "\t\t\tgroupByColumn: 'KPI Fields'", "",
+        "\tcolumn 'KPI Fields'", "\t\tdataType: string", "\t\tisHidden", f"\t\tlineageTag: {tag('col', t, 'KPI Fields')}",
+        "\t\tsummarizeBy: none", "\t\tsourceColumn: [Value2]", "", "\t\textendedProperty ParameterMetadata =", "\t\t\t\t{",
+        '\t\t\t\t  "version": 3,', '\t\t\t\t  "kind": 2', "\t\t\t\t}", "",
+        "\tcolumn 'KPI Order'", "\t\tdataType: int64", "\t\tisHidden", f"\t\tlineageTag: {tag('col', t, 'KPI Order')}",
+        "\t\tsummarizeBy: sum", "\t\tsourceColumn: [Value3]", "",
+        f"\tpartition {t} = calculated", "\t\tmode: import", "\t\tsource =", "\t\t\t\t{", rows, "\t\t\t\t}", ""]) + "\n"
+
+
+EXPRESSIONS = '''expression DataRoot = "C:\\LogiPulse\\exports\\powerbi\\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+\tlineageTag: {t1}
+\tqueryGroup: Parameters
+
+\tannotation PBI_ResultType = Text
+
+expression fnLoad =
+\t\t(name as text) as table =>
+\t\t    if Text.StartsWith(DataRoot, "http")
+\t\t    then Parquet.Document(Web.Contents(DataRoot, [RelativePath = name & ".parquet"]))
+\t\t    else Parquet.Document(File.Contents(DataRoot & name & ".parquet"))
+\tlineageTag: {t2}
+\tqueryGroup: Functions
+
+\tannotation PBI_ResultType = Function
+
+'''
+
+
+def model_tmdl(tables: list[str]) -> str:
+    lines = ["model Model", "\tculture: vi-VN", "\tdefaultPowerBIDataSourceVersion: powerBI_V3", "\tdiscourageImplicitMeasures",
+             "\tsourceQueryCulture: vi-VN", "\tdataAccessOptions", "\t\tlegacyRedirects", "\t\treturnErrorValuesAsNull", "",
+             '\tannotation PBI_QueryOrder = ["DataRoot","fnLoad"]', "",
+             "queryGroup Parameters", "", "queryGroup Functions", ""]
+    lines += [f"ref table {q(t)}" for t in tables]
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------- báo cáo (PBIR)
+
+def _field(ref: str, tables: dict[str, dict[str, str]], measures: set[str]) -> dict:
+    """'GMV' -> measure; 'dim_date.date' -> column. Kiểm tra tồn tại."""
+    if "." in ref and ref.split(".", 1)[0] in tables:
+        t, c = ref.split(".", 1)
+        assert c in tables[t], f"cột không tồn tại: {ref}"
+        return {"Column": {"Expression": {"SourceRef": {"Entity": t}}, "Property": c}}
+    if ref.startswith("@"):  # cột của bảng phụ (what-if, field param, calc group): @bảng.cột
+        t, c = ref[1:].split(".", 1)
+        return {"Column": {"Expression": {"SourceRef": {"Entity": t}}, "Property": c}}
+    assert ref in measures, f"measure không tồn tại: {ref}"
+    return {"Measure": {"Expression": {"SourceRef": {"Entity": "_Measures"}}, "Property": ref}}
+
+
+def visual(vid: str, vtype: str, pos: tuple[int, int, int, int], roles: dict[str, list[str]], tables, measures,
+           title: str | None = None, extra: dict | None = None) -> dict:
+    qs = {}
+    for role, refs in roles.items():
+        proj = []
+        for r in refs:
+            f = _field(r, tables, measures)
+            key = list(f)[0]
+            ent = f[key]["Expression"]["SourceRef"]["Entity"]
+            prop = f[key]["Property"]
+            proj.append({"field": f, "queryRef": f"{ent}.{prop}", "nativeQueryRef": prop})
+        qs[role] = {"projections": proj}
+    v = {"$schema": f"{SCHEMA}/item/report/definition/visualContainer/1.0.0/schema.json", "name": vid,
+         "position": {"x": pos[0], "y": pos[1], "z": 0, "width": pos[2], "height": pos[3]},
+         "visual": {"visualType": vtype, "query": {"queryState": qs}, "drillFilterOtherVisuals": True}}
+    if title:
+        v["visual"]["visualContainerObjects"] = {"title": [{"properties": {
+            "show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": f"'{title}'"}}}}}]}
+    if extra:
+        v["visual"].update(extra)
+    return v
+
+
+def textbox(vid: str, pos, text: str) -> dict:
+    return {"$schema": f"{SCHEMA}/item/report/definition/visualContainer/1.0.0/schema.json", "name": vid,
+            "position": {"x": pos[0], "y": pos[1], "z": 0, "width": pos[2], "height": pos[3]},
+            "visual": {"visualType": "textbox", "objects": {"general": [{"properties": {"paragraphs": [
+                {"textRuns": [{"value": text}]}]}}]}}}
+
+
+def pages_spec() -> list[dict]:
+    """Mỗi trang: id, displayName, visuals [(type, pos, roles, title)], binding tùy chọn."""
+    G = lambda x, y, w, h: (x, y, w, h)  # noqa: E731
+    cards = lambda ms, y=10: [("card", G(10 + i * 210, y, 200, 100), {"Values": [m]}, m) for i, m in enumerate(ms)]  # noqa: E731
+    return [
+        {"id": "p01_executive", "name": "Executive Overview", "visuals": cards(
+            ["GMV", "Orders", "OTD %", "Contribution Margin", "Avg Rating", "Revenue at Risk P95"]) + [
+            ("lineChart", G(10, 120, 820, 300), {"Category": ["dim_date.date"], "Y": ["GMV", "GMV LY"]}, "GMV so với cùng kỳ năm trước"),
+            ("clusteredColumnChart", G(840, 120, 420, 220), {"Category": ["dim_date.year"], "Y": ["@_FieldParams.KPI"]}, "KPI theo năm (chọn KPI bằng field parameter)"),
+            ("slicer", G(840, 345, 420, 75), {"Values": ["@_FieldParams.KPI"]}, "Chọn KPI"),
+            ("text", G(10, 430, 1250, 120), "Câu chuyện 'từ eo biển tới giỏ hàng': Biển Đỏ gián đoạn (dữ liệu thật PortWatch) làm hàng EU về chậm ~12 ngày "
+                                            "(DiD), giao trễ làm khách mới ít mua lại hơn (RR ~0.77). Dùng bookmark để đi qua từng bước."),
+        ]},
+        {"id": "p02_disruption", "name": "Global Disruption Monitor", "visuals": [
+            ("lineChart", G(10, 10, 820, 300), {"Category": ["dim_date.date"], "Y": ["Chokepoint Transits vs 2023 %"], "Series": ["dim_chokepoint.chokepoint_name"]},
+             "Lượt tàu qua eo biển so với 2023 (bật Anomaly detection)"),
+            ("tableEx", G(840, 10, 420, 300), {"Values": ["analytics_chokepoint_events.chokepoint_code", "analytics_chokepoint_events.start_date",
+                                                          "analytics_chokepoint_events.direction", "analytics_chokepoint_events.magnitude_pct"]}, "Sự kiện phát hiện (PELT + STL)"),
+            ("lineChart", G(10, 320, 620, 280), {"Category": ["dim_date.date"], "Y": ["GSCPI"]}, "GSCPI (NY Fed)"),
+            ("lineChart", G(640, 320, 620, 280), {"Category": ["dim_date.date"], "Y": ["Port Calls 7D"], "Series": ["dim_port.port_name"]}, "Lượt tàu cảng VN (TB 7 ngày)"),
+        ]},
+        {"id": "p03_inbound", "name": "Inbound Supply", "visuals": cards(["Inbound Ocean Transit Days", "ETA Delay Days", "Freight Cost per TEU", "Avg Port Dwell Days", "Diversion-era Transit Delta"]) + [
+            ("lineChart", G(10, 120, 820, 300), {"Category": ["dim_date.date"], "Y": ["Inbound Ocean Transit Days"], "Series": ["dim_lane.lane_label"]}, "Transit theo lane trước/sau gián đoạn"),
+            ("clusteredBarChart", G(840, 120, 420, 300), {"Category": ["dim_lane.lane_label"], "Y": ["Freight Cost per TEU"]}, "Cước/TEU theo lane"),
+            ("lineChart", G(10, 430, 1250, 250), {"Category": ["dim_date.date"], "Y": ["Inbound Transit by Arrival"]}, "Transit theo ngày cập cảng (USERELATIONSHIP)"),
+        ]},
+        {"id": "p04_inventory", "name": "Inventory & Stockout", "visuals": cards(["Stockout Rate %", "Days of Cover", "Safety Stock Units", "Reorder Point Gap"]) + [
+            ("pivotTable", G(10, 120, 600, 280), {"Rows": ["analytics_safety_stock.abc_class"], "Columns": ["analytics_safety_stock.xyz_class"], "Values": ["Safety Stock Units"]}, "Ma trận ABC-XYZ"),
+            ("lineClusteredColumnComboChart", G(620, 120, 640, 280), {"Category": ["dim_product.sku"], "Y": ["GMV"], "Y2": ["Cumulative GMV %"]}, "Pareto SKU (Cumulative GMV %)"),
+            ("lineChart", G(10, 410, 1250, 270), {"Category": ["dim_date.date"], "Y": ["Stockout Rate %"], "Series": ["dim_warehouse.warehouse_id"]}, "Tỷ lệ hết hàng theo kho"),
+        ]},
+        {"id": "p05_lastmile", "name": "Last-Mile Delivery", "visuals": cards(["OTD %", "Avg Last Mile Hours", "Late Parcels", "Failed Delivery %", "Happy Path Share"]) + [
+            ("filledMap", G(10, 120, 400, 330), {"Category": ["dim_province.province_name"], "Values": ["OTD % by Dest Province"]}, "OTD theo tỉnh nhận"),
+            ("lineChart", G(420, 120, 840, 330), {"Category": ["dim_date.iso_week"], "Y": ["OTD %", "OTD UCL", "OTD LCL"]}, "SPC p-chart OTD theo tuần"),
+            ("clusteredBarChart", G(10, 460, 620, 220), {"Category": ["dim_carrier.carrier_name"], "Y": ["OTD %"]}, "OTD theo hãng"),
+            ("tableEx", G(640, 460, 620, 220), {"Values": ["analytics_process_variants.variant_path", "analytics_process_variants.case_share",
+                                                          "analytics_process_variants.median_hours"]}, "Biến thể quy trình (happy path, MISROUTED)"),
+        ]},
+        {"id": "p06_customer", "name": "Customer Lifecycle & Funnel", "visuals": cards(["Retention Rate", "Session Conversion %", "Cart Rate %", "CLV 12M", "Churn Prob Avg"]) + [
+            ("pivotTable", G(10, 120, 620, 300), {"Rows": ["agg_cohort_retention.cohort_month"], "Columns": ["agg_cohort_retention.months_since_first"], "Values": ["Retention Rate"]}, "Ma trận cohort"),
+            ("lineChart", G(640, 120, 620, 300), {"Category": ["agg_cohort_retention.months_since_first"], "Y": ["Retention Rate"], "Series": ["agg_cohort_retention.cohort_group"]}, "Retention: đơn đầu trễ vs đúng hạn"),
+            ("funnel", G(10, 430, 400, 250), {"Category": ["fct_funnel_daily.channel"], "Y": ["Session Conversion %"]}, "Phễu theo kênh"),
+            ("clusteredBarChart", G(420, 430, 420, 250), {"Category": ["fct_funnel_daily.device"], "Y": ["Cart Rate %", "Stockout View Share %"]}, "Thêm giỏ & xem hàng hết theo thiết bị"),
+            ("clusteredBarChart", G(850, 430, 410, 250), {"Category": ["analytics_customer_scores.cluster_name"], "Y": ["CLV 12M"]}, "CLV theo phân khúc"),
+        ]},
+        {"id": "p07_rootcause", "name": "Root Cause & What-if", "visuals": [
+            ("decompositionTreeVisual", G(10, 10, 620, 330), {"Analyze": ["OTD %"], "ExplainBy": ["dim_carrier.carrier_name", "dim_province.region", "dim_warehouse.warehouse_id"]}, "Decomposition Tree: OTD"),
+            ("keyDriversVisual", G(640, 10, 620, 330), {"Target": ["fct_review.rating"], "Explanatory": ["fct_review.is_late_order", "fct_review.is_damaged_order"]},
+             "Key Influencers: rating thấp (tương quan ≠ nhân quả, xem DiD/RDD)"),
+            ("slicer", G(10, 350, 300, 100), {"Values": ["@_WhatIf_DiversionMonths.Diversion Months"]}, "Số tháng đi vòng"),
+            ("slicer", G(320, 350, 300, 100), {"Values": ["@_WhatIf_FreightIncrease.Freight Increase"]}, "% tăng cước"),
+            ("slicer", G(630, 350, 300, 100), {"Values": ["@_WhatIf_StockoutSensitivity.Stockout Sensitivity"]}, "Độ nhạy hết hàng"),
+            ("card", G(940, 350, 320, 100), {"Values": ["Scenario Revenue Impact"]}, "Scenario Revenue Impact"),
+            ("tableEx", G(10, 460, 1250, 220), {"Values": ["analytics_scenario_results.scenario_name", "analytics_scenario_results.metric", "analytics_scenario_results.p05",
+                                                          "analytics_scenario_results.p50", "analytics_scenario_results.p95"]}, "Monte Carlo P05/P50/P95"),
+        ]},
+        {"id": "p08_cost", "name": "Cost to Serve & Network", "visuals": cards(["Cost to Serve per Order", "Last Mile Cost per Order", "Margin %", "Loss-making Orders %", "Optimized Cost Saving %"]) + [
+            ("waterfallChart", G(10, 120, 620, 300), {"Category": ["fct_order.payment_method"], "Y": ["Contribution Margin"]}, "Lợi nhuận góp theo phương thức thanh toán"),
+            ("clusteredBarChart", G(640, 120, 620, 300), {"Category": ["dim_province.province_name"], "Y": ["Cost to Serve per Order"]}, "Chi phí phục vụ/đơn theo tỉnh"),
+            ("clusteredBarChart", G(10, 430, 1250, 250), {"Category": ["analytics_lp_allocation.carrier_code"], "Y": ["LP Cost Current", "LP Cost Optimized"]}, "Phân bổ LP: hiện tại vs tối ưu"),
+        ]},
+        {"id": "p09_forecast", "name": "Forecasts", "visuals": [
+            ("lineChart", G(10, 10, 1250, 330), {"Category": ["analytics_forecast.target_date"], "Y": ["Forecast P10", "Forecast P50", "Forecast P90", "Forecast Actual"]}, "Dự báo đơn 28 ngày (P10-P90) vs thực tế"),
+            ("slicer", G(10, 350, 300, 120), {"Values": ["analytics_forecast.level"]}, "Cấp"),
+            ("slicer", G(320, 350, 300, 120), {"Values": ["analytics_forecast.model"]}, "Mô hình"),
+            ("slicer", G(630, 350, 300, 120), {"Values": ["analytics_forecast.series_id"]}, "Chuỗi"),
+            ("tableEx", G(10, 480, 1250, 200), {"Values": ["analytics_forecast.series_id", "analytics_forecast.forecast_origin", "analytics_forecast.horizon"]}, None),
+        ]},
+        {"id": "p10_dq", "name": "Data Quality & Freshness", "visuals": cards(["Data As Of", "Rows Quarantined", "DQ Issues", "GMV", "Orders", "OTD %"]) + [
+            ("clusteredBarChart", G(10, 120, 620, 300), {"Category": ["dq_issue_log.defect_type"], "Y": ["DQ Issues"]}, "Lỗi theo loại"),
+            ("clusteredBarChart", G(640, 120, 620, 300), {"Category": ["dq_issue_log.action"], "Y": ["DQ Issues"]}, "Lỗi theo hành động"),
+            ("text", G(10, 430, 1250, 120), "Đối chiếu GMV, Orders, OTD %, Avg Rating với reports/kpis/expected_kpis.csv (cùng định nghĩa, cùng mốc cutoff). "
+                                            "Lệch > 0.1% -> kiểm tra refresh/DataRoot trước khi chạy gate 8 --confirm-manual."),
+        ]},
+        {"id": "p11_province_drill", "name": "Province Detail (drill-through)", "binding": "Drillthrough", "visuals": cards(["GMV", "Orders", "OTD %", "Cost to Serve per Order"]) + [
+            ("lineChart", G(10, 120, 1250, 300), {"Category": ["dim_date.date"], "Y": ["OTD %"]}, "OTD theo thời gian"),
+            ("clusteredBarChart", G(10, 430, 1250, 250), {"Category": ["dim_carrier.carrier_name"], "Y": ["Avg Last Mile Hours"]}, "Giờ giao theo hãng"),
+        ]},
+        {"id": "p12_map_tooltip", "name": "Map Tooltip", "binding": "Tooltip", "visuals": [
+            ("card", G(10, 10, 140, 80), {"Values": ["OTD %"]}, None), ("card", G(160, 10, 140, 80), {"Values": ["Orders"]}, None),
+            ("card", G(10, 100, 290, 80), {"Values": ["Avg Last Mile Hours"]}, None)]},
+    ]
+
+
+BOOKMARKS = [("bm1_strait", "1. Eo biển: Bab el-Mandeb sụt giảm", "p02_disruption"),
+             ("bm2_inbound", "2. Hàng EU về chậm", "p03_inbound"),
+             ("bm3_stock", "3. Hết hàng & phễu", "p04_inventory"),
+             ("bm4_lastmile", "4. Giao trễ", "p05_lastmile"),
+             ("bm5_customer", "5. Khách không quay lại", "p06_customer")]
+
+THEME = {"name": "LogiPulse", "dataColors": ["#2563eb", "#dc2626", "#16a34a", "#ca8a04", "#7c3aed", "#0891b2", "#ea580c", "#64748b"],
+         "background": "#FFFFFF", "foreground": "#1f2937", "tableAccent": "#2563eb", "good": "#16a34a", "bad": "#dc2626", "neutral": "#ca8a04"}
+
+
+def _write(path: Path, content: str | dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(content, indent=2, ensure_ascii=False) if isinstance(content, dict) else content
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def build(out: Path = PBI) -> dict:
+    tables = model_tables()
+    measures = {m[0] for m in MEASURES} | {w[4] for w in WHATIF}
+    sm, rpt = out / "LogiPulse.SemanticModel", out / "LogiPulse.Report"
+    for d in (sm / "definition", rpt / "definition", rpt / "StaticResources"):
+        if d.exists():
+            shutil.rmtree(d)
+    _write(out / "LogiPulse.pbip", {"$schema": f"{SCHEMA}/pbip/pbipProperties/1.0.0/schema.json", "version": "1.0",
+                                    "artifacts": [{"report": {"path": "LogiPulse.Report"}}], "settings": {"enableAutoRecovery": True}})
+    _write(sm / "definition.pbism", {"$schema": f"{SCHEMA}/item/semanticModel/definitionProperties/1.0.0/schema.json", "version": "4.0", "settings": {}})
+    _write(rpt / "definition.pbir", {"$schema": f"{SCHEMA}/item/report/definitionProperties/2.0.0/schema.json", "version": "4.0",
+                                     "datasetReference": {"byPath": {"path": "../LogiPulse.SemanticModel"}}})
+    d = sm / "definition"
+    extra = ["_Measures", "_TimeCalc", "_FieldParams"] + [w[0] for w in WHATIF]
+    _write(d / "model.tmdl", model_tmdl(list(tables) + extra))
+    _write(d / "expressions.tmdl", EXPRESSIONS.format(t1=tag("expr", "DataRoot"), t2=tag("expr", "fnLoad")))
+    _write(d / "relationships.tmdl", relationships_tmdl())
+    for t, cols in tables.items():
+        _write(d / "tables" / f"{t}.tmdl", table_tmdl(t, cols))
+    _write(d / "tables" / "_Measures.tmdl", measures_tmdl())
+    _write(d / "tables" / "_TimeCalc.tmdl", timecalc_tmdl())
+    _write(d / "tables" / "_FieldParams.tmdl", fieldparams_tmdl())
+    for w in WHATIF:
+        _write(d / "tables" / f"{w[0]}.tmdl", whatif_tmdl(*w))
+    for ft, fc, tt, tc, _ in RELATIONSHIPS:
+        assert fc in tables[ft] and tc in tables[tt], f"quan hệ sai cột {ft}.{fc} -> {tt}.{tc}"
+
+    # report
+    r = rpt / "definition"
+    _write(r / "version.json", {"$schema": f"{SCHEMA}/item/report/definition/versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
+    _write(r / "report.json", {"$schema": f"{SCHEMA}/item/report/definition/report/1.0.0/schema.json",
+                               "themeCollection": {"customTheme": {"name": "LogiPulseTheme.json", "reportVersionAtImport": "5.59", "type": "RegisteredResources"}},
+                               "resourcePackages": [{"name": "RegisteredResources", "type": "RegisteredResources",
+                                                     "items": [{"name": "LogiPulseTheme.json", "path": "LogiPulseTheme.json", "type": "CustomTheme"}]}],
+                               "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True}})
+    _write(rpt / "StaticResources" / "RegisteredResources" / "LogiPulseTheme.json", THEME)
+    pages = pages_spec()
+    _write(r / "pages" / "pages.json", {"$schema": f"{SCHEMA}/item/report/definition/pagesMetadata/1.0.0/schema.json",
+                                        "pageOrder": [p["id"] for p in pages], "activePageName": pages[0]["id"]})
+    n_vis = 0
+    for p in pages:
+        pj = {"$schema": f"{SCHEMA}/item/report/definition/page/1.0.0/schema.json", "name": p["id"], "displayName": p["name"],
+              "displayOption": "FitToPage", "height": 720, "width": 1280}
+        if p.get("binding") == "Drillthrough":
+            pj["pageBinding"] = {"name": tag("binding", p["id"])[:20], "type": "Drillthrough", "parameters": []}
+            pj["filterConfig"] = {"filters": [{"name": "drill_province", "field": _field("dim_province.province_name", tables, measures),
+                                               "type": "Categorical", "howCreated": "Drillthrough"}]}
+        elif p.get("binding") == "Tooltip":
+            pj["pageBinding"] = {"name": tag("binding", p["id"])[:20], "type": "Tooltip", "parameters": []}
+            pj["visibility"] = "HiddenInViewMode"
+            pj["height"], pj["width"] = 240, 320
+        _write(r / "pages" / p["id"] / "page.json", pj)
+        for i, v in enumerate(p["visuals"]):
+            vid = f"{p['id']}_v{i + 1:02d}"
+            if v[0] == "text":
+                vj = textbox(vid, v[1], v[2])
+            else:
+                vj = visual(vid, v[0], v[1], v[2], tables, measures, v[3])
+            _write(r / "pages" / p["id"] / "visuals" / vid / "visual.json", vj)
+            n_vis += 1
+    _write(r / "bookmarks" / "bookmarks.json", {"$schema": f"{SCHEMA}/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+                                                "items": [{"name": b[0]} for b in BOOKMARKS]})
+    for name, disp, page in BOOKMARKS:
+        _write(r / "bookmarks" / f"{name}.bookmark.json", {
+            "$schema": f"{SCHEMA}/item/report/definition/bookmark/1.0.0/schema.json", "displayName": disp, "name": name,
+            "explorationState": {"version": "1.3", "activeSection": page, "sections": {page: {}}}, "options": {"targetVisualNames": []}})
+    return {"tables": len(tables), "measures": len(measures), "relationships": len(RELATIONSHIPS), "pages": len(pages), "visuals": n_vis}
+
+
+if __name__ == "__main__":
+    print(build())

@@ -1,0 +1,49 @@
+"""Unit test bộ sinh PBIP và danh sách xuất Power BI (offline, ghi ra thư mục tạm)."""
+import json
+import re
+
+from logipulse.export import pbip
+from logipulse.export.powerbi import export_tables
+
+
+def test_build_structure(tmp_path):
+    info = pbip.build(tmp_path)
+    assert info["pages"] >= 10 and info["visuals"] >= 40 and info["relationships"] >= 20
+    sm = tmp_path / "LogiPulse.SemanticModel" / "definition"
+    assert (sm / "model.tmdl").exists() and (sm / "tables" / "dim_date.tmdl").exists()
+    for f in (tmp_path / "LogiPulse.Report").rglob("*.json"):
+        json.loads(f.read_text(encoding="utf-8"))
+    refs = set(re.findall(r"^ref table (.+)$", (sm / "model.tmdl").read_text(encoding="utf-8"), flags=re.M))
+    files = {p.stem for p in (sm / "tables").glob("*.tmdl")}
+    assert {r.strip("'") for r in refs} == files
+
+
+def test_dax_column_references_exist():
+    tables = pbip.model_tables()
+    extra = {w[0]: {w[1]} for w in pbip.WHATIF} | {"dim_date": set(tables["dim_date"])}
+    measures = {m[0] for m in pbip.MEASURES} | {w[4] for w in pbip.WHATIF}
+    for name, dax, _, _ in pbip.MEASURES:
+        for t, c in re.findall(r"'?([A-Za-z_][\w]*)'?\[([^\]]+)\]", dax):
+            if t in tables:
+                assert c in tables[t], f"{name}: {t}[{c}] không tồn tại"
+            elif t in extra:
+                assert c in extra[t]
+            elif t == "_Measures":
+                assert c in measures
+        for m in re.findall(r"(?<![\w'\]])\[([^\]@]+)\]", dax):
+            assert m in measures or any(m in cols for cols in tables.values()), f"{name}: [{m}] không rõ"
+
+
+def test_relationship_columns_exist_and_no_duplicate():
+    tables = pbip.model_tables()
+    seen = set()
+    for ft, fc, tt, tc, _ in pbip.RELATIONSHIPS:
+        assert fc in tables[ft] and tc in tables[tt]
+        assert (ft, fc, tt) not in seen
+        seen.add((ft, fc, tt))
+
+
+def test_export_tables_cover_contracts():
+    names = {n for _, _, n in export_tables()}
+    assert "pipeline_run_log" not in names
+    assert {"fct_order", "dim_date", "analytics_forecast", "analytics_customer_scores"} <= names
