@@ -1,9 +1,10 @@
 import datetime as dt
+import json
 
 import duckdb
 
 from logipulse.config import DBT_DIR, contract
-from logipulse.dq import schema_gen
+from logipulse.dq import report, schema_gen
 from logipulse.dq.report import build_report
 from logipulse.io.runlog import append_run, has_runs, new_run_id
 
@@ -41,8 +42,8 @@ def test_runlog_roundtrip(tmp_path):
     assert n == 1
 
 
-def _mini_wh():
-    con = duckdb.connect()
+def _mini_wh(path: str = ":memory:"):
+    con = duckdb.connect(path)
     for s in ("marts", "staging"):
         con.execute(f"create schema {s}")
     con.execute("create table marts.fct_order as select date '2026-12-01' as order_date")
@@ -64,3 +65,20 @@ def test_dq_report_keys_and_freshness():
     assert rep["freshness"]["portwatch_chokepoints"]["status"] == "ok"
     assert rep["freshness"]["weather"]["status"] == "stale"   # trễ 43 ngày > 10
     assert rep["ops_cutoff_date"] == "2026-12-01"
+
+
+def test_dq_reads_the_same_warehouse_as_build(tmp_path, monkeypatch):
+    db = tmp_path / "other.duckdb"
+    _mini_wh(str(db)).close()
+    monkeypatch.setenv("LOGIPULSE_DB_PATH_OVERRIDE", str(db))
+    monkeypatch.setattr(report, "REPORTS_DIR", tmp_path)
+    assert report.run_dq() == 0
+    rep = json.loads((tmp_path / "dq" / "dq_report.json").read_text(encoding="utf-8"))
+    assert rep["ops_cutoff_date"] == "2026-12-01" and rep["issues_total"] == 3
+
+
+def test_dq_without_warehouse_fails_cleanly(tmp_path, monkeypatch):
+    monkeypatch.setenv("LOGIPULSE_DB_PATH_OVERRIDE", str(tmp_path / "missing.duckdb"))
+    monkeypatch.setattr(report, "REPORTS_DIR", tmp_path)
+    assert report.run_dq() == 1
+    assert not (tmp_path / "dq").exists()

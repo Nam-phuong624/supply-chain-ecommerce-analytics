@@ -8,7 +8,8 @@ import logging
 
 import duckdb
 
-from logipulse.config import REPORTS_DIR, WAREHOUSE_PATH, contract
+from logipulse.build import db_path
+from logipulse.config import REPORTS_DIR, contract
 
 log = logging.getLogger(__name__)
 
@@ -50,7 +51,11 @@ def build_report(con: duckdb.DuckDBPyConnection, today: dt.date | None = None) -
 
 
 def run_dq(args: argparse.Namespace | None = None) -> int:
-    con = duckdb.connect(str(WAREHOUSE_PATH), read_only=True)
+    db = db_path()
+    if not db.exists():
+        log.error("Chưa có warehouse %s - chạy `run.py build` trước", db)
+        return 1
+    con = duckdb.connect(str(db), read_only=True)
     try:
         rep = build_report(con)
     finally:
