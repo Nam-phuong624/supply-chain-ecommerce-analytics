@@ -4,7 +4,7 @@
 
 portwatch_ports:
   description: "IMF PortWatch - Daily Port Activity Data and Trade Estimates"
-  endpoint: "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Trade_Data/FeatureServer/0/query"
+  endpoint: "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Ports_Data/FeatureServer/0/query"   # Daily_Trade_Data không còn tồn tại (12/2026) -> ADR-003
   params: {outFields: "*", f: "json", where: "portid IN (...)"}
   page_size: 1000                 # ArcGIS trả tối đa 1000 bản ghi/lần -> phải phân trang (resultOffset)
   entities: "config/reference/ports.csv (map sang portid qua config/reference/portwatch_id_map.csv do Phase 1 tạo)"
@@ -24,7 +24,7 @@ portwatch_chokepoints:
 gscpi:
   description: "NY Fed Global Supply Chain Pressure Index (tháng, cập nhật ngày làm việc thứ 4 hằng tháng)"
   landing_page: "https://www.newyorkfed.org/research/policy/gscpi"
-  download_hint: "File Excel/CSV liên kết trên landing page (Phase 1 tự tìm link tải và ghi vào SOURCE_NOTES.md)"
+  download_url: "https://www.newyorkfed.org/medialibrary/research/interactives/gscpi/downloads/gscpi_data.xlsx"   # thực chất là .xls (OLE2) -> đọc bằng xlrd
   revision_policy: "Toàn bộ chuỗi có thể bị điều chỉnh -> mỗi lần chạy tải lại toàn bộ và lưu theo vintage (_ingested_at)"
 
 weather:

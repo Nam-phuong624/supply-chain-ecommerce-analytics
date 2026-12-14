@@ -23,6 +23,7 @@ dependencies = [
   "tenacity>=8.2",
   "pyyaml>=6.0",
   "openpyxl>=3.1",
+  "xlrd>=2.0.1",
   "matplotlib>=3.8",
   "plotly>=5.20",
   "papermill>=2.6",
