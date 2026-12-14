@@ -42,7 +42,7 @@ Mã nguồn ở `src/logipulse/pipeline.py`.
   - **Lịch cron:** `17 23 * * *` (06:17 giờ Việt Nam).
   - **Thiết lập:** `workflow_dispatch` (tùy chọn `full_backfill`), `concurrency` chống chạy chồng, `permissions: contents: write, issues: write`, cache pip của `setup-python`.
   - **Các bước chạy:**
-    1. Khôi phục lake từ nhánh **data-store**.
+    1. Khôi phục lake từ nhánh **data-store** (`python -m logipulse.io.datastore`). Chỉ cold start khi remote xác nhận chưa có nhánh; lỗi mạng hoặc snapshot thiếu `lake/` làm job thất bại để không publish đè lên snapshot đang có.
     2. `python run.py pipeline --trigger github_actions`.
     3. Cổng DQ (acceptance Phase 3–4) trước khi publish.
     4. Đẩy snapshot mới lên data-store.

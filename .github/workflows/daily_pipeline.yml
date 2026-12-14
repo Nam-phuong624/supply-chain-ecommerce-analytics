@@ -39,15 +39,8 @@ jobs:
 
       - name: Restore lake from data-store
         if: ${{ !inputs.full_backfill }}
-        run: |
-          if git fetch --depth=1 origin data-store; then
-            git worktree add --detach _store FETCH_HEAD
-            mkdir -p data
-            [ -d _store/lake ] && cp -r _store/lake data/lake
-            git worktree remove --force _store
-          else
-            echo "data-store chưa tồn tại -> lần chạy đầu (cold start)"
-          fi
+        # lỗi fetch -> job dừng; chỉ cold start khi remote xác nhận chưa có nhánh data-store
+        run: python -m logipulse.io.datastore
 
       - name: Full backfill
         if: ${{ inputs.full_backfill }}

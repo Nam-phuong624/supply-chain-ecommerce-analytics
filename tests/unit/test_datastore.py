@@ -59,3 +59,9 @@ def test_snapshot_without_lake_is_an_error(repos, tmp_path):
     _publish(tmp_path, origin, {"exports/a.txt": b"a"})
     with pytest.raises(datastore.DataStoreError, match="lake"):
         datastore.restore_lake(work, tmp_path / "lake")
+
+
+def test_daily_workflow_restores_through_this_module():
+    wf = (datastore.ROOT / ".github" / "workflows" / "daily_pipeline.yml").read_text(encoding="utf-8")
+    assert "python -m logipulse.io.datastore" in wf
+    assert "git fetch --depth=1 origin data-store" not in wf
