@@ -1,0 +1,73 @@
+{
+  "port_calls": {
+    "model": "Simple exponential smoothing (alpha tối ưu SSE)",
+    "metric": "MASE (thang đo naive 1 bước trong mẫu)",
+    "model_score": 0.8510610781835841,
+    "baseline_name": "seasonal naive 52 tuần",
+    "baseline_score": 1.6683245711973078,
+    "n_origins": 8,
+    "horizon": 8,
+    "horizon_unit": "tuần",
+    "interval_coverage_p10_p90": 0.796875,
+    "series": [
+      "VN_CAIMEP",
+      "VN_CATLAI",
+      "VN_DANANG",
+      "VN_HAIPHONG"
+    ],
+    "by_port": {
+      "VN_CAIMEP": {
+        "mase_model": 1.2274894369026972,
+        "mase_naive": 3.398726766223611
+      },
+      "VN_CATLAI": {
+        "mase_model": 0.9245409283740873,
+        "mase_naive": 1.2318508063895182
+      },
+      "VN_DANANG": {
+        "mase_model": 0.6402536933617501,
+        "mase_naive": 0.941728923768429
+      },
+      "VN_HAIPHONG": {
+        "mase_model": 0.6119602540958018,
+        "mase_naive": 1.1009917884076732
+      }
+    }
+  },
+  "demand": {
+    "model": "Poisson GLM (xu hướng + thứ + Fourier + lịch chiến dịch) từng chuỗi, hòa hợp OLS (model=reconciled)",
+    "metric": "WAPE (gộp mọi chuỗi các cấp)",
+    "model_score": 0.16802220971958798,
+    "baseline_name": "seasonal naive 7 ngày",
+    "baseline_score": 0.3084908280949393,
+    "n_origins": 8,
+    "horizon": 28,
+    "horizon_unit": "ngày",
+    "interval_coverage_p10_p90": 0.7895408163265306,
+    "wape_by_level": {
+      "national": {
+        "glm_poisson": 0.13392838924737982,
+        "reconciled": 0.13392620850160414,
+        "seasonal_naive_7": 0.2667002746941841
+      },
+      "warehouse": {
+        "glm_poisson": 0.14411321446940958,
+        "reconciled": 0.14412287864889622,
+        "seasonal_naive_7": 0.2778938054918261
+      },
+      "warehouse_category": {
+        "glm_poisson": 0.22599713658902681,
+        "reconciled": 0.2260175420082636,
+        "seasonal_naive_7": 0.3808784040988076
+      }
+    },
+    "national_wape_reconciled": 0.13392620850160414,
+    "national_wape_naive": 0.2667002746941841,
+    "n_series": 28,
+    "hierarchy": {
+      "national": 1,
+      "warehouse": 3,
+      "warehouse_category": 24
+    }
+  }
+}

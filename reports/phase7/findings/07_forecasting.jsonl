@@ -1,0 +1,2 @@
+{"text": "Dự báo lượt tàu 8 tuần (4 cảng VN, 8 gốc rolling): MASE 0.85 so với 1.67 của seasonal naive; khoảng P10-P90 phủ 80% giá trị thực.", "source": "reports/phase7/forecast_backtest.json", "data": "thật"}
+{"text": "Dự báo đơn 28 ngày phân cấp (28 chuỗi, 8 gốc): WAPE 16.8% so với 30.8% của seasonal naive 7 ngày; toàn quốc 13.4% vs 26.7%; khoảng P10-P90 phủ 79%.", "source": "reports/phase7/forecast_backtest.json", "data": "giả lập"}

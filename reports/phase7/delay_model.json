@@ -1,0 +1,43 @@
+{
+  "target": "is_late",
+  "model_name": "lgbm_delay_risk",
+  "model": "LightGBM",
+  "baseline": "Logistic(zone + service_level)",
+  "split": "temporal",
+  "train_start": "2023-12-19",
+  "train_end": "2025-12-18",
+  "test_start": "2026-01-01",
+  "n_train": 216853,
+  "n_test": 133309,
+  "late_rate_test": 0.16502261662753454,
+  "auc_model": 0.8321382001547926,
+  "auc_baseline": 0.6664759871865362,
+  "calibration_brier": 0.08618585811920557,
+  "calibration_brier_baseline": 0.11709956028834764,
+  "features": [
+    "zone",
+    "service_level",
+    "carrier_code",
+    "warehouse_id",
+    "is_cross_warehouse",
+    "distance_km",
+    "weight_kg",
+    "is_cod",
+    "handover_hour",
+    "handover_dow",
+    "slack_hours",
+    "order_to_handover_hours",
+    "is_campaign_day",
+    "carrier_load_ratio",
+    "rain_handover_day",
+    "rain_next_day"
+  ],
+  "top_features": [
+    "slack_hours",
+    "zone",
+    "is_cross_warehouse",
+    "rain_next_day",
+    "carrier_code"
+  ],
+  "notes": "Đặc trưng chỉ gồm thông tin có tại thời điểm bàn giao; mưa ngày bàn giao/ngày sau tại tỉnh nhận coi như dự báo thời tiết."
+}

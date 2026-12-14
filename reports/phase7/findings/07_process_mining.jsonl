@@ -1,0 +1,2 @@
+{"text": "486,509 kiện, 43 biến thể quy trình; luồng chuẩn chiếm 76.8% (trung vị 57 giờ từ đặt đến kết thúc); tỷ lệ làm lại (pick lặp/giao nhầm tuyến) 3.46%.", "source": "analytics.process_variants", "data": "giả lập"}
+{"text": "Nút thắt lớn nhất là ARRIVED_HUB → OUT_FOR_DELIVERY: chờ trung vị 50.4 giờ (P90 76.7 giờ) trên 74,392 lượt chuyển.", "source": "reports/phase7/process_mining.json", "data": "giả lập"}

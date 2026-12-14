@@ -1,0 +1,28 @@
+{
+  "solver": "HiGHS (scipy.optimize.linprog)",
+  "status": "Optimal",
+  "objective": 19133304.476881582,
+  "constraints": [
+    "đáp ứng đủ nhu cầu từng tỉnh (đẳng thức theo tỉnh)",
+    "công suất hãng theo kho (carrier_capacity.csv, tăng trưởng theo năm)",
+    "công suất xuất kho/ngày (dim_warehouse.daily_capacity_orders)",
+    "OTD bình quân >= 0.8269"
+  ],
+  "n_variables": 493,
+  "objective_definition": "Σ kiện/ngày × (chi phí giao + pick-pack + phạt trễ × (1 − OTD kỳ vọng))",
+  "late_penalty_vnd_per_late_parcel": 30376.789847231983,
+  "demand_window_days": 90,
+  "estimation_window_days": 365,
+  "shrinkage_k": 50.0,
+  "capacity_year_factor": "(1+g)^4",
+  "min_otd_constraint": 0.8269232350995243,
+  "current_cost_per_day_vnd": 22647632.051149156,
+  "optimized_cost_per_day_vnd": 19133304.476881586,
+  "current_shipping_cost_per_day_vnd": 20334908.95312977,
+  "optimized_shipping_cost_per_day_vnd": 16828394.942090016,
+  "current_otd": 0.8269232350995243,
+  "optimized_otd": 0.827507977063218,
+  "parcels_per_day": 439.8888888888889,
+  "saving_per_year_vnd": 1282729564.607663,
+  "limitations": "LP giả định kho được chọn luôn có hàng; xuất kho chéo hiện tại chủ yếu do hết hàng cục bộ nên phần tiết kiệm từ bỏ xuất chéo là cận trên."
+}

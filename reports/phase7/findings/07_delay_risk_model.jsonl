@@ -1,0 +1,2 @@
+{"text": "Mô hình rủi ro trễ tại lúc bàn giao đạt AUC 0.832 so với 0.666 của logistic(zone, dịch vụ) trên dữ liệu 2026 (Brier 0.086); yếu tố mạnh nhất: slack_hours.", "source": "reports/phase7/delay_model.json", "data": "giả lập"}
+{"text": "10% kiện rủi ro cao nhất có tỷ lệ trễ thực tế 78.4% so với 16.5% bình quân - nhóm nên ưu tiên chuyển express/cảnh báo khách.", "source": "analytics.shap_importance + fct_parcel", "data": "giả lập"}

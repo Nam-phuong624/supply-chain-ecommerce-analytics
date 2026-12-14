@@ -1,0 +1,2 @@
+{"text": "Mô phỏng 200 lần × 122 SKU-kho: chính sách safety stock theo ABC đạt fill rate 99.1% so với 85.3% hiện tại; giá trị tồn TB 0.67 so với 0.31 tỷ VND.", "source": "reports/phase7/inventory_policy.json", "data": "giả lập"}
+{"text": "Phân loại 1,260 SKU-kho: 25% là nhóm A (80% GMV), 41% nhu cầu rất biến động (Z, CV tuần > 1); lead time nhập TB 27 ngày.", "source": "analytics.safety_stock", "data": "giả lập"}

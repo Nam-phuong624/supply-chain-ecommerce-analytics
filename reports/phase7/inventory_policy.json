@@ -1,0 +1,41 @@
+{
+  "service_level_target": {
+    "A": 0.98,
+    "B": 0.95,
+    "C": 0.9
+  },
+  "service_level_target_weighted": 0.9715385547586698,
+  "policy": "Xem xét hằng tuần (R=7), đặt bội số Q khi vị thế tồn <= ROP; SS = z·sqrt((L+R)σd² + d²σL²)",
+  "n_sims": 200,
+  "horizon_days": 365,
+  "n_sku_warehouse_simulated": 122,
+  "sampling": "tối đa 15 SKU-kho mỗi nhóm ABC×XYZ",
+  "simulated_fill_rate_current": 0.8526798402028752,
+  "simulated_fill_rate_recommended": 0.9907341420013359,
+  "avg_inventory_value_current_vnd": 313229583.81335616,
+  "avg_inventory_value_recommended_vnd": 673019309.7987705,
+  "by_abc": {
+    "A": {
+      "fill_cur": 0.8185126466631883,
+      "fill_rec": 0.9827178366327796,
+      "inv_cur": 5266536.120909437,
+      "inv_rec": 11903721.994389908
+    },
+    "B": {
+      "fill_cur": 0.8248832478054258,
+      "fill_rec": 0.9656304450195462,
+      "inv_cur": 1233476.3525114155,
+      "inv_rec": 2303662.6747904206
+    },
+    "C": {
+      "fill_cur": 0.7899973374072219,
+      "fill_rec": 0.9309670581341841,
+      "inv_cur": 647781.9534193065,
+      "inv_rec": 1052718.7401767462
+    }
+  },
+  "demand_window": [
+    "2025-12-05",
+    "2026-12-04"
+  ]
+}

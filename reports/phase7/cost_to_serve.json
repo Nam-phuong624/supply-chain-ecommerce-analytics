@@ -1,0 +1,653 @@
+{
+  "cost_to_serve_per_order_vnd": 63252.8282628737,
+  "contribution_margin_per_order_vnd": 369242.5648567566,
+  "net_revenue_per_order_vnd": 1029907.6519840843,
+  "n_orders": 501138,
+  "loss_making_share": 0.1560488328564188,
+  "by_province": [
+    {
+      "key": "AGG",
+      "orders": 8266,
+      "cost_to_serve_per_order_vnd": 67799.82567142512,
+      "contribution_margin_per_order_vnd": 358003.44330454036,
+      "net_revenue_per_order_vnd": 1023299.1168642632,
+      "loss_making_share": 0.16368255504476167,
+      "cts_pct_net_revenue": 0.06625611666624599
+    },
+    {
+      "key": "BNH",
+      "orders": 13375,
+      "cost_to_serve_per_order_vnd": 54169.396560747664,
+      "contribution_margin_per_order_vnd": 378210.48254790006,
+      "net_revenue_per_order_vnd": 1032071.0130841122,
+      "loss_making_share": 0.150803738317757,
+      "cts_pct_net_revenue": 0.0524861137208714
+    },
+    {
+      "key": "CBG",
+      "orders": 1655,
+      "cost_to_serve_per_order_vnd": 66656.06283987916,
+      "contribution_margin_per_order_vnd": 357055.66708088387,
+      "net_revenue_per_order_vnd": 1005866.5861027191,
+      "loss_making_share": 0.1510574018126888,
+      "cts_pct_net_revenue": 0.06626730001852577
+    },
+    {
+      "key": "CMU",
+      "orders": 4300,
+      "cost_to_serve_per_order_vnd": 68937.56395348837,
+      "contribution_margin_per_order_vnd": 374779.7060244392,
+      "net_revenue_per_order_vnd": 1056483.0,
+      "loss_making_share": 0.1558139534883721,
+      "cts_pct_net_revenue": 0.06525193869990181
+    },
+    {
+      "key": "CTO",
+      "orders": 13497,
+      "cost_to_serve_per_order_vnd": 68079.43431873749,
+      "contribution_margin_per_order_vnd": 372470.4167190527,
+      "net_revenue_per_order_vnd": 1043485.0707564644,
+      "loss_making_share": 0.16018374453582276,
+      "cts_pct_net_revenue": 0.06524236544120748
+    },
+    {
+      "key": "DBN",
+      "orders": 1575,
+      "cost_to_serve_per_order_vnd": 68158.85142857143,
+      "contribution_margin_per_order_vnd": 369765.1504904845,
+      "net_revenue_per_order_vnd": 1040540.6349206349,
+      "loss_making_share": 0.1619047619047619,
+      "cts_pct_net_revenue": 0.06550330582118026
+    },
+    {
+      "key": "DLK",
+      "orders": 6015,
+      "cost_to_serve_per_order_vnd": 68266.3200332502,
+      "contribution_margin_per_order_vnd": 365622.2689371181,
+      "net_revenue_per_order_vnd": 1037249.3765586035,
+      "loss_making_share": 0.15893599334995845,
+      "cts_pct_net_revenue": 0.06581476120983065
+    },
+    {
+      "key": "DNG",
+      "orders": 18990,
+      "cost_to_serve_per_order_vnd": 57761.905845181675,
+      "contribution_margin_per_order_vnd": 378307.540204331,
+      "net_revenue_per_order_vnd": 1021414.0968931016,
+      "loss_making_share": 0.1564507635597683,
+      "cts_pct_net_revenue": 0.0565509189866085
+    },
+    {
+      "key": "DNI",
+      "orders": 22022,
+      "cost_to_serve_per_order_vnd": 67775.79061847244,
+      "contribution_margin_per_order_vnd": 364616.9441161947,
+      "net_revenue_per_order_vnd": 1026868.2499318863,
+      "loss_making_share": 0.15507220052674597,
+      "cts_pct_net_revenue": 0.06600242107297417
+    },
+    {
+      "key": "DTP",
+      "orders": 6985,
+      "cost_to_serve_per_order_vnd": 67942.79584824624,
+      "contribution_margin_per_order_vnd": 359144.9073394003,
+      "net_revenue_per_order_vnd": 1029841.5748031496,
+      "loss_making_share": 0.1624910522548318,
+      "cts_pct_net_revenue": 0.06597402698685306
+    },
+    {
+      "key": "GLI",
+      "orders": 6314,
+      "cost_to_serve_per_order_vnd": 70187.96800760215,
+      "contribution_margin_per_order_vnd": 381739.8683605689,
+      "net_revenue_per_order_vnd": 1039774.4377573646,
+      "loss_making_share": 0.1566360468799493,
+      "cts_pct_net_revenue": 0.06750307129975894
+    },
+    {
+      "key": "HCM",
+      "orders": 143755,
+      "cost_to_serve_per_order_vnd": 54540.63942123752,
+      "contribution_margin_per_order_vnd": 372298.6892878176,
+      "net_revenue_per_order_vnd": 1027449.3993252409,
+      "loss_making_share": 0.1541233348405273,
+      "cts_pct_net_revenue": 0.05308352845118808
+    },
+    {
+      "key": "HNI",
+      "orders": 107091,
+      "cost_to_serve_per_order_vnd": 67454.96342363037,
+      "contribution_margin_per_order_vnd": 366823.98935169616,
+      "net_revenue_per_order_vnd": 1033001.3044980437,
+      "loss_making_share": 0.15577406131234184,
+      "cts_pct_net_revenue": 0.06529997893507802
+    },
+    {
+      "key": "HPG",
+      "orders": 24629,
+      "cost_to_serve_per_order_vnd": 67136.20723537293,
+      "contribution_margin_per_order_vnd": 361786.8682823301,
+      "net_revenue_per_order_vnd": 1021423.6347395347,
+      "loss_making_share": 0.15757846441187218,
+      "cts_pct_net_revenue": 0.06572807300713461
+    },
+    {
+      "key": "HTH",
+      "orders": 3994,
+      "cost_to_serve_per_order_vnd": 69789.91562343515,
+      "contribution_margin_per_order_vnd": 379455.48592356476,
+      "net_revenue_per_order_vnd": 1041960.8162243365,
+      "loss_making_share": 0.15673510265398097,
+      "cts_pct_net_revenue": 0.06697940511460579
+    },
+    {
+      "key": "HUE",
+      "orders": 6359,
+      "cost_to_serve_per_order_vnd": 69773.78612989464,
+      "contribution_margin_per_order_vnd": 376351.83687122667,
+      "net_revenue_per_order_vnd": 1024870.341248624,
+      "loss_making_share": 0.1555275986790376,
+      "cts_pct_net_revenue": 0.06808059841490541
+    },
+    {
+      "key": "HYN",
+      "orders": 8096,
+      "cost_to_serve_per_order_vnd": 67747.44614624506,
+      "contribution_margin_per_order_vnd": 365186.35160383803,
+      "net_revenue_per_order_vnd": 1034256.2994071146,
+      "loss_making_share": 0.15810276679841898,
+      "cts_pct_net_revenue": 0.06550353735827487
+    },
+    {
+      "key": "KHA",
+      "orders": 6363,
+      "cost_to_serve_per_order_vnd": 69572.23919534811,
+      "contribution_margin_per_order_vnd": 382113.27581334993,
+      "net_revenue_per_order_vnd": 1043967.8925035361,
+      "loss_making_share": 0.15810152443815811,
+      "cts_pct_net_revenue": 0.0666421253899937
+    },
+    {
+      "key": "LCI",
+      "orders": 3085,
+      "cost_to_serve_per_order_vnd": 67007.16726094003,
+      "contribution_margin_per_order_vnd": 349743.5736910434,
+      "net_revenue_per_order_vnd": 997029.3354943274,
+      "loss_making_share": 0.1685575364667747,
+      "cts_pct_net_revenue": 0.06720681616425846
+    },
+    {
+      "key": "LCU",
+      "orders": 951,
+      "cost_to_serve_per_order_vnd": 67356.21871713985,
+      "contribution_margin_per_order_vnd": 368063.08729941456,
+      "net_revenue_per_order_vnd": 1035892.1135646688,
+      "loss_making_share": 0.15141955835962145,
+      "cts_pct_net_revenue": 0.06502242640438341
+    },
+    {
+      "key": "LDG",
+      "orders": 7094,
+      "cost_to_serve_per_order_vnd": 68260.84959120383,
+      "contribution_margin_per_order_vnd": 368849.9798380583,
+      "net_revenue_per_order_vnd": 1041980.7301945306,
+      "loss_making_share": 0.15520157879898505,
+      "cts_pct_net_revenue": 0.06551066407769365
+    },
+    {
+      "key": "LSN",
+      "orders": 2691,
+      "cost_to_serve_per_order_vnd": 66728.10590858417,
+      "contribution_margin_per_order_vnd": 363700.91203989496,
+      "net_revenue_per_order_vnd": 1033151.3563730955,
+      "loss_making_share": 0.16462281679672985,
+      "cts_pct_net_revenue": 0.06458696056194023
+    },
+    {
+      "key": "NAN",
+      "orders": 9500,
+      "cost_to_serve_per_order_vnd": 67055.58126315789,
+      "contribution_margin_per_order_vnd": 357226.51330397965,
+      "net_revenue_per_order_vnd": 1009539.6315789474,
+      "loss_making_share": 0.16326315789473683,
+      "cts_pct_net_revenue": 0.0664219404227659
+    },
+    {
+      "key": "NBH",
+      "orders": 9702,
+      "cost_to_serve_per_order_vnd": 67940.39074417646,
+      "contribution_margin_per_order_vnd": 371350.0698585951,
+      "net_revenue_per_order_vnd": 1044359.0496804783,
+      "loss_making_share": 0.1549165120593692,
+      "cts_pct_net_revenue": 0.06505462921488814
+    },
+    {
+      "key": "PTO",
+      "orders": 9696,
+      "cost_to_serve_per_order_vnd": 67530.79362623762,
+      "contribution_margin_per_order_vnd": 362676.16570411646,
+      "net_revenue_per_order_vnd": 1031391.9245049505,
+      "loss_making_share": 0.15965346534653466,
+      "cts_pct_net_revenue": 0.06547539497039516
+    },
+    {
+      "key": "QNG",
+      "orders": 4676,
+      "cost_to_serve_per_order_vnd": 69270.31886227545,
+      "contribution_margin_per_order_vnd": 367665.9638143801,
+      "net_revenue_per_order_vnd": 1008199.0804106074,
+      "loss_making_share": 0.15183917878528658,
+      "cts_pct_net_revenue": 0.06870698476938092
+    },
+    {
+      "key": "QNH",
+      "orders": 8199,
+      "cost_to_serve_per_order_vnd": 67672.68605927553,
+      "contribution_margin_per_order_vnd": 375772.8435175584,
+      "net_revenue_per_order_vnd": 1042747.7009391389,
+      "loss_making_share": 0.15209171850225636,
+      "cts_pct_net_revenue": 0.06489842748953259
+    },
+    {
+      "key": "QTR",
+      "orders": 3818,
+      "cost_to_serve_per_order_vnd": 69370.49345206915,
+      "contribution_margin_per_order_vnd": 380231.0482767301,
+      "net_revenue_per_order_vnd": 1031503.9287585124,
+      "loss_making_share": 0.16212676794133055,
+      "cts_pct_net_revenue": 0.06725179761124267
+    },
+    {
+      "key": "SLA",
+      "orders": 2623,
+      "cost_to_serve_per_order_vnd": 66967.58825772017,
+      "contribution_margin_per_order_vnd": 352980.37456119695,
+      "net_revenue_per_order_vnd": 1011500.3049942814,
+      "loss_making_share": 0.1677468547464735,
+      "cts_pct_net_revenue": 0.06620619680198592
+    },
+    {
+      "key": "THA",
+      "orders": 10551,
+      "cost_to_serve_per_order_vnd": 67457.261017913,
+      "contribution_margin_per_order_vnd": 371063.2321257464,
+      "net_revenue_per_order_vnd": 1034024.9075916975,
+      "loss_making_share": 0.1571415031750545,
+      "cts_pct_net_revenue": 0.06523755909809249
+    },
+    {
+      "key": "TNH",
+      "orders": 9715,
+      "cost_to_serve_per_order_vnd": 68069.77797220793,
+      "contribution_margin_per_order_vnd": 365709.09252215625,
+      "net_revenue_per_order_vnd": 1028780.9675759135,
+      "loss_making_share": 0.15244467318579516,
+      "cts_pct_net_revenue": 0.06616547167722081
+    },
+    {
+      "key": "TNN",
+      "orders": 5355,
+      "cost_to_serve_per_order_vnd": 67611.98991596639,
+      "contribution_margin_per_order_vnd": 361261.98392320465,
+      "net_revenue_per_order_vnd": 1025337.908496732,
+      "loss_making_share": 0.16003734827264238,
+      "cts_pct_net_revenue": 0.06594117837220478
+    },
+    {
+      "key": "TQG",
+      "orders": 3173,
+      "cost_to_serve_per_order_vnd": 67073.29782540182,
+      "contribution_margin_per_order_vnd": 347485.4656941392,
+      "net_revenue_per_order_vnd": 985607.6583674756,
+      "loss_making_share": 0.16419791994957453,
+      "cts_pct_net_revenue": 0.06805273605168569
+    },
+    {
+      "key": "VLG",
+      "orders": 7028,
+      "cost_to_serve_per_order_vnd": 68085.54695503699,
+      "contribution_margin_per_order_vnd": 376934.9682687791,
+      "net_revenue_per_order_vnd": 1054795.2902675015,
+      "loss_making_share": 0.1516789982925441,
+      "cts_pct_net_revenue": 0.06454858832159759
+    }
+  ],
+  "by_payment_method": [
+    {
+      "key": "bank_transfer",
+      "orders": 49676,
+      "cost_to_serve_per_order_vnd": 52403.29597793703,
+      "contribution_margin_per_order_vnd": 381397.5176760694,
+      "net_revenue_per_order_vnd": 1032515.5849907399,
+      "loss_making_share": 0.15097833964087284,
+      "cts_pct_net_revenue": 0.05075303146964799
+    },
+    {
+      "key": "bnpl",
+      "orders": 39946,
+      "cost_to_serve_per_order_vnd": 81343.37480598809,
+      "contribution_margin_per_order_vnd": 353630.7730508585,
+      "net_revenue_per_order_vnd": 1032841.5986581886,
+      "loss_making_share": 0.16064186651980172,
+      "cts_pct_net_revenue": 0.0787568731852638
+    },
+    {
+      "key": "card",
+      "orders": 60144,
+      "cost_to_serve_per_order_vnd": 72727.9637037776,
+      "contribution_margin_per_order_vnd": 358480.85008132155,
+      "net_revenue_per_order_vnd": 1027889.1793030062,
+      "loss_making_share": 0.15900172918329342,
+      "cts_pct_net_revenue": 0.07075467391639746
+    },
+    {
+      "key": "cod",
+      "orders": 190437,
+      "cost_to_serve_per_order_vnd": 57677.19609634682,
+      "contribution_margin_per_order_vnd": 374717.11599578185,
+      "net_revenue_per_order_vnd": 1030110.4648781486,
+      "loss_making_share": 0.1558415644018757,
+      "cts_pct_net_revenue": 0.05599127284195626
+    },
+    {
+      "key": "ewallet",
+      "orders": 160935,
+      "cost_to_serve_per_order_vnd": 65168.2009941902,
+      "contribution_margin_per_order_vnd": 366909.4159296582,
+      "net_revenue_per_order_vnd": 1028888.7613011465,
+      "loss_making_share": 0.15561562121353342,
+      "cts_pct_net_revenue": 0.06333843214671489
+    }
+  ],
+  "by_zone": [
+    {
+      "key": "inter_region",
+      "orders": 26719,
+      "cost_to_serve_per_order_vnd": 82844.78131666605,
+      "contribution_margin_per_order_vnd": 385413.82114869496,
+      "net_revenue_per_order_vnd": 1197101.1677083722,
+      "loss_making_share": 0.16920543433511734,
+      "cts_pct_net_revenue": 0.06920449461698963
+    },
+    {
+      "key": "intra_city",
+      "orders": 164766,
+      "cost_to_serve_per_order_vnd": 52884.86446839761,
+      "contribution_margin_per_order_vnd": 373012.2847869865,
+      "net_revenue_per_order_vnd": 1016361.6826286977,
+      "loss_making_share": 0.15276209897673063,
+      "cts_pct_net_revenue": 0.0520335087127815
+    },
+    {
+      "key": "intra_region",
+      "orders": 259182,
+      "cost_to_serve_per_order_vnd": 63569.07250117678,
+      "contribution_margin_per_order_vnd": 364384.219987061,
+      "net_revenue_per_order_vnd": 1015653.1086263707,
+      "loss_making_share": 0.15646148266469123,
+      "cts_pct_net_revenue": 0.06258935453577388
+    },
+    {
+      "key": "remote",
+      "orders": 50170,
+      "cost_to_serve_per_order_vnd": 85547.32226430137,
+      "contribution_margin_per_order_vnd": 372445.7190772291,
+      "net_revenue_per_order_vnd": 1058088.6685270083,
+      "loss_making_share": 0.1581423161251744,
+      "cts_pct_net_revenue": 0.08085080656179217
+    },
+    {
+      "key": "unknown",
+      "orders": 301,
+      "cost_to_serve_per_order_vnd": 11196.186046511628,
+      "contribution_margin_per_order_vnd": 519713.7339191074,
+      "net_revenue_per_order_vnd": 1180575.7475083056,
+      "loss_making_share": 0.08305647840531562,
+      "cts_pct_net_revenue": 0.009483665974116465
+    }
+  ],
+  "by_carrier": [
+    {
+      "key": "LM_A",
+      "orders": 175988,
+      "cost_to_serve_per_order_vnd": 64946.701184171645,
+      "contribution_margin_per_order_vnd": 368597.69786552526,
+      "net_revenue_per_order_vnd": 1030474.7965770393,
+      "loss_making_share": 0.15623792531308953,
+      "cts_pct_net_revenue": 0.06302599675402752
+    },
+    {
+      "key": "LM_B",
+      "orders": 142499,
+      "cost_to_serve_per_order_vnd": 63467.80923374901,
+      "contribution_margin_per_order_vnd": 368728.7264279844,
+      "net_revenue_per_order_vnd": 1028875.2040365195,
+      "loss_making_share": 0.1559098660341476,
+      "cts_pct_net_revenue": 0.06168659618265642
+    },
+    {
+      "key": "LM_C",
+      "orders": 73518,
+      "cost_to_serve_per_order_vnd": 56339.70676569003,
+      "contribution_margin_per_order_vnd": 368156.2031969432,
+      "net_revenue_per_order_vnd": 1025389.3998748605,
+      "loss_making_share": 0.15670992137979814,
+      "cts_pct_net_revenue": 0.05494469395974425
+    },
+    {
+      "key": "LM_D",
+      "orders": 21575,
+      "cost_to_serve_per_order_vnd": 76901.8370336037,
+      "contribution_margin_per_order_vnd": 379559.45122231205,
+      "net_revenue_per_order_vnd": 1055161.8957126304,
+      "loss_making_share": 0.1502665121668598,
+      "cts_pct_net_revenue": 0.07288155243861047
+    },
+    {
+      "key": "LM_E",
+      "orders": 85716,
+      "cost_to_serve_per_order_vnd": 62099.16519669606,
+      "contribution_margin_per_order_vnd": 369184.9842247534,
+      "net_revenue_per_order_vnd": 1027681.0688786224,
+      "loss_making_share": 0.15708852489616873,
+      "cts_pct_net_revenue": 0.06042649522040625
+    },
+    {
+      "key": "UNKNOWN",
+      "orders": 1541,
+      "cost_to_serve_per_order_vnd": 62981.61064243998,
+      "contribution_margin_per_order_vnd": 371601.0249792317,
+      "net_revenue_per_order_vnd": 1017011.7456197274,
+      "loss_making_share": 0.15314730694354314,
+      "cts_pct_net_revenue": 0.061928105465548416
+    },
+    {
+      "key": "unknown",
+      "orders": 301,
+      "cost_to_serve_per_order_vnd": 11196.186046511628,
+      "contribution_margin_per_order_vnd": 519713.7339191074,
+      "net_revenue_per_order_vnd": 1180575.7475083056,
+      "loss_making_share": 0.08305647840531562,
+      "cts_pct_net_revenue": 0.009483665974116465
+    }
+  ],
+  "by_category": [
+    {
+      "key": "beauty",
+      "orders": 77266,
+      "cost_to_serve_per_order_vnd": 56565.82477415681,
+      "contribution_margin_per_order_vnd": 320515.0798614544,
+      "net_revenue_per_order_vnd": 977619.8742008128,
+      "loss_making_share": 0.13313747314472082,
+      "cts_pct_net_revenue": 0.05786075576705965
+    },
+    {
+      "key": "electronics_accessories",
+      "orders": 91872,
+      "cost_to_serve_per_order_vnd": 62019.165665273424,
+      "contribution_margin_per_order_vnd": 532282.4596289452,
+      "net_revenue_per_order_vnd": 1309668.1894374783,
+      "loss_making_share": 0.15513975966562174,
+      "cts_pct_net_revenue": 0.04735486909238558
+    },
+    {
+      "key": "fashion",
+      "orders": 103433,
+      "cost_to_serve_per_order_vnd": 51753.758578016685,
+      "contribution_margin_per_order_vnd": 158607.69498795742,
+      "net_revenue_per_order_vnd": 569888.6496572661,
+      "loss_making_share": 0.20712925275298985,
+      "cts_pct_net_revenue": 0.09081380829244741
+    },
+    {
+      "key": "health_supplements",
+      "orders": 46256,
+      "cost_to_serve_per_order_vnd": 62155.22567883085,
+      "contribution_margin_per_order_vnd": 430905.1120080428,
+      "net_revenue_per_order_vnd": 1144509.0799031476,
+      "loss_making_share": 0.08997751643030093,
+      "cts_pct_net_revenue": 0.05430732422331734
+    },
+    {
+      "key": "home_living",
+      "orders": 65909,
+      "cost_to_serve_per_order_vnd": 76319.96517926232,
+      "contribution_margin_per_order_vnd": 246808.6663814267,
+      "net_revenue_per_order_vnd": 824348.5047565583,
+      "loss_making_share": 0.16305815594228407,
+      "cts_pct_net_revenue": 0.09258216001956682
+    },
+    {
+      "key": "mother_baby",
+      "orders": 54897,
+      "cost_to_serve_per_order_vnd": 79561.52194108968,
+      "contribution_margin_per_order_vnd": 778669.6047485454,
+      "net_revenue_per_order_vnd": 1910250.1757837404,
+      "loss_making_share": 0.11051605734375285,
+      "cts_pct_net_revenue": 0.04164979171298705
+    },
+    {
+      "key": "sports",
+      "orders": 35274,
+      "cost_to_serve_per_order_vnd": 70957.671117537,
+      "contribution_margin_per_order_vnd": 285069.09441365435,
+      "net_revenue_per_order_vnd": 849059.3184781992,
+      "loss_making_share": 0.1474457107217781,
+      "cts_pct_net_revenue": 0.08357210099845214
+    },
+    {
+      "key": "toys",
+      "orders": 25738,
+      "cost_to_serve_per_order_vnd": 57319.375825627474,
+      "contribution_margin_per_order_vnd": 220419.9491834896,
+      "net_revenue_per_order_vnd": 734782.3529411765,
+      "loss_making_share": 0.2348278809542311,
+      "cts_pct_net_revenue": 0.07800864513987071
+    },
+    {
+      "key": "unknown",
+      "orders": 493,
+      "cost_to_serve_per_order_vnd": 52229.15618661258,
+      "contribution_margin_per_order_vnd": 598900.6612576065,
+      "net_revenue_per_order_vnd": 651129.817444219,
+      "loss_making_share": 0.034482758620689655,
+      "cts_pct_net_revenue": 0.08021312307831294
+    }
+  ],
+  "drivers": {
+    "cost_tree": [
+      {
+        "component": "cogs",
+        "per_order_vnd": 456422.4056048434,
+        "share_of_net_revenue": 0.44316828283153364
+      },
+      {
+        "component": "landed_freight",
+        "per_order_vnd": 140989.8532596106,
+        "share_of_net_revenue": 0.13689562650398618
+      },
+      {
+        "component": "pick_pack",
+        "per_order_vnd": 10318.459186890637,
+        "share_of_net_revenue": 0.010018819810700944
+      },
+      {
+        "component": "last_mile_cost",
+        "per_order_vnd": 37349.392183390606,
+        "share_of_net_revenue": 0.036264797248023346
+      },
+      {
+        "component": "payment_fee",
+        "per_order_vnd": 10930.705029353192,
+        "share_of_net_revenue": 0.010613286548843033
+      },
+      {
+        "component": "cod_fee",
+        "per_order_vnd": 3064.190887539959,
+        "share_of_net_revenue": 0.002975209361380016
+      },
+      {
+        "component": "return_cost",
+        "per_order_vnd": 1590.0809756993083,
+        "share_of_net_revenue": 0.001543906361542288
+      }
+    ],
+    "margin_regression": {
+      "model": "OLS CM/đơn ~ zone + COD + trả hàng + chiến dịch + số dòng + cân nặng + kho (HC1)",
+      "r2": 0.19564310279881558,
+      "coefficients": [
+        {
+          "driver": "returned",
+          "effect_vnd_per_order": -785724.4971456358,
+          "pvalue": 0.0
+        },
+        {
+          "driver": "items_count",
+          "effect_vnd_per_order": 255343.5156952166,
+          "pvalue": 0.0
+        },
+        {
+          "driver": "campaign",
+          "effect_vnd_per_order": -90865.73426681099,
+          "pvalue": 0.0
+        },
+        {
+          "driver": "C(zone)[T.intra_city]",
+          "effect_vnd_per_order": 43618.11181861177,
+          "pvalue": 1.2320250248937906e-26
+        },
+        {
+          "driver": "C(zone)[T.remote]",
+          "effect_vnd_per_order": 38411.346617658804,
+          "pvalue": 4.2672184435496584e-17
+        },
+        {
+          "driver": "C(zone)[T.intra_region]",
+          "effect_vnd_per_order": 35805.26699795237,
+          "pvalue": 2.3546755137406214e-19
+        },
+        {
+          "driver": "C(warehouse_id)[T.FC_HN]",
+          "effect_vnd_per_order": -13221.4979993838,
+          "pvalue": 6.066716707211892e-06
+        },
+        {
+          "driver": "C(warehouse_id)[T.FC_HCM]",
+          "effect_vnd_per_order": -12779.821735030395,
+          "pvalue": 9.3676347334675e-06
+        },
+        {
+          "driver": "cod",
+          "effect_vnd_per_order": 7812.021083264538,
+          "pvalue": 2.1064610392551313e-06
+        },
+        {
+          "driver": "weight_kg",
+          "effect_vnd_per_order": -1911.7631232290778,
+          "pvalue": 5.1393844694187695e-09
+        }
+      ]
+    }
+  },
+  "definition": "cost_to_serve = landed_freight + pick_pack + last_mile + payment_fee + cod_fee + return_cost (fct_order, đơn không hủy)"
+}

@@ -1,0 +1,317 @@
+{
+  "n_cases": 486509,
+  "n_variants": 43,
+  "happy_path": "ORDER_RELEASED > PICK_STARTED > PICKED > PACKED > HANDED_OVER > OUT_FOR_DELIVERY > DELIVERED",
+  "happy_path_share": 0.7682365588303608,
+  "conformance_rate": 0.7682365588303608,
+  "conformance_definition": "tỷ lệ case đi đúng chuỗi happy path (biến thể phổ biến nhất)",
+  "rework_rate": 0.03462012007999852,
+  "rework_definition": "PICK_STARTED lặp lại hoặc có MISROUTED",
+  "failed_attempt_rate": 0.04686655334228144,
+  "bottlenecks": [
+    {
+      "from": "ARRIVED_HUB",
+      "to": "OUT_FOR_DELIVERY",
+      "cases": 74392,
+      "median_hours": 50.416666666666664,
+      "p90_hours": 76.73333333333333
+    },
+    {
+      "from": "MISROUTED",
+      "to": "OUT_FOR_DELIVERY",
+      "cases": 7385,
+      "median_hours": 44.11666666666667,
+      "p90_hours": 64.38666666666668
+    },
+    {
+      "from": "HANDED_OVER",
+      "to": "ARRIVED_HUB",
+      "cases": 76761,
+      "median_hours": 40.2,
+      "p90_hours": 60.983333333333334
+    },
+    {
+      "from": "HANDED_OVER",
+      "to": "OUT_FOR_DELIVERY",
+      "cases": 410892,
+      "median_hours": 38.95,
+      "p90_hours": 65.01666666666667
+    },
+    {
+      "from": "ADDRESS_CORRECTED",
+      "to": "OUT_FOR_DELIVERY",
+      "cases": 7139,
+      "median_hours": 27.1,
+      "p90_hours": 43.10999999999999
+    }
+  ],
+  "dfg_edges": [
+    {
+      "from": "PICK_STARTED",
+      "to": "PICKED",
+      "count": 510745,
+      "median_hours": 0.4166666666666667
+    },
+    {
+      "from": "ORDER_RELEASED",
+      "to": "PICK_STARTED",
+      "count": 500793,
+      "median_hours": 0.7833333333333333
+    },
+    {
+      "from": "PICKED",
+      "to": "PACKED",
+      "count": 500781,
+      "median_hours": 4.766666666666667
+    },
+    {
+      "from": "PACKED",
+      "to": "HANDED_OVER",
+      "count": 500775,
+      "median_hours": 1.2333333333333334
+    },
+    {
+      "from": "OUT_FOR_DELIVERY",
+      "to": "DELIVERED",
+      "count": 499701,
+      "median_hours": 2.7666666666666666
+    },
+    {
+      "from": "HANDED_OVER",
+      "to": "OUT_FOR_DELIVERY",
+      "count": 410892,
+      "median_hours": 38.95
+    },
+    {
+      "from": "HANDED_OVER",
+      "to": "ARRIVED_HUB",
+      "count": 76761,
+      "median_hours": 40.2
+    },
+    {
+      "from": "ARRIVED_HUB",
+      "to": "OUT_FOR_DELIVERY",
+      "count": 74392,
+      "median_hours": 50.416666666666664
+    },
+    {
+      "from": "OUT_FOR_DELIVERY",
+      "to": "DELIVERY_ATTEMPT_FAILED",
+      "count": 24765,
+      "median_hours": 2.816666666666667
+    },
+    {
+      "from": "DELIVERY_ATTEMPT_FAILED",
+      "to": "OUT_FOR_DELIVERY",
+      "count": 24667,
+      "median_hours": 22.416666666666668
+    },
+    {
+      "from": "PICKED",
+      "to": "PICK_STARTED",
+      "count": 9958,
+      "median_hours": 0.21666666666666667
+    },
+    {
+      "from": "MISROUTED",
+      "to": "OUT_FOR_DELIVERY",
+      "count": 7385,
+      "median_hours": 44.11666666666667
+    },
+    {
+      "from": "ADDRESS_CORRECTED",
+      "to": "OUT_FOR_DELIVERY",
+      "count": 7139,
+      "median_hours": 27.1
+    },
+    {
+      "from": "HANDED_OVER",
+      "to": "MISROUTED",
+      "count": 6383,
+      "median_hours": 19.383333333333333
+    },
+    {
+      "from": "HANDED_OVER",
+      "to": "ADDRESS_CORRECTED",
+      "count": 5965,
+      "median_hours": 22.75
+    },
+    {
+      "from": "ARRIVED_HUB",
+      "to": "MISROUTED",
+      "count": 1119,
+      "median_hours": 8.966666666666667
+    },
+    {
+      "from": "ARRIVED_HUB",
+      "to": "ADDRESS_CORRECTED",
+      "count": 1076,
+      "median_hours": 18.016666666666666
+    },
+    {
+      "from": "MISROUTED",
+      "to": "ADDRESS_CORRECTED",
+      "count": 108,
+      "median_hours": 28.65
+    },
+    {
+      "from": "DELIVERY_ATTEMPT_FAILED",
+      "to": "RETURN_TO_SENDER",
+      "count": 83,
+      "median_hours": 2.183333333333333
+    },
+    {
+      "from": "PICK_STARTED",
+      "to": "PACKED",
+      "count": 28,
+      "median_hours": 5.175
+    },
+    {
+      "from": "ORDER_RELEASED",
+      "to": "PICKED",
+      "count": 19,
+      "median_hours": 1.3833333333333333
+    },
+    {
+      "from": "PICKED",
+      "to": "HANDED_OVER",
+      "count": 19,
+      "median_hours": 6.166666666666667
+    },
+    {
+      "from": "HANDED_OVER",
+      "to": "DELIVERED",
+      "count": 12,
+      "median_hours": 39.15
+    },
+    {
+      "from": "ARRIVED_HUB",
+      "to": "DELIVERED",
+      "count": 3,
+      "median_hours": 60.2
+    },
+    {
+      "from": "PACKED",
+      "to": "OUT_FOR_DELIVERY",
+      "count": 1,
+      "median_hours": 25.2
+    },
+    {
+      "from": "ORDER_RELEASED",
+      "to": "PACKED",
+      "count": 1,
+      "median_hours": 4.4
+    },
+    {
+      "from": "HANDED_OVER",
+      "to": "DELIVERY_ATTEMPT_FAILED",
+      "count": 1,
+      "median_hours": 19.783333333333335
+    },
+    {
+      "from": "PICK_STARTED",
+      "to": "PICK_STARTED",
+      "count": 1,
+      "median_hours": 0.7333333333333333
+    },
+    {
+      "from": "DELIVERY_ATTEMPT_FAILED",
+      "to": "DELIVERED",
+      "count": 1,
+      "median_hours": 35.03333333333333
+    }
+  ],
+  "pm4py_sample_dfg_edges": 22,
+  "top_variants": [
+    {
+      "variant_id": "V0001",
+      "variant_path": "ORDER_RELEASED > PICK_STARTED > PICKED > PACKED > HANDED_OVER > OUT_FOR_DELIVERY > DELIVERED",
+      "cases": 373754,
+      "case_share": 0.7682365588303608,
+      "median_hours": 57.05,
+      "p90_hours": 87.81666666666666,
+      "is_happy_path": true
+    },
+    {
+      "variant_id": "V0002",
+      "variant_path": "ORDER_RELEASED > PICK_STARTED > PICKED > PACKED > HANDED_OVER > ARRIVED_HUB > OUT_FOR_DELIVERY > DELIVERED",
+      "cases": 67568,
+      "case_share": 0.1388833505649433,
+      "median_hours": 110.01666666666667,
+      "p90_hours": 160.03333333333333,
+      "is_happy_path": false
+    },
+    {
+      "variant_id": "V0003",
+      "variant_path": "ORDER_RELEASED > PICK_STARTED > PICKED > PACKED > HANDED_OVER > OUT_FOR_DELIVERY > DELIVERY_ATTEMPT_FAILED > OUT_FOR_DELIVERY > DELIVERED",
+      "cases": 17218,
+      "case_share": 0.035390917742528914,
+      "median_hours": 83.01666666666667,
+      "p90_hours": 113.4266666666667,
+      "is_happy_path": false
+    },
+    {
+      "variant_id": "V0004",
+      "variant_path": "ORDER_RELEASED > PICK_STARTED > PICKED > PICK_STARTED > PICKED > PACKED > HANDED_OVER > OUT_FOR_DELIVERY > DELIVERED",
+      "cases": 7575,
+      "case_share": 0.015570112783113982,
+      "median_hours": 56.5,
+      "p90_hours": 87.63333333333334,
+      "is_happy_path": false
+    },
+    {
+      "variant_id": "V0005",
+      "variant_path": "ORDER_RELEASED > PICK_STARTED > PICKED > PACKED > HANDED_OVER > MISROUTED > OUT_FOR_DELIVERY > DELIVERED",
+      "cases": 5680,
+      "case_share": 0.011675015261793717,
+      "median_hours": 81.20833333333334,
+      "p90_hours": 112.38500000000002,
+      "is_happy_path": false
+    },
+    {
+      "variant_id": "V0006",
+      "variant_path": "ORDER_RELEASED > PICK_STARTED > PICKED > PACKED > HANDED_OVER > ADDRESS_CORRECTED > OUT_FOR_DELIVERY > DELIVERED",
+      "cases": 5389,
+      "case_share": 0.011076876275670132,
+      "median_hours": 67.73333333333333,
+      "p90_hours": 97.75333333333333,
+      "is_happy_path": false
+    },
+    {
+      "variant_id": "V0007",
+      "variant_path": "ORDER_RELEASED > PICK_STARTED > PICKED > PACKED > HANDED_OVER > ARRIVED_HUB > OUT_FOR_DELIVERY > DELIVERY_ATTEMPT_FAILED > OUT_FOR_DELIVERY > DELIVERED",
+      "cases": 3209,
+      "case_share": 0.006595972530826768,
+      "median_hours": 135.0,
+      "p90_hours": 186.21666666666667,
+      "is_happy_path": false
+    },
+    {
+      "variant_id": "V0008",
+      "variant_path": "ORDER_RELEASED > PICK_STARTED > PICKED > PICK_STARTED > PICKED > PACKED > HANDED_OVER > ARRIVED_HUB > OUT_FOR_DELIVERY > DELIVERED",
+      "cases": 1403,
+      "case_share": 0.002883810988080385,
+      "median_hours": 109.45,
+      "p90_hours": 158.87333333333333,
+      "is_happy_path": false
+    },
+    {
+      "variant_id": "V0009",
+      "variant_path": "ORDER_RELEASED > PICK_STARTED > PICKED > PACKED > HANDED_OVER > ARRIVED_HUB > MISROUTED > OUT_FOR_DELIVERY > DELIVERED",
+      "cases": 1009,
+      "case_share": 0.0020739595773151165,
+      "median_hours": 135.25,
+      "p90_hours": 185.09333333333333,
+      "is_happy_path": false
+    },
+    {
+      "variant_id": "V0010",
+      "variant_path": "ORDER_RELEASED > PICK_STARTED > PICKED > PACKED > HANDED_OVER > ARRIVED_HUB > ADDRESS_CORRECTED > OUT_FOR_DELIVERY > DELIVERED",
+      "cases": 957,
+      "case_share": 0.001967075634777568,
+      "median_hours": 120.41666666666667,
+      "p90_hours": 172.03,
+      "is_happy_path": false
+    }
+  ]
+}
