@@ -81,3 +81,9 @@ Mỗi quyết định là một mục `## ADR-XXX: <tiêu đề>` gồm: **Bối
 **Bối cảnh:** runner bị xóa sau mỗi lần chạy. `actions/cache` hết hạn sau 7 ngày, artifact có hạn, LFS có hạn mức thấp.
 **Quyết định:** mỗi lần chạy force-push một commit snapshot duy nhất (lake + exports + KPI + last_run) lên nhánh `data-store`. Thứ Hai backup thành Release asset (giữ 8 bản). Cổng DQ chạy trước khi publish.
 **Hệ quả:** `main` chỉ chứa code. Power BI đọc thẳng URL raw của `data-store`. Backfill đầy đủ qua `workflow_dispatch full_backfill=true`.
+
+## ADR-014: `generate --start` không được cold start đè lên lịch sử đã có
+**Bối cảnh:** chỉ giữ 10 snapshot gần nhất + snapshot cuối tháng. `--start S` không có snapshot `S − 1` từng bị coi là cold start và xóa toàn bộ output, kể cả trước `S`.
+**Quyết định:** nếu lake còn bản ghi `_batch_date < S` mà không có state `S − 1` thì báo lỗi kèm các ngày `--start` dùng được; không xóa gì. Lake không có dữ liệu trước `S` (lake trống, hoặc `S` = `ops_history_start`) vẫn cold start như cũ.
+**Phương án đã cân nhắc:** tự lùi về snapshot gần nhất trước `S` (âm thầm sinh lại khoảng rộng hơn yêu cầu); giữ mọi snapshot (tốn đĩa).
+**Hệ quả:** muốn cold start giữa chừng trên lake đã có lịch sử thì phải dùng thư mục `--lake` mới.

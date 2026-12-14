@@ -108,6 +108,29 @@ def has_output(lake: Path) -> bool:
     return gen.exists() and any(gen.rglob("*.parquet"))
 
 
+def has_output_before(lake: Path, start: dt.date) -> bool:
+    """Lake có bản ghi nào với _batch_date < start không."""
+    ym0 = f"{start:%Y-%m}"
+    for part_dir in (Path(lake) / "generated").glob("*/year_month=*"):
+        ym = part_dir.name.split("=", 1)[1]
+        files = list(part_dir.glob("*.parquet"))
+        if ym < ym0 and files:
+            return True
+        if ym == ym0:
+            for f in files:
+                t = pq.read_table(f, columns=["_batch_date"])
+                if t.num_rows and pc.min(t["_batch_date"]).as_py() < start:
+                    return True
+    return False
+
+
+def snapshot_dates(lake: Path) -> list[dt.date]:
+    snaps = state_dir(lake) / "snapshots"
+    if not snaps.exists():
+        return []
+    return sorted(dt.date.fromisoformat(p.name) for p in snaps.iterdir() if (p / "state.pkl").exists())
+
+
 def compact_closed_months(lake: Path, current_end: dt.date) -> int:
     """Gộp các file trong tháng đã đóng (< tháng của current_end) thành part-compacted.parquet (nội dung không đổi)."""
     gen = Path(lake) / "generated"

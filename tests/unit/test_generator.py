@@ -200,3 +200,17 @@ def test_writer_delete_from(tmp_path):
     w.flush()
     W.delete_from(tmp_path, dt.date(2024, 2, 2))
     assert _q(tmp_path, "reviews", "select count(*) from t")[0][0] == 2
+
+
+def test_start_without_snapshot_never_destroys_earlier_history(tmp_path, macro_lake):
+    _gen(tmp_path, macro_lake, dt.date(2024, 1, 1), dt.date(2024, 1, 6))
+    before = _sig(tmp_path)
+    with pytest.raises(RuntimeError, match="snapshot"):
+        _gen(tmp_path, macro_lake, dt.date(2024, 1, 4), dt.date(2024, 1, 8))  # không có snapshot 03/01
+    assert _sig(tmp_path) == before
+
+
+def test_start_at_beginning_of_history_still_regenerates(tmp_path, macro_lake):
+    _gen(tmp_path, macro_lake, dt.date(2024, 1, 3), dt.date(2024, 1, 6))
+    s = _gen(tmp_path, macro_lake, dt.date(2024, 1, 1), dt.date(2024, 1, 4))
+    assert s["days_generated"] == 4

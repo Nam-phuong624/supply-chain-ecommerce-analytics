@@ -3,7 +3,7 @@
 Quy tắc:
 - Không --start: tiếp tục từ state hiện tại (ngày sau last_date); lake trống -> cold start tại ops_history_start.
 - Có --start S: xóa output có _batch_date >= S, khôi phục snapshot S-1 (nếu có) hoặc cold start tại S khi lake không
-  còn output nào trước S. Cùng seed + cùng khoảng ngày => kết quả giống hệt (RNG theo ngày, khóa băm theo bản ghi).
+  còn output nào trước S; nếu còn thì báo lỗi, không xóa gì. Cùng seed + cùng khoảng ngày => kết quả giống hệt (RNG theo ngày, khóa băm theo bản ghi).
 - --end mặc định = ops_cutoff_date (min max-date của các nguồn vĩ mô bắt buộc); không bao giờ vượt quá.
 """
 from __future__ import annotations
@@ -55,6 +55,12 @@ def generate(lake: Path, macro_lake: Path, start: dt.date | None, end: dt.date |
     if state is not None and state["seed"] != seed:
         raise RuntimeError(f"Seed {seed} khác seed của state ({state['seed']}); dùng --start để sinh lại từ đầu")
 
+    if state is None and W.has_output_before(lake, start):
+        usable = [str(d + dt.timedelta(days=1)) for d in W.snapshot_dates(lake) if d < start]
+        raise RuntimeError(
+            f"Không có snapshot state ngày {start - dt.timedelta(days=1)} nhưng lake đã có dữ liệu trước {start}: "
+            f"cold start sẽ xóa lịch sử đó nên bị từ chối. Dùng --start là một trong {usable[-5:]}, "
+            f"hoặc {hist0} để sinh lại toàn bộ.")
     W.delete_from(lake, start)
     W.reset_state_after(lake, start)
     if state is None:  # cold start: không giữ lại output cũ (tránh trộn 2 lịch sử)

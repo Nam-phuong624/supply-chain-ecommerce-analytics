@@ -24,6 +24,7 @@ python run.py generate
 python run.py generate --start 2024-01-01 --end 2024-01-14 --lake <DIR> [--seed 7] [--macro-lake data/lake]
     # nếu <DIR> không có state ở (start-1): COLD START tại start (khởi tạo thực thể + tồn kho ban đầu)
     # nếu đã có output cho ngày >= start: xóa output đó, khôi phục snapshot state tại start-1 rồi sinh lại
+    # nếu thiếu state (start-1) mà lake còn output TRƯỚC start: báo lỗi, không xóa gì (ADR-014)
 ```
 
 - `ops_cutoff_date = min(max(date) của portwatch_ports cho 4 cảng VN, max(date) của portwatch_chokepoints cho chokepoint bắt buộc, max(date) weather cho 34 tỉnh)`.
