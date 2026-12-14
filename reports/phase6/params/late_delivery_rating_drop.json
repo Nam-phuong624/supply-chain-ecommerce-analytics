@@ -1,0 +1,7 @@
+{
+  "estimate": 0.9034440365216847,
+  "ci_low": 0.889482191237891,
+  "ci_high": 0.9174058818054784,
+  "method": "OLS rating ~ is_late + is_damaged (HC1); đối chiếu phân phối sao",
+  "notebook": "06_lastmile_experience_rdd"
+}

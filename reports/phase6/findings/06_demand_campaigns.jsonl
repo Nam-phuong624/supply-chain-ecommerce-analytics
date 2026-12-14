@@ -1,0 +1,2 @@
+{"text": "11.11 làm số đơn gấp 3.95 lần mức nền cùng thời điểm (CI95 3.45-4.54); giai đoạn thấp nhất (TETOFF) chỉ còn 35% mức nền.", "source": "fct_order + dim_date", "data": "giả lập"}
+{"text": "Mô hình NB GLM giải thích nhu cầu ngày với MAPE 13.7% trên 1,799 ngày.", "source": "fct_order", "data": "giả lập"}

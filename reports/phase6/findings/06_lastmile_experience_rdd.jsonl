@@ -1,0 +1,3 @@
+{"text": "Mỗi 10mm mưa tại tỉnh nhận vào ngày giao làm last-mile chậm thêm 4.95 giờ (CI95 4.91-5.00, n=475,166 kiện).", "source": "fct_parcel + fct_weather_daily", "data": "giả lập + thật"}
+{"text": "Đơn giao trễ (không hư hỏng) có rating TB 3.48 so với 4.40 khi đúng hạn: giảm 0.90 sao (CI95 0.89-0.92); hư hỏng giảm thêm 1.87 sao.", "source": "fct_review + fct_parcel", "data": "giả lập"}
+{"text": "RDD tại 16:00: ngày cam kết giao nhảy +1.03 ngày (CI95 0.96-1.11); OTD thay đổi +14.0 điểm %; mật độ đơn liên tục (McCrary p=0.22); placebo 14:00/18:00: +0.00/+0.03.", "source": "reports/phase6/rdd_cutoff.json", "data": "giả lập"}

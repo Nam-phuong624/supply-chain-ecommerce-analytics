@@ -1,0 +1,7 @@
+{
+  "estimate": 4.9541086429636865,
+  "ci_low": 4.908705520115956,
+  "ci_high": 4.999511765811417,
+  "method": "OLS last_mile_hours ~ rain/10mm + FE zone×service×carrier, kiện giao lần 1, mưa <= 80mm (bin cho thấy bão hòa)",
+  "notebook": "06_lastmile_experience_rdd"
+}

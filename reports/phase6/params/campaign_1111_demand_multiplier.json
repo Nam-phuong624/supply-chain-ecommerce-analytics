@@ -1,0 +1,7 @@
+{
+  "estimate": 3.9528444406897827,
+  "ci_low": 3.4450240738812927,
+  "ci_high": 4.53552104055065,
+  "method": "NB GLM log(orders) ~ xu hướng bậc 2 + thứ + Fourier(3) + dummy chiến dịch",
+  "notebook": "06_demand_campaigns"
+}

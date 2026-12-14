@@ -20,9 +20,9 @@ def bgnbd_ll(params: np.ndarray, x: np.ndarray, tx: np.ndarray, T: np.ndarray) -
 
 def bgnbd_fit(x: np.ndarray, tx: np.ndarray, T: np.ndarray) -> dict:
     best = None
+    bounds = [(-7.0, 7.0)] * 4  # giới hạn log-tham số: tránh a, b -> vô cùng (hyp2f1 rất chậm, kết quả tương đương)
     for x0 in ([0.0, 1.0, 0.0, 0.0], [-0.5, 2.0, -0.5, 0.5]):
-        res = optimize.minimize(bgnbd_ll, np.array(x0), args=(x, tx, T), method="Nelder-Mead",
-                                options={"maxiter": 4000, "xatol": 1e-6, "fatol": 1e-6})
+        res = optimize.minimize(bgnbd_ll, np.array(x0), args=(x, tx, T), method="L-BFGS-B", bounds=bounds)
         if best is None or res.fun < best.fun:
             best = res
     r, alpha, a, b = np.exp(best.x)
@@ -57,8 +57,9 @@ def rfm_summary(orders: pd.DataFrame, end: pd.Timestamp, unit_days: float = 7.0)
     s["x"] = s["n"] - 1
     s["tx"] = (s["last"] - s["first"]).dt.days / unit_days
     s["T"] = (end - s["first"]).dt.days / unit_days
-    rep = o.sort_values("order_date").groupby("customer_id").apply(lambda d: d["value"].iloc[1:].mean(), include_groups=False)
-    s["m"] = rep.reindex(s.index)
+    first_val = o.sort_values("order_date", kind="stable").groupby("customer_id")["value"].first()
+    tot = g["value"].sum()
+    s["m"] = ((tot - first_val) / s["x"]).where(s["x"] > 0)  # giá trị TB các lần mua lặp (bỏ đơn đầu)
     return s
 
 
@@ -108,7 +109,8 @@ def auc(y: np.ndarray, s: np.ndarray) -> float:
 
 CHURN_FEATURES = ["recency_days", "frequency", "monetary_avg_vnd", "tenure_days", "avg_gap_days", "late_share",
                   "first_order_late", "damaged_any", "cod_share", "is_member", "is_rural", "n_returns",
-                  "orders_last_90d", "avg_rating"]
+                  "orders_last_90d", "avg_rating", "last_order_late", "last_order_damaged", "recency_gap_ratio",
+                  "orders_per_year", "single_order_late"]
 
 
 def churn_features(orders: pd.DataFrame, t0: pd.Timestamp, active_days: int = 365) -> pd.DataFrame:
@@ -134,7 +136,7 @@ def churn_features(orders: pd.DataFrame, t0: pd.Timestamp, active_days: int = 36
         "tenure_days": (t0 - g["order_date"].min()).dt.days,
         "late_share": gg["late"].mean(),
         "damaged_any": gg["dmg"].max(),
-        "cod_share": g["payment_method"].apply(lambda s: (s == "cod").mean()),
+        "cod_share": (o["payment_method"] == "cod").groupby(o["customer_id"]).mean(),
         "is_member": g["is_member"].first().astype(float),
         "is_rural": (g["district_type"].first() == "rural").astype(float),
         "n_returns": gg["ret"].sum(),
@@ -144,6 +146,12 @@ def churn_features(orders: pd.DataFrame, t0: pd.Timestamp, active_days: int = 36
     f["first_order_late"] = first["late"].reindex(f.index)
     f["avg_gap_days"] = np.where(f["frequency"] > 1, (f["tenure_days"] - f["recency_days"]) / (f["frequency"] - 1), np.nan)
     f["orders_last_90d"] = f["orders_last_90d"].fillna(0)
+    last = gg.tail(1).set_index("customer_id")
+    f["last_order_late"] = last["late"].reindex(f.index)
+    f["last_order_damaged"] = last["dmg"].reindex(f.index)
+    f["recency_gap_ratio"] = f["recency_days"] / f["avg_gap_days"]
+    f["orders_per_year"] = f["frequency"] / np.maximum(f["tenure_days"], 30) * 365
+    f["single_order_late"] = np.where(f["frequency"] == 1, f["first_order_late"], np.nan)
     return f[CHURN_FEATURES]
 
 

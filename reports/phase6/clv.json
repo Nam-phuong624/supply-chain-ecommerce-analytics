@@ -1,0 +1,25 @@
+{
+  "model": "BG/NBD + Gamma-Gamma (MLE scipy, tự cài)",
+  "unit": "tuần",
+  "calibration_end": "2026-06-07",
+  "holdout_days": 180,
+  "params_bgnbd": {
+    "r": 0.40106499230349457,
+    "alpha": 7.681622231185518,
+    "a": 372.7139291619409,
+    "b": 985.6971756873413,
+    "ll": -1197314.7092421912
+  },
+  "params_gamma_gamma": {
+    "p": 19385818995.66071,
+    "q": 0.45583735130097525,
+    "v": 1.7054248321919e-06
+  },
+  "mae_model": 0.28977311633524755,
+  "mae_baseline": 1.2346065126944308,
+  "baseline": "tốc độ mua lịch sử (x+1)/T × holdout",
+  "corr_pred_actual": 0.43876942748175096,
+  "n_customers": 168027,
+  "clv_12m_total_vnd": 25584350795.663742,
+  "clv_12m_mean_vnd": 131342.57124643202
+}

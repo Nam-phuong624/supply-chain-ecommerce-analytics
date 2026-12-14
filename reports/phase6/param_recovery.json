@@ -1,0 +1,58 @@
+{
+  "description": "Tham số vận hành ẩn được ước lượng lại hoàn toàn từ dữ liệu (marts)",
+  "params": {
+    "campaign_1111_demand_multiplier": {
+      "estimate": 3.9528444406897827,
+      "ci_low": 3.4450240738812927,
+      "ci_high": 4.53552104055065,
+      "method": "NB GLM log(orders) ~ xu hướng bậc 2 + thứ + Fourier(3) + dummy chiến dịch",
+      "notebook": "06_demand_campaigns"
+    },
+    "gscpi_freight_cost_sensitivity": {
+      "estimate": 0.17940040100590807,
+      "ci_low": 0.1783654607252121,
+      "ci_high": 0.18038349246199017,
+      "method": "NLS: log(cost/base) = a + log(1+γ·GSCPI_asof) + δ·diverted; bootstrap 200 lần",
+      "notebook": "06_redsea_disruption",
+      "diversion_cost_multiplier": 1.3523408386198599
+    },
+    "late_delivery_rating_drop": {
+      "estimate": 0.9034440365216847,
+      "ci_low": 0.889482191237891,
+      "ci_high": 0.9174058818054784,
+      "method": "OLS rating ~ is_late + is_damaged (HC1); đối chiếu phân phối sao",
+      "notebook": "06_lastmile_experience_rdd"
+    },
+    "late_first_order_repurchase_ratio_180d": {
+      "estimate": 0.7687209138746233,
+      "ci_low": 0.7550163912246556,
+      "ci_high": 0.7826741913109061,
+      "method": "Modified Poisson (SE robust): mua lại trong 180 ngày ~ đơn đầu trễ + cohort quý + vùng + kênh + COD; khách mới, không member, đơn đầu không hư hỏng",
+      "notebook": "06_cohort_churn",
+      "raw_rate_late": 0.384533751672588,
+      "raw_rate_on_time": 0.4985278346495077,
+      "n": 124243.0
+    },
+    "rain_lastmile_delay_hours_per_10mm": {
+      "estimate": 4.9541086429636865,
+      "ci_low": 4.908705520115956,
+      "ci_high": 4.999511765811417,
+      "method": "OLS last_mile_hours ~ rain/10mm + FE zone×service×carrier, kiện giao lần 1, mưa <= 80mm (bin cho thấy bão hòa)",
+      "notebook": "06_lastmile_experience_rdd"
+    },
+    "redsea_diversion_extra_transit_days": {
+      "estimate": 12.138616431898523,
+      "ci_low": 11.814000865038919,
+      "ci_high": 12.463231998758127,
+      "method": "DiD lane EU (L08-L10) vs châu Á/Mỹ, FE lane+tháng, SE cụm lane-tuần",
+      "notebook": "06_redsea_disruption"
+    },
+    "stockout_view_cart_drop": {
+      "estimate": 0.5550609866623196,
+      "ci_low": 0.5305706466237166,
+      "ci_high": 0.5782736546702059,
+      "method": "Mantel-Haenszel risk ratio P(add_to_cart | xem SKU hết hàng) / P(... | còn hàng), tầng kênh×thiết bị×ngành, sessions_sample",
+      "notebook": "06_customer_clv_funnel_segments"
+    }
+  }
+}

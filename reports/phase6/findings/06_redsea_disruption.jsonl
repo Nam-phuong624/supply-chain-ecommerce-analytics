@@ -1,0 +1,3 @@
+{"text": "PELT phát hiện điểm gãy Bab el-Mandeb tuần 01/01/2024: lượt tàu -55% so với trung vị 52 tuần trước; Mũi Hảo Vọng tăng +81% từ 01/01/2024.", "source": "analytics.chokepoint_events", "data": "thật"}
+{"text": "DiD: gián đoạn Biển Đỏ làm transit lane EU tăng 12.1 ngày (CI95 11.8-12.5); placebo sớm 1 năm +0.23 ngày; kiểm định xu hướng song song p=0.07.", "source": "reports/phase6/redsea_did.json", "data": "giả lập + thật"}
+{"text": "Mỗi +1 điểm GSCPI làm cước/TEU tăng 17.9% so với mức nền (CI95 17.8-18.0%); đi vòng Mũi Hảo Vọng nhân cước ×1.35.", "source": "fct_inbound_shipment + fct_gscpi_monthly", "data": "giả lập + thật"}

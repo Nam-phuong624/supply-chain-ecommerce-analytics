@@ -1,0 +1,4 @@
+{"text": "Retention TB tháng 1/3/6: 16.4%/12.7%/8.9% trên 60 cohort tháng.", "source": "marts.agg_cohort_retention", "data": "giả lập"}
+{"text": "Khách mới có đơn đầu giao trễ chỉ mua lại trong 180 ngày với xác suất bằng 0.769 lần nhóm đúng hạn (CI95 0.755-0.783; thô 38.5% vs 49.9%, n=124,243).", "source": "fct_order + fct_parcel + dim_customer", "data": "giả lập"}
+{"text": "Cox PH: hazard mua đơn thứ 2 khi đơn đầu trễ HR=0.693 (CI95 0.681-0.705); concordance 0.532.", "source": "fct_order + fct_parcel", "data": "giả lập"}
+{"text": "Định nghĩa churn = 210 ngày không mua (P80/P90 khoảng cách mua: 161/261 ngày); mô hình LightGBM chia theo thời gian đạt AUC 0.603 so với 0.568 của baseline chỉ dùng recency.", "source": "reports/phase6/churn.json", "data": "giả lập"}

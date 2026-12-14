@@ -1,0 +1,7 @@
+{
+  "estimate": 0.5550609866623196,
+  "ci_low": 0.5305706466237166,
+  "ci_high": 0.5782736546702059,
+  "method": "Mantel-Haenszel risk ratio P(add_to_cart | xem SKU hết hàng) / P(... | còn hàng), tầng kênh×thiết bị×ngành, sessions_sample",
+  "notebook": "06_customer_clv_funnel_segments"
+}

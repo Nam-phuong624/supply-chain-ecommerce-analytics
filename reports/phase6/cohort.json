@@ -1,0 +1,11 @@
+{
+  "retention_m1": 0.16440888284753652,
+  "retention_m3": 0.12737714688194182,
+  "retention_m6": 0.08905026691691956,
+  "retention_m12": 0.04953389107051392,
+  "late_m3": 0.10786530776617825,
+  "ontime_m3": 0.13153591015073396,
+  "late_vs_ontime_m3_gap_pp": -2.3670602384555703,
+  "n_cohorts": 60,
+  "notes": "Bình quân gia quyền theo quy mô cohort; nhóm theo đơn đầu trễ/đúng hạn. Cohort 2022 gồm cả khách cũ (mua trước 2022) nên retention cao hơn."
+}
