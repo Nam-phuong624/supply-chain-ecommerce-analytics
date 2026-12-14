@@ -129,3 +129,12 @@ def test_detect_events_finds_level_shift(pct):
     ev = C.detect_events(pd.DataFrame({"chokepoint_code": "X", "date": dates, "n_total": y}))
     hit = ev[(ev.direction == "drop") & (pd.to_datetime(ev.start_date) >= "2023-11-01") & (pd.to_datetime(ev.start_date) <= "2024-02-01")]
     assert len(hit) == 1 and hit.magnitude_pct.iloc[0] < -40
+
+
+def test_rfm_summary_repeat_value():
+    o = pd.DataFrame({"customer_id": ["a", "a", "a", "b"],
+                      "order_date": pd.to_datetime(["2024-01-01", "2024-01-15", "2024-02-12", "2024-01-08"]),
+                      "value": [10.0, 20.0, 40.0, 5.0]})
+    s = K.rfm_summary(o, pd.Timestamp("2024-03-04"))
+    assert s.loc["a", "x"] == 2 and s.loc["a", "m"] == 30.0 and s.loc["a", "tx"] == 6.0 and s.loc["a", "T"] == 9.0
+    assert s.loc["b", "x"] == 0 and np.isnan(s.loc["b", "m"])
