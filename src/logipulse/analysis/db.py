@@ -1,6 +1,7 @@
 """Kết nối chỉ-đọc tới warehouse cho notebook/phân tích."""
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -18,11 +19,27 @@ def connect(read_only: bool = True) -> duckdb.DuckDBPyConnection:
     return duckdb.connect(str(db_path()), read_only=read_only)
 
 
+def stable_order(sql: str, con: duckdb.DuckDBPyConnection) -> str:
+    """Truy vấn không có ORDER BY cấp ngoài cùng -> sắp theo mọi cột.
+
+    DuckDB chạy đa luồng trả dòng theo thứ tự không cố định, làm lấy mẫu/bootstrap/huấn luyện đổi kết quả giữa
+    các lần chạy dù đã cố định seed.
+    """
+    body = sql.strip().rstrip(";")
+    tree = json.loads(con.execute("select json_serialize_sql(?)", [body]).fetchone()[0])
+    if tree.get("error"):
+        return sql  # không phải SELECT phân tích được -> chạy nguyên văn
+    node = tree["statements"][0]["node"]
+    if any(m["type"] == "ORDER_MODIFIER" for m in node.get("modifiers", [])):
+        return sql
+    return f"select * from (\n{body}\n) order by all"
+
+
 def q(sql: str, params: list | None = None, con: duckdb.DuckDBPyConnection | None = None) -> pd.DataFrame:
     own = con is None
     con = con or connect()
     try:
-        return con.execute(sql, params or []).df()
+        return con.execute(stable_order(sql, con), params or []).df()
     finally:
         if own:
             con.close()
